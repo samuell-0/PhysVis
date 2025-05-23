@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run current executable",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/exe/${fileBasenameNoExtension}",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "CMake: Build current file target",
+            
+        }
+    ]
+}

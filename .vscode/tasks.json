@@ -1,0 +1,21 @@
+{
+    "tasks": [
+        {
+        "label": "CMake: Build current file target",
+        "type": "shell",
+        "command": "cmake",
+        "args": [
+            "--build",
+            "build",
+            "--target",
+            "${fileBasenameNoExtension}"
+        ],
+        "group": {
+            "kind": "build",
+            "isDefault": true
+        },
+        "problemMatcher": []
+    }
+    ],
+    "version": "2.0.0"
+}
