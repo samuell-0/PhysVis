@@ -1,0 +1,63 @@
+#include "shader.h"
+#include <glad/glad.h>
+#include <string>
+#include <fstream>
+#include <sstream>
+#include <iostream>
+
+Shader::Shader(const char* vertexPath, const char* fragmentPath){
+    vertexshader = glCreateShader(GL_VERTEX_SHADER);
+    fragmentshader = glCreateShader(GL_FRAGMENT_SHADER);
+
+    std::string vertexCode = LoadShader(vertexPath);
+    const char* vShaderCode = vertexCode.c_str();
+    glShaderSource(vertexshader, 1, &vShaderCode, NULL);
+    glCompileShader(vertexshader);
+
+    std::string fragmentCode = LoadShader(fragmentPath);
+    const char* fShaderCode = fragmentCode.c_str();
+    glShaderSource(fragmentshader, 1, &fShaderCode, NULL);
+    glCompileShader(fragmentshader);
+
+    program = glCreateProgram();
+    glAttachShader(program, vertexshader);
+    glAttachShader(program, fragmentshader);
+    glLinkProgram(program);   
+}
+
+void Shader::use() const{
+    glUseProgram(program);
+    glDeleteShader(vertexshader);
+    glDeleteShader(fragmentshader);
+}
+
+std::string Shader::LoadShader(const char* path){
+    std::ifstream file(path);
+    if (file.is_open()){
+
+    }
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+    file.close();
+    return buffer.str();
+};
+
+void Shader::setFloatV3(const char* name, float v1, float v2, float v3){};
+
+void Shader::check_success(){
+    glGetShaderiv(fragmentshader, GL_COMPILE_STATUS, &success);
+    if (!success){
+        glGetShaderInfoLog(fragmentshader, 512, NULL, InfoLog);
+        std::cout << "fragment complation failed: \n" << InfoLog << std::endl;
+    }
+    glGetShaderiv(vertexshader, GL_COMPILE_STATUS, &success);
+    if (!success){
+        glGetShaderInfoLog(vertexshader, 512, NULL, InfoLog);
+        std::cout << "vertex complation failed: \n" << InfoLog << std::endl;
+    }
+    glGetProgramiv(program, GL_LINK_STATUS, &success);
+    if (!success){
+        glGetProgramInfoLog(program, 512, NULL, InfoLog);
+        std::cout << "program linking failed: \n" << InfoLog << std::endl;
+    }
+}
