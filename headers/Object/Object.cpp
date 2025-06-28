@@ -3,7 +3,10 @@
 #include <iostream>
 Object::Object(const float* vertices, int size)
 {
-
+    index = 0;
+    place = 0;
+    index1 = 0;
+    place1 = 0;
     Stride(vertices, size);
 
     glGenVertexArrays(1, &VAO);
@@ -25,8 +28,8 @@ void Object::ElemDraw(int count, int* indecies)
     glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_INT, indecies);
 }
 void Object::Pointer(GLint size, GLenum type){
-    std::cout << "place: " << place << std::endl;
-    std::cout << "index: " << index << std::endl;
+    std::cout << "place: " << place  << "place1: " << place1 << std::endl;
+    std::cout << "index: " << index << "index1: " << index1 << std::endl;
     glVertexAttribPointer(index, size, type, GL_FALSE, stride, (void*)(uintptr_t)place);
     glEnableVertexAttribArray(index);
 
@@ -35,9 +38,8 @@ void Object::Pointer(GLint size, GLenum type){
 
 }
 void Object::Stride(const float* vertices, int size){
-    index = 0;
-    place = 0;
     int i = 0;
+    stride = 0;
     while (i < size){
         stride = stride + sizeof(vertices[i]);
         i++;

@@ -10,6 +10,8 @@ class Object
         unsigned int stride;
         unsigned int place;
         unsigned int index;
+        unsigned int place1;
+        unsigned int index1;
         unsigned int VAO;
         unsigned int VBO;
         unsigned int EBO;
