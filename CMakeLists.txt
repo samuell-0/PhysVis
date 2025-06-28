@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Set output directory for executables
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/exe)
-set(BACKEND_ROOT_ABS "/home/saros/S/headers/")
+set(BACKEND_ROOT_ABS "/home/saros/Cpp/headers/")
 file(GLOB_RECURSE BACKEND_SOURCES
     "${BACKEND_ROOT_ABS}/*.cpp"
     "${BACKEND_ROOT_ABS}/*.h"
