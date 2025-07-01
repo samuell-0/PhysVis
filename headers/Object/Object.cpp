@@ -1,30 +1,38 @@
 #include "Object.h"
 #include <glad/glad.h>
 #include <iostream>
-Object::Object(const float* vertices, int size, int count): index(0), place(0), count(count)
+
+Object::Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles):
+index(0), place(0), count_triangles(count_triangles), count_vertices(count_vertices)
 {
     Stride(vertices, size);
 
     glGenBuffers(1, &VBO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, stride*count, vertices, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, stride*count_vertices, vertices, GL_STATIC_DRAW);
 
-    std::cout << "size of v: " << stride*count << std::endl;
+    glGenBuffers(1, &EBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, count_triangles*12, indices, GL_STATIC_DRAW);
+
+    std::cout << "size of v: " << stride*count_vertices << std::endl;
 
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
 
 }
-void Object::ArrDraw(int count)
+void Object::ArrDraw()
 {
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
-    glDrawArrays(GL_TRIANGLES, 0, count);
+    glDrawArrays(GL_TRIANGLES, 0, count_vertices);
 }
-void Object::ElemDraw(int count, int* indecies)
+void Object::ElemDraw()
 {
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_INT, indecies);
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glDrawElements(GL_TRIANGLES, count_triangles*3, GL_UNSIGNED_INT, nullptr);
 }
 void Object::Pointer(GLint size, GLenum type){
     //std::cout << "place: " << place << " index: " << index << std::endl;

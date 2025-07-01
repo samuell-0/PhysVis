@@ -43,7 +43,9 @@ std::string Shader::LoadShader(const char* path){
 };
 
 void Shader::setFloatV3(const char* name, float v1, float v2, float v3){};
-
+void Shader::setint(const char* text, int value){
+    glUniform1i(glGetUniformLocation(program, text), value);
+}
 void Shader::check_success(){
     glGetShaderiv(fragmentshader, GL_COMPILE_STATUS, &success);
     if (!success){

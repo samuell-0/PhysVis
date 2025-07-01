@@ -24,4 +24,6 @@ class Shader
         void setFloatV3(const char* name, float v1, float v2, float v3);
 
         void check_success();
+
+        void setint(const char* text, int value);
 };

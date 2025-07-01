@@ -5,11 +5,19 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_opengl.h>
 #include <stdbool.h>
+#define STB_IMAGE_IMPLEMENTATION
+#include "Loader/stb_image.h"
 
 float vertices[] = {
-    -0.5f, -0.5f, -0.5f, 1, 0, 0,
-    0.5f, -0.5f, .5f, 0, 1, 0,
-    .0f, 0.5f, .0f, 0, 0, 1,
+    // first triangle
+   -0.5f, -0.5f, 0.0f, 1, 0, 0, 1.0f, 1.0f,
+    0.5f, -0.5f, 0.0f, 1, 0, 1, .0f, 1.0f,
+    0.5f,  0.5f, 0.0f, 0, 1, 0, .0f, .0f,
+   // second triangle
+   -0.5f,  0.5f, 0.0f, 0, 0, 0, 1.0f, .0f,
+//    -0.5f, -0.5f, 0.0f, 1, 0, 0,
+//     0.5f,  0.5f, 0.0f, 0, 1, 0,
+    // 0.3f,  0.8f, 0.0f, 1, 1, 1,
 };
 
 float ivertices[] = {
@@ -18,16 +26,17 @@ float ivertices[] = {
     0.8, 0.8, 0, 0, 0, 0,
 };
 
-float sam[] = {
-    0, -0.8, 0, 0, 1, 0,
-    0.8, 0.8, 0, 0, 0, 0,  
-    -0.5f, -0.5f, -0.5f, 1, 0, 0,
-    0.5f, -0.5f, .5f, 0, 1, 0,
-    .0f, 0.5f, .0f, 0, 0, 1,
-    -0.8, 0.8, 0, 1, 0, 0,
-
+int indices[] = {
+    1, 2, 3,
+    0, 3, 1,
+    2, 3, 4,
 };
 
+int width, height, nrChannels;
+unsigned char *data = stbi_load("sam.jpg", &width, &height, &nrChannels, 0);
+unsigned int tex;
+unsigned char *data1 = stbi_load("sam1.jpg", &width, &height, &nrChannels, 0);
+unsigned int tex1;
 int main()
 {
     SDL_InitSubSystem(SDL_INIT_VIDEO);
@@ -45,16 +54,43 @@ int main()
         return -1;
     }
 
-    glEnable(GL_MULTISAMPLE);
+    //glEnable(GL_MULTISAMPLE);
+
+    glGenTextures(1, &tex);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    stbi_image_free(data);
+
+    glGenTextures(1, &tex1);
+    glBindTexture(GL_TEXTURE_2D, tex1);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data1);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    stbi_image_free(data1);
 
     Shader shaderprogram("/home/saros/Cpp/GLSL/shader_two/vert.glsl", "/home/saros/Cpp/GLSL/shader_two/frag.glsl");
     shaderprogram.check_success();    
     shaderprogram.use();
+    shaderprogram.setint("utex", 0);
 
-    Object Sam(sam, 6, 6);
-    // Object Tri(vertices, 6, 3);
-    // Tri.Pointer(3, GL_FLOAT);
-    // Tri.Pointer(3, GL_FLOAT);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, tex);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, tex1);
+
+    Object Tri(vertices, indices, 8, 4, 2);
+    Tri.Pointer(3, GL_FLOAT);
+    Tri.Pointer(3, GL_FLOAT);
+    Tri.Pointer(2, GL_FLOAT);
 
     // Object invTri(ivertices, 6, 3);
     // invTri.Pointer(3, GL_FLOAT);
@@ -64,19 +100,20 @@ int main()
     SDL_Event e;
     glClearColor(0, 0.3, 0.3, 1.0);
     float time = SDL_GetTicks();
-
+    int i = 0;
     while (!quit) {
         while (SDL_PollEvent(&e) != 0) {
             switch (e.type) {
                 case SDL_QUIT: quit =  true; break;
             }
         }
+        i++;
         time = SDL_GetTicks();
         glClear(GL_COLOR_BUFFER_BIT);
-        //glDrawArrays(GL_TRIANGLES, 0, 3);
+        // glDrawArrays(GL_TRIANGLES, 0, 3);
         // invTri.ArrDraw(3);
-        // Tri.ArrDraw(3);
-        Sam.ArrDraw(6);
+        //Tri.ArrDraw(6);
+        Tri.ElemDraw();
         SDL_GL_SwapWindow(window);
     }
     SDL_GL_DeleteContext(context);

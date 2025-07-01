@@ -10,15 +10,16 @@ class Object
         unsigned int stride;
         unsigned int place;
         unsigned int index;
-        unsigned int count;
+        unsigned int count_vertices;
+        unsigned int count_triangles;
         unsigned int VAO;
         unsigned int VBO;
         unsigned int EBO;
         void Stride(const float* vertices, int size);
     public:
-        Object(const float* vertices, int size, int count);
+        Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles);
         void Pointer(GLint size, GLenum type);
-        void ElemDraw(int count, int* indecies);
-        void ArrDraw(int count);
+        void ElemDraw();
+        void ArrDraw();
         
 };
