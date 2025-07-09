@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <glm/glm.hpp>
 
 class Shader
 {
@@ -21,9 +22,13 @@ class Shader
 
         void use() const;
 
-        void setFloatV3(const char* name, float v1, float v2, float v3);
+        void setfloatv3(const char* name, float v0, float v1, float v2);
+        
+        void setfloatv4(const char* name, float v0, float v1, float v2, float v3);
+
+        void setmat4(const char* name, glm::mat4 mat4);
+
+        void setint(const char* name, int value);
 
         void check_success();
-
-        void setint(const char* text, int value);
 };

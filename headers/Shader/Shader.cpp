@@ -4,6 +4,8 @@
 #include <fstream>
 #include <sstream>
 #include <iostream>
+#include <glm/glm.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 Shader::Shader(const char* vertexPath, const char* fragmentPath){
     vertexshader = glCreateShader(GL_VERTEX_SHADER);
@@ -42,9 +44,20 @@ std::string Shader::LoadShader(const char* path){
     return buffer.str();
 };
 
-void Shader::setFloatV3(const char* name, float v1, float v2, float v3){};
-void Shader::setint(const char* text, int value){
-    glUniform1i(glGetUniformLocation(program, text), value);
+void Shader::setfloatv3(const char* name, float v0, float v1, float v2){
+        glUniform3f(glGetUniformLocation(program, name), v0, v1, v2);
+
+};
+void Shader::setfloatv4(const char* name, float v0, float v1, float v2, float v3){
+    glUniform4f(glGetUniformLocation(program, name), v0, v1, v2, v3);
+};
+
+void Shader::setmat4(const char* name, glm::mat4 mat4){
+    glUniformMatrix4fv(glGetUniformLocation(program, name), 1, GL_FALSE, glm::value_ptr(mat4));
+};
+
+void Shader::setint(const char* name, int value){
+    glUniform1i(glGetUniformLocation(program, name), value);
 }
 void Shader::check_success(){
     glGetShaderiv(fragmentshader, GL_COMPILE_STATUS, &success);
