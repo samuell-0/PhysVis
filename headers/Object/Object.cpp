@@ -21,14 +21,28 @@ index(0), place(0), count_triangles(count_triangles), count_vertices(count_verti
     glBindVertexArray(VAO);
 
 }
-void Object::ArrDraw()
+void Object::SetModel(const glm::mat4& Model)
 {
+    this->Model = Model;
+}
+void Object::ArrDraw(Shader& shaderprogram, bool changeprogram)
+{
+    if (changeprogram) {
+        shaderprogram.use();
+        shaderprogram.setmat4("Model", Model);
+    }
+
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, count_vertices);
 }
-void Object::ElemDraw()
+void Object::ElemDraw(Shader& shaderprogram, bool changeprogram)
 {
+    if (changeprogram) {
+        shaderprogram.use();
+        shaderprogram.setmat4("Model", Model);
+    }
+
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
