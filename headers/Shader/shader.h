@@ -2,6 +2,8 @@
 #include <string>
 #include <glm/glm.hpp>
 
+class Object;
+
 class Shader
 {
     private:

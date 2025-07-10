@@ -84,6 +84,8 @@ int main()
     Object Light(cubev, nullptr, 5, 36, 0);
     Light.Pointer(3, GL_FLOAT);
     Light.Pointer(2, GL_FLOAT);
+    Light.Rotate(30, glm::normalize(glm::vec3(1, 3, 2))).Traslate(glm::vec3(1, 0, 0));
+    
 
     bool quit = false;
     SDL_Event e;
@@ -100,13 +102,10 @@ int main()
         transform = Cam.GetTransform();
 
         shaderprogram.setmat4("transform", transform);
-        for (unsigned int i = 0; i < 5; i++)
-        {
-            // model matrix: from local coordinate to the world coordinate
-            Model = glm::mat4(1);
-            shaderprogram.setmat4("Model", Model);
-            Tri.ArrDraw(shaderprogram);
-        }
+
+        Tri.ArrDraw();
+        Light.ArrDraw();
+
         win.Swap();
     }
     win.Done();

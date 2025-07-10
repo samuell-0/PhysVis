@@ -1,6 +1,7 @@
 #include "Object.h"
 #include <glad/glad.h>
 #include <iostream>
+#include "Object.h"
 
 Object::Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles):
 index(0), place(0), count_triangles(count_triangles), count_vertices(count_vertices)
@@ -21,28 +22,20 @@ index(0), place(0), count_triangles(count_triangles), count_vertices(count_verti
     glBindVertexArray(VAO);
 
 }
-void Object::SetModel(const glm::mat4& Model)
-{
-    this->Model = Model;
+const Shader* Object::CurrShader = nullptr;
+Shader Object::GetShader(){
+    return *Object::CurrShader;
 }
-void Object::ArrDraw(Shader& shaderprogram, bool changeprogram)
+void Object::ArrDraw()
 {
-    if (changeprogram) {
-        shaderprogram.use();
-        shaderprogram.setmat4("Model", Model);
-    }
-
+    GetShader().setmat4("Model", Model);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, count_vertices);
 }
-void Object::ElemDraw(Shader& shaderprogram, bool changeprogram)
+void Object::ElemDraw()
 {
-    if (changeprogram) {
-        shaderprogram.use();
-        shaderprogram.setmat4("Model", Model);
-    }
-
+    GetShader().setmat4("Model", Model);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
@@ -70,3 +63,15 @@ void Object::Stride(const float* vertices, int size){
         i++;
     }
 }
+Object Object::Traslate(const glm::vec3 newpos){
+    Model = glm::translate(Model, newpos - Pos) * Model;
+    return *this;
+};
+Object Object::Scale(const glm::vec3 scale){
+    Model = glm::scale(Model, scale) * Model;
+    return *this;
+};
+Object Object::Rotate(float angle, const glm::vec3& axis){
+    Model = glm::rotate(Model, glm::radians(angle), axis) * Model;
+    return *this;
+};

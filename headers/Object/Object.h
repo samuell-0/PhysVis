@@ -3,7 +3,8 @@
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include "Shader/shader.h"
+#include "../Shader/shader.h"
+
 
 
 class Object
@@ -17,13 +18,19 @@ class Object
         unsigned int VAO;
         unsigned int VBO;
         unsigned int EBO;
-        glm::mat4 Model;
+        glm::vec3 Pos;
+        glm::mat4 Model = glm::mat4(1.0f);
         void Stride(const float* vertices, int size);
     public:
+        static const Shader* CurrShader;
         Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles);
         void Pointer(GLint size, GLenum type);
-        void ElemDraw(Shader& shaderprogram, bool changeprogram = false);
-        void ArrDraw(Shader& shaderprogram, bool changeprogram = false);
-        void SetModel(const glm::mat4& Model);
+        void ElemDraw();
+        void ArrDraw();
+        Object Traslate(const glm::vec3 newpos);
+        Object Scale(const glm::vec3 scale);
+        Object Rotate(float angle, const glm::vec3& axis);
+        Shader GetShader();
+        
         
 };
