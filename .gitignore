@@ -1,1 +1,4 @@
 build/
+pyqtgraph/
+ML/
+vispy/
