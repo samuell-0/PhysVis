@@ -1,0 +1,2 @@
+every time we upload trasform matrix (or any other uniform really) to the gpu we havr to make sure the right shder is bound. 
+I think this is inefficent and would like to do this uploading in the draw method of objects. for this I have to make a gobal glm::mat4 transform varable and update this in each iteration.
