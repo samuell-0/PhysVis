@@ -55,12 +55,16 @@ void Shader::setfloatv4(const char* name, float v0, float v1, float v2, float v3
 };
 
 void Shader::setmat4(const char* name, glm::mat4 mat4){
+    this->use();
     glUniformMatrix4fv(glGetUniformLocation(program, name), 1, GL_FALSE, glm::value_ptr(mat4));
 };
 
 void Shader::setint(const char* name, int value){
     glUniform1i(glGetUniformLocation(program, name), value);
 }
+Shader* Shader::GetShader(){
+    return this;
+};
 void Shader::check_success(){
     glGetShaderiv(fragmentshader, GL_COMPILE_STATUS, &success);
     if (!success){

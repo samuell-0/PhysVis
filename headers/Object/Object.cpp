@@ -28,14 +28,20 @@ Shader* Object::GetShader(){
 }
 void Object::ArrDraw()
 {
-    GetShader()->setmat4("Model", Model);
+    if (PrivateShader != CurrShader){
+        PrivateShader->use();
+    }
+    PrivateShader->setmat4("Model", Model);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, count_vertices);
 }
 void Object::ElemDraw()
 {
-    GetShader()->setmat4("Model", Model);
+    if (PrivateShader != CurrShader){
+        PrivateShader->use();
+    }
+    PrivateShader->setmat4("Model", Model);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);

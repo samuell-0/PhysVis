@@ -32,4 +32,6 @@ class Shader
         void setint(const char* name, int value);
 
         void check_success();
+
+        Shader* GetShader();
 };

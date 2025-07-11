@@ -64,6 +64,9 @@ int main()
     LightingSP.setfloatv3("LigColor", 1.0f, 1.0f, 1.0f);
     LightingSP.setfloatv3("ObjColor", 1.0f, 0.5f, 0.31f);
 
+    Shader SourceSP("/home/saros/Cpp/GLSL/Source/Svert.glsl", "/home/saros/Cpp/GLSL/Source/Sfrag.glsl");
+    SourceSP.check_success();
+
     // Texture tex1("sam.jpg");
     // tex1.BindTex(0);
     // LightingSP.setint("utex", 0);
@@ -73,11 +76,10 @@ int main()
     Tri.Pointer(3, GL_FLOAT);
     Tri.Pointer(2, GL_FLOAT);
 
-    Object Light(cubev, nullptr, 5, 36, 0);
+    Object Light(cubev, nullptr, 5, 36, 0, SourceSP.GetShader());
     Light.Pointer(3, GL_FLOAT);
     Light.Pointer(2, GL_FLOAT);
     Light.Rotate(30, glm::normalize(glm::vec3(1, 3, 2))).Traslate(glm::vec3(3, 1, 0));
-    
 
     bool quit = false;
     SDL_Event e;
@@ -94,7 +96,8 @@ int main()
         transform = Cam.GetTransform();
 
         LightingSP.setmat4("transform", transform);
-
+        SourceSP.setmat4("transform", transform);
+        
         Tri.ArrDraw();
         Light.ArrDraw();
 
