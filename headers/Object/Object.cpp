@@ -63,15 +63,15 @@ void Object::Stride(const float* vertices, int size){
         i++;
     }
 }
-Object Object::Traslate(const glm::vec3 newpos){
-    Model = glm::translate(Model, newpos - Pos) * Model;
+Object& Object::Traslate(const glm::vec3 Translation){
+    Model = glm::translate(Model, Translation) * Model;
     return *this;
 };
-Object Object::Scale(const glm::vec3 scale){
+Object& Object::Scale(const glm::vec3 scale){
     Model = glm::scale(Model, scale) * Model;
     return *this;
 };
-Object Object::Rotate(float angle, const glm::vec3& axis){
+Object& Object::Rotate(float angle, const glm::vec3& axis){
     Model = glm::rotate(Model, glm::radians(angle), axis) * Model;
     return *this;
 };

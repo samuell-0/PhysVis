@@ -27,9 +27,9 @@ class Object
         void Pointer(GLint size, GLenum type);
         void ElemDraw();
         void ArrDraw();
-        Object Traslate(const glm::vec3 newpos);
-        Object Scale(const glm::vec3 scale);
-        Object Rotate(float angle, const glm::vec3& axis);
+        Object& Traslate(const glm::vec3 newpos);
+        Object& Scale(const glm::vec3 scale);
+        Object& Rotate(float angle, const glm::vec3& axis);
         Shader GetShader();
         
         

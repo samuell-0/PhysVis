@@ -84,7 +84,7 @@ int main()
     Object Light(cubev, nullptr, 5, 36, 0);
     Light.Pointer(3, GL_FLOAT);
     Light.Pointer(2, GL_FLOAT);
-    Light.Rotate(30, glm::normalize(glm::vec3(1, 3, 2))).Traslate(glm::vec3(1, 0, 0));
+    Light.Rotate(30, glm::normalize(glm::vec3(1, 3, 2))).Traslate(glm::vec3(3, 1, 0));
     
 
     bool quit = false;
@@ -103,7 +103,7 @@ int main()
 
         shaderprogram.setmat4("transform", transform);
 
-        Tri.ArrDraw();
+        // Tri.ArrDraw();
         Light.ArrDraw();
 
         win.Swap();
