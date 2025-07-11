@@ -6,7 +6,6 @@
 #include "../Shader/shader.h"
 
 
-
 class Object
 {
     private:
@@ -20,17 +19,18 @@ class Object
         unsigned int EBO;
         glm::vec3 Pos;
         glm::mat4 Model = glm::mat4(1.0f);
+        Shader* PrivateShader;
         void Stride(const float* vertices, int size);
     public:
         static const Shader* CurrShader;
-        Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles);
+        Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles, const Shader* privateshader = Object::CurrShader);
         void Pointer(GLint size, GLenum type);
         void ElemDraw();
         void ArrDraw();
         Object& Traslate(const glm::vec3 newpos);
         Object& Scale(const glm::vec3 scale);
         Object& Rotate(float angle, const glm::vec3& axis);
-        Shader GetShader();
+        Shader* GetShader();
         
         
 };

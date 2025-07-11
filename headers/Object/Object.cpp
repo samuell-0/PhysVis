@@ -3,7 +3,7 @@
 #include <iostream>
 #include "Object.h"
 
-Object::Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles):
+Object::Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles, const Shader* privateshader):
 index(0), place(0), count_triangles(count_triangles), count_vertices(count_vertices)
 {
     Stride(vertices, size);
@@ -23,19 +23,19 @@ index(0), place(0), count_triangles(count_triangles), count_vertices(count_verti
 
 }
 const Shader* Object::CurrShader = nullptr;
-Shader Object::GetShader(){
-    return *Object::CurrShader;
+Shader* Object::GetShader(){
+    return PrivateShader;
 }
 void Object::ArrDraw()
 {
-    GetShader().setmat4("Model", Model);
+    GetShader()->setmat4("Model", Model);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, count_vertices);
 }
 void Object::ElemDraw()
 {
-    GetShader().setmat4("Model", Model);
+    GetShader()->setmat4("Model", Model);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);

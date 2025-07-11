@@ -13,7 +13,7 @@ unsigned int VBO;
 unsigned int VAO;
 unsigned int vertexshader;
 unsigned int fragmentshader;
-unsigned int shaderprogram;
+unsigned int LightingSP;
 const char *vss = "#version 460 core\n"
 "layout (location = 0) in vec3 aPos;\n"
 "layout (location = 1) in vec3 color;\n"
@@ -77,20 +77,20 @@ int main()
     else {
         std::cout << "successf" << std::endl;
     }
-    shaderprogram = glCreateProgram();
-    glAttachShader(shaderprogram, vertexshader);
-    glAttachShader(shaderprogram, fragmentshader);
-    glLinkProgram(shaderprogram);
-    glGetProgramiv(shaderprogram, GL_LINK_STATUS, &successp);
+    LightingSP = glCreateProgram();
+    glAttachShader(LightingSP, vertexshader);
+    glAttachShader(LightingSP, fragmentshader);
+    glLinkProgram(LightingSP);
+    glGetProgramiv(LightingSP, GL_LINK_STATUS, &successp);
     if (!successp){
-        glGetProgramInfoLog(shaderprogram, 512, NULL, infolog);
+        glGetProgramInfoLog(LightingSP, 512, NULL, infolog);
         std::cout << infolog << std::endl;
     }
     else {
         std::cout << "successp" << std::endl;
     }
 
-    glUseProgram(shaderprogram);
+    glUseProgram(LightingSP);
     glDeleteShader(vertexshader);
     glDeleteShader(fragmentshader);
 

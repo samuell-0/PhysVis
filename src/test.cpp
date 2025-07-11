@@ -68,14 +68,17 @@ int main()
     SDL_SetRelativeMouseMode(SDL_TRUE); // Enable infinite mouse movement for fly camera
     Camera Cam(glm::vec3(0, 0, 6), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0));
 
-    Shader shaderprogram("/home/saros/Cpp/GLSL/shader_one/vert.glsl", "/home/saros/Cpp/GLSL/shader_one/frag.glsl");
-    shaderprogram.check_success();
-    shaderprogram.use();
+    Shader LightingSP("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
+    LightingSP.check_success();
+    LightingSP.use();
+
+    LightingSP.setfloatv3("LigColor", 1.0f, 1.0f, 1.0f);
+    LightingSP.setfloatv3("ObjColor", 1.0f, 0.5f, 0.31f);
 
     // Texture tex1("sam.jpg");
     // tex1.BindTex(0);
-    // shaderprogram.setint("utex", 0);
-    // shaderprogram.setint("utex1", 0);
+    // LightingSP.setint("utex", 0);
+    // LightingSP.setint("utex1", 0);
 
     Object Tri(cubev, nullptr, 5, 36, 0);
     Tri.Pointer(3, GL_FLOAT);
@@ -101,9 +104,9 @@ int main()
 
         transform = Cam.GetTransform();
 
-        shaderprogram.setmat4("transform", transform);
+        LightingSP.setmat4("transform", transform);
 
-        // Tri.ArrDraw();
+        Tri.ArrDraw();
         Light.ArrDraw();
 
         win.Swap();
