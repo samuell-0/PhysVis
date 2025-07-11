@@ -5,17 +5,6 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include "Setup/setup.hpp"
-float vertices[] = {
-    // first triangle
-    -0.5f, -0.5f, 0.0f, 1, 0, 0, 1.0f, 1.0f,
-    0.5f, -0.5f, 0.0f, 1, 0, 1, .0f, 1.0f,
-    0.5f, 0.5f, 0.0f, 0, 1, 0, .0f, .0f,
-    // second triangle
-    -0.5f, 0.5f, 0.0f, 0, 0, 0, 1.0f, .0f,
-    0.5f, -0.5f, 0.0f, 1, 0, 1, .0f, 1.0f,
-    0.5f, 0.5f, 0.0f, 0, 1, 0, .0f, .0f,
-    // 0.3f,  0.8f, 0.0f, 1, 1, 1,
-};
 
 float cubev[] = {
     -0.5f, -0.5f, -0.5f, 0.0f, 0.0f,
@@ -58,14 +47,14 @@ float cubev[] = {
     0.5f, 0.5f, 0.5f, 1.0f, 0.0f,
     0.5f, 0.5f, 0.5f, 1.0f, 0.0f,
     -0.5f, 0.5f, 0.5f, 0.0f, 0.0f,
-    -0.5f, 0.5f, -0.5f, 0.0f, 1.0f};
-
+    -0.5f, 0.5f, -0.5f, 0.0f, 1.0f
+};
 
 int main()
 {
     Windowsdl win(1280, 720);
     SDL_WarpMouseInWindow(win.getwindow(), 1280 / 2, 720 / 2);
-    // SDL_SetRelativeMouseMode(SDL_TRUE); // Enable infinite mouse movement for fly camera
+    SDL_SetRelativeMouseMode(SDL_TRUE); // Enable infinite mouse movement for fly camera
     Camera Cam(glm::vec3(0, 0, 6), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0));
 
     Shader LightingSP("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");

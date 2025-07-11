@@ -1,2 +1,2 @@
 # physvis
-Here we do physics visualizations
+we do physics, physcis simulations and games
