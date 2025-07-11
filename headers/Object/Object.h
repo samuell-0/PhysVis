@@ -22,8 +22,8 @@ class Object
         Shader* PrivateShader;
         void Stride(const float* vertices, int size);
     public:
-        static const Shader* CurrShader;
-        Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles, const Shader* privateshader = Object::CurrShader);
+        static Shader* CurrShader;
+        Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles, Shader* privateshader = Object::CurrShader);
         void Pointer(GLint size, GLenum type);
         void ElemDraw();
         void ArrDraw();

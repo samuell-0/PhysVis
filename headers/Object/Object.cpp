@@ -3,8 +3,8 @@
 #include <iostream>
 #include "Object.h"
 
-Object::Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles, const Shader* privateshader):
-index(0), place(0), count_triangles(count_triangles), count_vertices(count_vertices)
+Object::Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles, Shader* privateshader):
+index(0), place(0), count_triangles(count_triangles), count_vertices(count_vertices), PrivateShader(privateshader)
 {
     Stride(vertices, size);
 
@@ -16,13 +16,13 @@ index(0), place(0), count_triangles(count_triangles), count_vertices(count_verti
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, count_triangles*12, indices, GL_STATIC_DRAW);
 
-    std::cout << "size of v: " << stride*count_vertices << std::endl;
+    // std::cout << "size of v: " << stride*count_vertices << std::endl;
 
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
 
 }
-const Shader* Object::CurrShader = nullptr;
+Shader* Object::CurrShader = nullptr;
 Shader* Object::GetShader(){
     return PrivateShader;
 }

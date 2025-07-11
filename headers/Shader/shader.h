@@ -21,7 +21,7 @@ class Shader
 
         std::string LoadShader(const char* path);
 
-        void use() const;
+        void use();
 
         void setfloatv3(const char* name, float v0, float v1, float v2);
         

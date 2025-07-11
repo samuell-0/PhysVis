@@ -28,7 +28,7 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath){
     glLinkProgram(program);   
 }
 
-void Shader::use() const{
+void Shader::use(){
     glUseProgram(program);
     glDeleteShader(vertexshader);
     glDeleteShader(fragmentshader);
