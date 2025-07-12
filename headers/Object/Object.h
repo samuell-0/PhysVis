@@ -17,6 +17,7 @@ class Object
         unsigned int VAO;
         unsigned int VBO;
         unsigned int EBO;
+        bool scaled = false;
         glm::vec4 Pos = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
         glm::mat4 Model = glm::mat4(1.0f);
         Shader* PrivateShader;

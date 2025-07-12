@@ -32,7 +32,12 @@ void Object::ArrDraw()
         PrivateShader->use();
     }
     PrivateShader->setmat4("Model", Model);
-    PrivateShader->setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(Model))));
+    if (scaled){
+        PrivateShader->setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(Model))));
+    }
+    else{
+        PrivateShader->setmat3("NormalMatrix", glm::mat3(1.0f));
+    }
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, count_vertices);
@@ -42,7 +47,12 @@ void Object::ElemDraw()
     if (PrivateShader != CurrShader){
         PrivateShader->use();
     }
-    PrivateShader->setmat4("Model", Model);
+    if (scaled){
+        PrivateShader->setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(Model))));
+    }
+    else{
+        PrivateShader->setmat3("NormalMatrix", glm::mat3(1.0f));
+    }
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
@@ -79,6 +89,7 @@ Object& Object::Traslate(const glm::vec3 Translation){
     return *this;
 };
 Object& Object::Scale(const glm::vec3 scale){
+    scaled = true;
     Model = glm::scale(Model, scale) * Model;
     return *this;
 };
