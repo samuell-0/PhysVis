@@ -69,8 +69,12 @@ void Object::Stride(const float* vertices, int size){
         i++;
     }
 }
+glm::vec4 Object::getPos() const{
+    return Pos;
+};
 Object& Object::Traslate(const glm::vec3 Translation){
     Model = glm::translate(Model, Translation) * Model;
+    Pos = Model * Pos;
     return *this;
 };
 Object& Object::Scale(const glm::vec3 scale){

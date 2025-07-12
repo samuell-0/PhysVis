@@ -17,7 +17,7 @@ class Object
         unsigned int VAO;
         unsigned int VBO;
         unsigned int EBO;
-        glm::vec3 Pos;
+        glm::vec4 Pos = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
         glm::mat4 Model = glm::mat4(1.0f);
         Shader* PrivateShader;
         void Stride(const float* vertices, int size);
@@ -31,6 +31,7 @@ class Object
         Object& Scale(const glm::vec3 scale);
         Object& Rotate(float angle, const glm::vec3& axis);
         Shader* GetShader();
+        glm::vec4 getPos() const;
         
         
 };

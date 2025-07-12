@@ -12,7 +12,7 @@
 
 class Camera {
 private:
-    float CamSpeed = 0.4f;
+    float CamSpeed = 0.1f;
     float pitch = 0.0f;
     float yaw = 0.0f;
     float sensetivity = 0.01f;
