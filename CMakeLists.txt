@@ -21,22 +21,22 @@ target_include_directories(backend_lib PUBLIC
 )
 #list(APPEND CMAKE_MODULE_PATH "/home/saros/vcpkg/packages/corrade_x64-linux/share/cmake/Corrade/")
 #list(APPEND CMAKE_MODULE_PATH "/home/saros/vcpkg/packages/magnum_x64-linux/share/cmake/Magnum/")
-#list(APPEND CMAKE_MODULE_PATH "/home/saros/vcpkg/packages/sdl2_x64-linux/share/sdl2/")
-#set(SDL2_DIR "/home/saros/vcpkg/packages/sdl2_x64-linux/share/sdl2/")
+#list(APPEND CMAKE_MODULE_PATH "/home/saros/vcpkg/packages/SDL3_x64-linux/share/SDL3/")
+#set(SDL3_DIR "/home/saros/vcpkg/packages/SDL3_x64-linux/share/SDL3/")
 #set(Magnum_DIR "/home/saros/vcpkg/packages/magnum_x64-linux/share/cmake/Magnum/")
 #set(Corrade_DIR "/home/saros/vcpkg/packages/corrade_x64-linux/share/cmake/Corrade/")
 set(CMAKE_PREFIX_PATH
     "/home/saros/vcpkg/packages/eigen3_x64-linux/share"
     "/home/saros/vcpkg/packages/spectra_x64-linux/share"
-    "/home/saros/vcpkg/packages/sdl2_x64-linux/share"
-    "/home/saros/vcpkg/packages/imgui_x64-linux/share/imgui"
+    "/home/saros/vcpkg/packages/sdl3_x64-linux/share"
+    "/home/saros/vcpkg/packages/imgui_x64-linux/share"
     "/home/saros/vcpkg/packages/glad_x64-linux/share"
     "/home/saros/vcpkg/packages/glm_x64-linux/share"
     ${CMAKE_PREFIX_PATH}
 )
 set(CMAKE_TOOLCHAIN_FILE "/home/saros/vcpkg/scripts/buildsystems/vcpkg.cmake" CACHE STRING "Vcpkg toolchain file")
 find_package(imgui CONFIG REQUIRED)
-find_package(SDL2 CONFIG REQUIRED)
+find_package(SDL3 CONFIG REQUIRED)
 find_package(OpenGL REQUIRED)
 find_package(Eigen3 CONFIG REQUIRED)
 find_package(spectra CONFIG REQUIRED)
@@ -46,7 +46,7 @@ find_package(glm CONFIG REQUIRED)
 
 set_directory_properties(PROPERTIES CORRADE_USE_PEDANTIC_FLAGS ON)
 target_link_libraries(backend_lib PUBLIC
-    SDL2::SDL2
+    SDL3::SDL3
     imgui::imgui
     Spectra::Spectra
     Eigen3::Eigen

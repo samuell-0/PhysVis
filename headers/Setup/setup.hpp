@@ -3,7 +3,7 @@
 #include "Shader/shader.h"
 #include "Object/Object.h"
 #include <glad/glad.h>
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 #define STB_IMAGE_IMPLEMENTATION
 #include "Loader/stb_image.h"
 #include <glm/glm.hpp>
