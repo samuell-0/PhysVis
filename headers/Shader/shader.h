@@ -27,6 +27,8 @@ class Shader
         
         void setfloatv4(const char* name, float v0, float v1, float v2, float v3);
 
+        void setmat3(const char* name, glm::mat3 mat3);
+
         void setmat4(const char* name, glm::mat4 mat4);
 
         void setint(const char* name, int value);

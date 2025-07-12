@@ -32,6 +32,7 @@ void Object::ArrDraw()
         PrivateShader->use();
     }
     PrivateShader->setmat4("Model", Model);
+    PrivateShader->setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(Model))));
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, count_vertices);

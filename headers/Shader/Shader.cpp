@@ -54,6 +54,10 @@ void Shader::setfloatv4(const char* name, float v0, float v1, float v2, float v3
     glUniform4f(glGetUniformLocation(program, name), v0, v1, v2, v3);
 };
 
+void Shader::setmat3(const char* name, glm::mat3 mat3){
+    glUniformMatrix3fv(glGetUniformLocation(program, name), 1, GL_FALSE, glm::value_ptr(mat3));
+};
+
 void Shader::setmat4(const char* name, glm::mat4 mat4){
     this->use();
     glUniformMatrix4fv(glGetUniformLocation(program, name), 1, GL_FALSE, glm::value_ptr(mat4));
