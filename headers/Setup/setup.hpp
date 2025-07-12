@@ -12,7 +12,7 @@
 
 class Camera {
 private:
-    float CamSpeed = 0.1f;
+    float CamSpeed = 2.5f;
     float pitch = 0.0f;
     float yaw = 0.0f;
     float sensetivity = 0.01f;
@@ -22,7 +22,7 @@ private:
     glm::vec3 Up;
 public:
     Camera(glm::vec3 CamPos, glm::vec3 TarPos, glm::vec3 Up) : CamPos(CamPos), TarPos(TarPos), Up(Up) {}
-    void Update(bool &quit) {
+    void Update(bool &quit, float delta) {
         SDL_Event event;
         while (SDL_PollEvent(&event) != 0) {
             switch (event.type) {
@@ -53,28 +53,28 @@ public:
                 case SDLK_q:
                     quit = true;
                 case SDLK_w:
-                    CamPos = CamPos + CamSpeed * Up;
+                    CamPos = CamPos + CamSpeed * delta * Up;
                     break;
                 case SDLK_s:
-                    CamPos = CamPos - CamSpeed * Up;
+                    CamPos = CamPos - CamSpeed * delta * Up;
                     break;
                 case SDLK_a:
-                    CamPos = CamPos + CamSpeed * glm::cross(Up, TarPos);
+                    CamPos = CamPos + CamSpeed * delta * glm::cross(Up, TarPos);
                     break;
                 case SDLK_d:
-                    CamPos = CamPos - CamSpeed * glm::cross(Up, TarPos);
+                    CamPos = CamPos - CamSpeed * delta * glm::cross(Up, TarPos);
                     break;
                 case SDLK_LEFT:
-                    CamPos = CamPos + CamSpeed * glm::cross(Up, TarPos);
+                    CamPos = CamPos + CamSpeed * delta * glm::cross(Up, TarPos);
                     break;
                 case SDLK_RIGHT:
-                    CamPos = CamPos - CamSpeed * glm::cross(Up, TarPos);
+                    CamPos = CamPos - CamSpeed * delta * glm::cross(Up, TarPos);
                     break;
                 case SDLK_DOWN:
-                    CamPos = CamPos - CamSpeed * TarPos;
+                    CamPos = CamPos - CamSpeed * delta * TarPos;
                     break;
                 case SDLK_UP:
-                    CamPos = CamPos + CamSpeed * TarPos;
+                    CamPos = CamPos + CamSpeed * delta * TarPos;
                     break;
                 default:
                     break;

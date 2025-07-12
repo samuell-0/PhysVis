@@ -52,7 +52,10 @@ float vertices[] = {
     -0.5f,  0.5f, -0.5f,  0.0f, 1.0f, 0.0f,   0.0f, 1.0f
 };
 
-
+float elapsed = 0.0f;
+glm::mat4 transform = glm::mat4(1);
+float delta = 1.0f;
+float lastFrame = 0.0f;
 int main()
 {
     Windowsdl win(1280, 720);
@@ -86,7 +89,7 @@ int main()
     Light.Pointer(3, GL_FLOAT);
     Light.Pointer(3, GL_FLOAT);
     Light.Pointer(2, GL_FLOAT);
-    Light.Rotate(30, glm::normalize(glm::vec3(1, 3, 2))).Traslate(glm::vec3(3, 1, 0));
+    Light.Rotate(30, glm::normalize(glm::vec3(1, 3, 2))).Traslate(glm::vec3(3, 3, 3));
 
     glm::vec LightPos = Light.getPos();
     LightingSP.use();
@@ -95,13 +98,16 @@ int main()
     bool quit = false;
     SDL_Event e;
     glClearColor(0.2, 0.2, 0.2, 1.0);
-    float time;
-    glm::mat4 Model = glm::mat4(1);
-    glm::mat4 transform = glm::mat4(1);
+
     while (!quit)
     {
-        Cam.Update(quit);
-        time = (float)SDL_GetTicks() / 1000;
+        
+        elapsed = (float)SDL_GetTicks() / 1000;
+        {
+            delta = elapsed - lastFrame;
+            lastFrame = elapsed;
+        }
+        Cam.Update(quit, delta);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         transform = Cam.GetTransform();
