@@ -13,6 +13,19 @@
 #include "imgui_impl_opengl3.h"
 #include <iostream>
 
+inline float getaspect(){
+    SDL_DisplayID displayID = SDL_GetPrimaryDisplay();
+    const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(displayID);
+
+    if (!mode) {
+        SDL_Log("SDL_GetCurrentDisplayMode Error: %s", SDL_GetError());
+    } else {
+        int width = mode->w;
+        int height = mode->h;
+        std::cout << "w " << width << " h " << height << std::endl;
+    }
+    return static_cast<float>(mode->w) / static_cast<float>(mode->h);
+}
 // -----------------------------------------------------------------------------
 // Camera class
 // -----------------------------------------------------------------------------
@@ -34,17 +47,8 @@ public:
            const glm::vec3& up)
         : CamPos(camPos), TarPos(glm::normalize(target)), Up(up)
     {
-        SDL_DisplayID displayID = SDL_GetPrimaryDisplay();
-        const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(displayID);
-
-        if (!mode) {
-            SDL_Log("SDL_GetCurrentDisplayMode Error: %s", SDL_GetError());
-        } else {
-            int width = mode->w;
-            int height = mode->h;
-            std::cout << "w " << width << " h " << height << std::endl;
-        }
-        aspect = static_cast<float>(mode->w) / static_cast<float>(mode->h);
+        aspect = getaspect();
+        updateDirection();
         
     }
 
@@ -153,7 +157,7 @@ private:
     int width{}, height{};
 
 public:
-    WindowSDL(int w = 1280, int h = 720, bool fullscreen = false) {
+    WindowSDL() {
         // if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         //     SDL_Log("SDL_Init Error: %s", SDL_GetError());
         //     std::exit(-1);
@@ -170,10 +174,8 @@ public:
         SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
         SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
 
-        Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
-        if (fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
 
-        window = SDL_CreateWindow("SDL OpenGL", w, h, SDL_WINDOW_OPENGL);
+        window = SDL_CreateWindow("SDL OpenGL", 1000, 700, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);
         if (!window) {
             SDL_Log("SDL_CreateWindow Error: %s", SDL_GetError());
             std::exit(-1);

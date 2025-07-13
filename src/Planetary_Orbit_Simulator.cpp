@@ -56,7 +56,7 @@ glm::mat4 transform = glm::mat4(1);
 
 int main()
 {
-    WindowSDL win(1280, 720);
+    WindowSDL win = WindowSDL();
     // SDL_WarpMouseInWindow(win.getwindow(), 1280 / 2, 720 / 2);
     // Enable infinite mouse movement for fly camera
     SDL_SetWindowRelativeMouseMode(win.GetNativeWindow(), true);
