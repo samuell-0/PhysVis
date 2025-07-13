@@ -1,18 +1,8 @@
 #pragma once
-
-#include "Shader/shader.h"
-#include "Object/Object.h"
 #include <glad/glad.h>
-#include <SDL3/SDL.h>
 #define STB_IMAGE_IMPLEMENTATION
 #include "Loader/stb_image.h"
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include "imgui.h"
-#include "imgui_impl_sdl3.h"
-#include "imgui_impl_opengl3.h"
 #include <iostream>
-#include <functional>
 
 
 // -----------------------------------------------------------------------------

@@ -5,9 +5,9 @@
 #include <SDL3/SDL_main.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include "Setup/setup.hpp"
-#include <iostream>
-#include <imgui_panel/imgui_manager.h>
+#include <imgui_panel/imgui_manager.hpp>
+#include "Window/Window.h"
+#include "Camera/Camera.h"
 
 // Rearranged into 8 columns, with a space after every 6 rows
 float vertices[] = {
@@ -98,9 +98,9 @@ int main()
     glClearColor(0.2, 0.2, 0.2, 1.0);
     Uint64 last = SDL_GetTicks();
     
-    win.userEventHandler = [&](const SDL_Event& e, bool& q){ 
-        Cam.ProcessEvent(e,q); 
-    };
+    // win.userEventHandler = [&](const SDL_Event& e, bool& q){ 
+    //     Cam.ProcessEvent(e,q); 
+    // };
     while (!quit)
     {
         win.PollEvents(quit);
