@@ -8,7 +8,9 @@
 #include "Loader/stb_image.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-
+#include "imgui.h"
+#include "imgui_impl_sdl3.h"
+#include "imgui_impl_opengl3.h"
 
 class Camera {
 private:
@@ -134,6 +136,13 @@ public:
         SDL_GL_MakeCurrent(window, context);
         gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress);
 
+        IMGUI_CHECKVERSION();
+        ImGui::CreateContext();
+        ImGuiIO& io = ImGui::GetIO(); (void)io;
+        ImGui::StyleColorsDark();
+        ImGui_ImplSDL3_InitForOpenGL(window, context);
+        ImGui_ImplOpenGL3_Init("#version 330");
+
         glEnable(GL_MULTISAMPLE);
         glEnable(GL_DEPTH_TEST);
     }
@@ -144,6 +153,9 @@ public:
         return window;
     }
     void Done() {
+        ImGui_ImplOpenGL3_Shutdown();
+        ImGui_ImplSDL3_Shutdown();
+        ImGui::DestroyContext();
         SDL_GL_DestroyContext(context);
         SDL_DestroyWindow(window);
         SDL_Quit();
