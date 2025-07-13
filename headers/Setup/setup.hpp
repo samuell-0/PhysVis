@@ -19,11 +19,18 @@ private:
     float yaw = 0.0f;
     float sensetivity = 0.01f;
     float fov = 45.0f;
+    float aspect;
     glm::vec3 CamPos;
     glm::vec3 TarPos;
     glm::vec3 Up;
 public:
-    Camera(glm::vec3 CamPos, glm::vec3 TarPos, glm::vec3 Up) : CamPos(CamPos), TarPos(TarPos), Up(Up) {}
+    Camera(glm::vec3 CamPos, glm::vec3 TarPos, glm::vec3 Up) : CamPos(CamPos), TarPos(TarPos), Up(Up) {
+        SDL_Rect display_bounds;
+        if (SDL_GetDisplayBounds(0, &display_bounds) != 0) {
+            SDL_Log("SDL_GetDisplayBounds Error: %s", SDL_GetError());
+        }
+        aspect = static_cast<float>(display_bounds.w) / static_cast<float>(display_bounds.h);
+    }
     void Update(bool &quit, float delta) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
@@ -131,7 +138,7 @@ public:
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
         SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
         SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
-        window = SDL_CreateWindow("SDL OpenGL", 1280, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+        window = SDL_CreateWindow("SDL OpenGL", 1280, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_FULLSCREEN);
         context = SDL_GL_CreateContext(window);
         SDL_GL_MakeCurrent(window, context);
         gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress);
