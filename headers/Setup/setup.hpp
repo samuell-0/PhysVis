@@ -152,9 +152,11 @@ public:
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
         ImGuiIO& io = ImGui::GetIO(); (void)io;
+        io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
+        io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;   
         ImGui::StyleColorsDark();
         ImGui_ImplSDL3_InitForOpenGL(window, context);
-        ImGui_ImplOpenGL3_Init("#version 330");
+        ImGui_ImplOpenGL3_Init("#version 460");
 
         glEnable(GL_MULTISAMPLE);
         glEnable(GL_DEPTH_TEST);

@@ -123,20 +123,24 @@ int main()
         ImGui::NewFrame();                    // <-- Only once per frame
 
         // --- Your ImGui code here ---
-        ImGui::Begin("Control Panel", nullptr,
-            ImGuiWindowFlags_NoTitleBar |
-            ImGuiWindowFlags_NoResize |
-            ImGuiWindowFlags_NoMove |
-            ImGuiWindowFlags_NoScrollbar |
-            ImGuiWindowFlags_NoCollapse |
-            ImGuiWindowFlags_NoSavedSettings |
-            ImGuiWindowFlags_NoBackground    // (Optional: for full transparency)
-        );
-        ImGui::SetNextWindowPos(ImVec2(0, 0)); // Top-left corner
-        ImGui::SetNextWindowSize(ImVec2(win.getWidth() * 0.5f, win.getHeight()));
+        ImGui::Begin("Control Panel");
+        ImGui::Text("Hello, world!");
+        ImGui::TextColored(ImVec4(1,0,0,1), "Red Text!");
+        ImGui::TextWrapped("This text will wrap inside the window width.");
+        if (ImGui::Button("Click me"))
+        {
+            // This block runs when button is clicked
+            printf("Button clicked!\n");
+        }
+        static char buf[128] = "";
+        ImGui::InputText("Input Text", buf, sizeof(buf));
+        static int item_current = 0;
+        const char* items[] = { "Apple", "Banana", "Cherry" };
+        ImGui::Combo("Fruits", &item_current, items, IM_ARRAYSIZE(items));
+        ImGui::Text("Hover me");
+        if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("This is a helpful tooltip.");
 
-        ImVec2 size = ImGui::GetIO().DisplaySize;
-        ImGui::Dummy(ImVec2(size.x * 0.5f, size.y));
         ImGui::End();
         // ----------------------------
 
