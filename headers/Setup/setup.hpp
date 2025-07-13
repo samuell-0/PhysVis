@@ -34,11 +34,18 @@ public:
            const glm::vec3& up)
         : CamPos(camPos), TarPos(glm::normalize(target)), Up(up)
     {
-        SDL_Rect disp;
-        if (SDL_GetDisplayBounds(0, &disp) != 0) {
-            SDL_Log("SDL_GetDisplayBounds Error: %s", SDL_GetError());
+        SDL_DisplayID displayID = SDL_GetPrimaryDisplay();
+        const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(displayID);
+
+        if (!mode) {
+            SDL_Log("SDL_GetCurrentDisplayMode Error: %s", SDL_GetError());
+        } else {
+            int width = mode->w;
+            int height = mode->h;
+            std::cout << "w " << width << " h " << height << std::endl;
         }
-        aspect = static_cast<float>(disp.w) / static_cast<float>(disp.h);
+        aspect = static_cast<float>(mode->w) / static_cast<float>(mode->h);
+        
     }
 
     // Process SDL events for camera control
