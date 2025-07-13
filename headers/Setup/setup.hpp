@@ -12,6 +12,7 @@
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_opengl3.h"
 #include <iostream>
+#include <functional>
 
 inline float getaspect(){
     SDL_DisplayID displayID = SDL_GetPrimaryDisplay();
@@ -33,7 +34,7 @@ class Camera {
 private:
     float CamSpeed    = 2.5f;
     float pitch       = 0.0f;
-    float yaw         = -90.0f;
+    float yaw         = 0.0f;
     float sensitivity = 0.1f;
     float fov         = 45.0f;
     float aspect;
@@ -63,8 +64,8 @@ public:
             fov = glm::clamp(fov, 1.0f, 45.0f);
             break;
         case SDL_EVENT_MOUSE_MOTION:
-            yaw   += event.motion.xrel * sensitivity;
-            pitch += event.motion.yrel * sensitivity;
+            yaw   -= event.motion.xrel * sensitivity;
+            pitch -= event.motion.yrel * sensitivity;
             pitch = glm::clamp(pitch, -89.0f, 89.0f);
             updateDirection();
             break;
@@ -97,9 +98,14 @@ public:
 
 private:
     void updateDirection() {
-        TarPos.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
-        TarPos.y = sin(glm::radians(pitch));
-        TarPos.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
+
+        TarPos.z = -cos(glm::radians(yaw)) * cos(glm::radians(pitch));
+        TarPos.y = -sin(glm::radians(pitch));
+        TarPos.x = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
+
+        // TarPos.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
+        // TarPos.y = sin(glm::radians(pitch));
+        // TarPos.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
         TarPos   = glm::normalize(TarPos);
     }
 };
@@ -227,7 +233,8 @@ public:
                 SDL_GetWindowSize(window, &width, &height);
                 glViewport(0, 0, width, height);
             }
-            // if (userEventHandler) userEventHandler(event, quit);
+            
+            if (userEventHandler) userEventHandler(event, quit);
         }
     }
 
@@ -240,7 +247,7 @@ public:
     int GetHeight() const { return height; }
 
     // Hook for user to handle events not consumed by ImGui
-    // std::function<void(const SDL_Event&, bool&)> userEventHandler;
+    std::function<void(const SDL_Event&, bool&)> userEventHandler;
 };
 
 // Usage example:

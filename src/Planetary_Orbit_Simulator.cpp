@@ -97,7 +97,9 @@ int main()
     glClearColor(0.2, 0.2, 0.2, 1.0);
     Uint64 last = SDL_GetTicks();
     
-    // win.userEventHandler = [&](const SDL_Event& e, bool& q){ camera.ProcessEvent(e,q); };
+    win.userEventHandler = [&](const SDL_Event& e, bool& q){ 
+        Cam.ProcessEvent(e,q); 
+    };
     while (!quit)
     {
         win.PollEvents(quit);
