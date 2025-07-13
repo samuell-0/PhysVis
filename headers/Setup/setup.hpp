@@ -30,6 +30,7 @@ inline float getaspect(){
 // -----------------------------------------------------------------------------
 // Camera class
 // -----------------------------------------------------------------------------
+class WindowSDL;
 class Camera {
 private:
     float CamSpeed    = 2.5f;
@@ -41,15 +42,18 @@ private:
     glm::vec3 CamPos;
     glm::vec3 TarPos;
     glm::vec3 Up;
+    WindowSDL* window;
 
 public:
     Camera(const glm::vec3& camPos,
            const glm::vec3& target,
-           const glm::vec3& up)
-        : CamPos(camPos), TarPos(glm::normalize(target)), Up(up)
+           const glm::vec3& up,
+           WindowSDL* win)
+        : CamPos(camPos), TarPos(glm::normalize(target)), Up(up), window(win)
     {
         aspect = getaspect();
         updateDirection();
+        window->SetCamera(this);
         
     }
 
@@ -64,11 +68,16 @@ public:
             fov = glm::clamp(fov, 1.0f, 45.0f);
             break;
         case SDL_EVENT_MOUSE_MOTION:
+            if (window->GetMouseState()){
             yaw   -= event.motion.xrel * sensitivity;
             pitch -= event.motion.yrel * sensitivity;
             pitch = glm::clamp(pitch, -89.0f, 89.0f);
+            }
             updateDirection();
             break;
+        // case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        //     if (event.button.clicks == 2)
+
         default:
             break;
         }
@@ -162,6 +171,10 @@ private:
     SDL_GLContext context{};
     int width{}, height{};
     bool MouseCaptured = false;
+    bool Dragging = false;
+    Camera* camera = nullptr;
+    float mouse_x;
+    float mouse_y;
 
 public:
     WindowSDL() {
@@ -225,18 +238,28 @@ public:
         SDL_Quit();
     }
 
+    bool GetMouseState() const {
+        return MouseCaptured;
+    }
+
+    bool GetDoubleState() const {
+        return Dragging;
+    }
+
+    void SetCamera(Camera* cam) {
+        camera = cam;
+    }
+
     // Poll and dispatch events
     void PollEvents(bool& quit) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             ImGui_ImplSDL3_ProcessEvent(&event);
-            if (event.type == SDL_EVENT_WINDOW_RESIZED) {
-                SDL_GetWindowSize(window, &width, &height);
-                glViewport(0, 0, width, height);
-            }
-            if (event.type == SDL_EVENT_QUIT) {
-                quit = true;
-            }
+            // if (event.type == SDL_EVENT_WINDOW_RESIZED) {
+            //     SDL_GetWindowSize(window, &width, &height);
+            //     glViewport(0, 0, width, height);
+            // }
+
             //if "m" is touched mouse capture is toggled
             if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_M) {
                 MouseCaptured = !MouseCaptured;
@@ -248,12 +271,26 @@ public:
                 }
             }
             
-            if (MouseCaptured && userEventHandler) userEventHandler(event, quit);
+            if (event.type == SDL_EVENT_MOUSE_MOTION) {
+                if (!MouseCaptured) {
+                    mouse_x = event.motion.x;
+                    mouse_y = event.motion.y;
+                }
+                else if (camera) {
+                    camera->ProcessEvent(event, quit);
+                }
+            }
+
+            // if (MouseCaptured && userEventHandler) userEventHandler(event, quit);
         }
     }
 
     void SwapBuffers() {
         SDL_GL_SwapWindow(window);
+    }
+
+    WindowSDL* GetWinowPointer() {
+        return this;
     }
 
     SDL_Window* GetNativeWindow() const { return window; }
