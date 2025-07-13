@@ -1,5 +1,5 @@
-
 #pragma once
+
 #include "Shader/shader.h"
 #include "Object/Object.h"
 #include <glad/glad.h>
@@ -11,176 +11,228 @@
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_opengl3.h"
+#include <iostream>
 
+// -----------------------------------------------------------------------------
+// Camera class
+// -----------------------------------------------------------------------------
 class Camera {
 private:
-    float CamSpeed = 2.5f;
-    float pitch = 0.0f;
-    float yaw = 0.0f;
-    float sensetivity = 0.01f;
-    float fov = 45.0f;
+    float CamSpeed   = 2.5f;
+    float pitch      = 0.0f;
+    float yaw        = -90.0f;            // Initialized facing -Z by default
+    float sensitivity = 0.1f;             // Fixed typo
+    float fov        = 45.0f;
     float aspect;
     glm::vec3 CamPos;
     glm::vec3 TarPos;
     glm::vec3 Up;
+
 public:
-    Camera(glm::vec3 CamPos, glm::vec3 TarPos, glm::vec3 Up) : CamPos(CamPos), TarPos(TarPos), Up(Up) {
-        SDL_Rect display_bounds;
-        if (SDL_GetDisplayBounds(0, &display_bounds) != 0) {
+    Camera(const glm::vec3& camPos, const glm::vec3& target, const glm::vec3& up)
+        : CamPos(camPos), TarPos(glm::normalize(target)), Up(up)
+    {
+        SDL_Rect disp;
+        if (SDL_GetDisplayBounds(0, &disp) != 0) {
             SDL_Log("SDL_GetDisplayBounds Error: %s", SDL_GetError());
         }
-        aspect = static_cast<float>(display_bounds.w) / static_cast<float>(display_bounds.h);
+        aspect = static_cast<float>(disp.w) / disp.h;
     }
-    void Update(bool &quit, float delta) {
-        SDL_Event event;
-        while (SDL_PollEvent(&event)) {
-            switch (event.type) {
-            case SDL_EVENT_QUIT:
-                quit = true;
-                break;
-            case SDL_EVENT_MOUSE_WHEEL:
-                fov -= event.wheel.y;
-                if (fov < 1.0f) fov = 1.0f;
-                if (fov > 45.0f) fov = 45.0f;
-                break;
-            case SDL_EVENT_MOUSE_MOTION:
-                pitch -= event.motion.yrel * sensetivity;
-                yaw -= event.motion.xrel * sensetivity;
-                if (pitch > 89.0f) pitch = 89.0f;
-                if (pitch < -89.0f) pitch = -89.0f;
-                if (yaw < 0.0f) yaw += 360.0f;
-                TarPos.z = -cos(glm::radians(yaw)) * cos(glm::radians(pitch));
-                TarPos.y = -sin(glm::radians(pitch));
-                TarPos.x = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
-                TarPos = glm::normalize(TarPos);
-                break;
-            case SDL_EVENT_KEY_DOWN:
-                switch (event.key.key) {
-                    case SDLK_ESCAPE:
-                        quit = true;
-                        break;
-                    case SDLK_Q:
-                        quit = true;
-                        break;
-                    case SDLK_W:
-                        CamPos = CamPos + CamSpeed * delta * Up;
-                        break;
-                    case SDLK_S:
-                        CamPos = CamPos - CamSpeed * delta * Up;
-                        break;
-                    case SDLK_A:
-                        CamPos = CamPos + CamSpeed * delta * glm::cross(Up, TarPos);
-                        break;
-                    case SDLK_D:
-                        CamPos = CamPos - CamSpeed * delta * glm::cross(Up, TarPos);
-                        break;
-                    case SDLK_LEFT:
-                        CamPos = CamPos + CamSpeed * delta * glm::cross(Up, TarPos);
-                        break;
-                    case SDLK_RIGHT:
-                        CamPos = CamPos - CamSpeed * delta * glm::cross(Up, TarPos);
-                        break;
-                    case SDLK_DOWN:
-                        CamPos = CamPos - CamSpeed * delta * TarPos;
-                        break;
-                    case SDLK_UP:
-                        CamPos = CamPos + CamSpeed * delta * TarPos;
-                        break;
-                    default:
-                        break;
-                }
-            }
+
+    // Process SDL events for camera control
+    void ProcessEvent(const SDL_Event& event, bool& quit) {
+        switch (event.type) {
+        case SDL_EVENT_QUIT:
+            quit = true;
+            break;
+        case SDL_EVENT_MOUSE_WHEEL:
+            fov -= event.wheel.y;
+            fov = glm::clamp(fov, 1.0f, 45.0f);
+            break;
+        case SDL_EVENT_MOUSE_MOTION:
+            yaw   += event.motion.xrel * sensitivity;
+            pitch += event.motion.yrel * sensitivity;
+            pitch = glm::clamp(pitch, -89.0f, 89.0f);
+            updateDirection();
+            break;
+        default:
+            break;
         }
     }
-    glm::mat4 GetTransform() {
-        // view matrix: assuming there is a camera at CamPos(CamPos = the origin at first),
-        //  it chenges the world space to this camera space
-        // then:
-        // applies perspective to this camera space
-        return glm::perspective(glm::radians(fov), 1280.0f / 720.0f, 0.1f, 1000.0f) * glm::lookAt(CamPos, CamPos + TarPos, Up);
+
+    // Update camera movement (WASD + arrows)
+    void UpdateMovement(const Uint8* state, float delta) {
+        glm::vec3 front = glm::normalize(TarPos);
+        glm::vec3 right = glm::normalize(glm::cross(front, Up));
+
+        if (state[SDLK_W] || state[SDLK_UP])    CamPos += front * CamSpeed * delta;
+        if (state[SDLK_S] || state[SDLK_DOWN])  CamPos -= front * CamSpeed * delta;
+        if (state[SDLK_A] || state[SDLK_LEFT])  CamPos -= right * CamSpeed * delta;
+        if (state[SDLK_D] || state[SDLK_RIGHT]) CamPos += right * CamSpeed * delta;
+        if (state[SDLK_ESCAPE] || state[SDLK_Q]) exit(0);
+    }
+
+    // Return combined projection-view matrix
+    glm::mat4 GetTransform() const {
+        glm::mat4 proj = glm::perspective(glm::radians(fov), aspect, 0.1f, 1000.0f);
+        glm::mat4 view = glm::lookAt(CamPos, CamPos + TarPos, Up);
+        return proj * view;
+    }
+
+private:
+    void updateDirection() {
+        TarPos.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
+        TarPos.y = sin(glm::radians(pitch));
+        TarPos.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
+        TarPos   = glm::normalize(TarPos);
     }
 };
 
-
+// -----------------------------------------------------------------------------
+// Texture loader class
+// -----------------------------------------------------------------------------
 class Texture {
 private:
-    int width, height, nrChannels;
-    unsigned int tex;
+    int width{}, height{}, nrChannels{};
+    GLuint tex{};
+
 public:
-    Texture(const char *path) {
-        unsigned char *data = stbi_load(path, &width, &height, &nrChannels, 0);
+    Texture(const char* path) {
+        unsigned char* data = stbi_load(path, &width, &height, &nrChannels, 0);
+        if (!data) {
+            std::cerr << "Failed to load texture: " << path << std::endl;
+            return;
+        }
+
+        GLenum format = GL_RGB;
+        if (nrChannels == 1) format = GL_RED;
+        else if (nrChannels == 3) format = GL_RGB;
+        else if (nrChannels == 4) format = GL_RGBA;
+
         glGenTextures(1, &tex);
         glBindTexture(GL_TEXTURE_2D, tex);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
         glGenerateMipmap(GL_TEXTURE_2D);
+
         stbi_image_free(data);
     }
-    void BindTex(int to) {
-        glActiveTexture(GL_TEXTURE0 + to);
+
+    ~Texture() {
+        if (tex) glDeleteTextures(1, &tex);
+    }
+
+    void Bind(int unit = 0) const {
+        glActiveTexture(GL_TEXTURE0 + unit);
         glBindTexture(GL_TEXTURE_2D, tex);
     }
 };
 
-
-class Windowsdl {
+// -----------------------------------------------------------------------------
+// SDL + OpenGL + ImGui window wrapper
+// -----------------------------------------------------------------------------
+class WindowSDL {
 private:
-    SDL_GLContext context;
-    SDL_Window *window;
-    int width, height;
-    SDL_Rect display_bounds;
+    SDL_Window*   window{};
+    SDL_GLContext context{};
+    int width{}, height{};
+
 public:
-    Windowsdl(int x, int y) {
-        SDL_Init(SDL_INIT_VIDEO);
+    WindowSDL(int w = 1280, int h = 720, bool fullscreen = false) {
+        if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+            SDL_Log("SDL_Init Error: %s", SDL_GetError());
+            std::exit(-1);
+        }
+
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
         SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
         SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
-        window = SDL_CreateWindow("SDL OpenGL", 1280, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_FULLSCREEN);
+
+        Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
+        if (fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
+
+        window = SDL_CreateWindow("SDL OpenGL", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                                   flags);
+        if (!window) {
+            SDL_Log("SDL_CreateWindow Error: %s", SDL_GetError());
+            std::exit(-1);
+        }
+
         context = SDL_GL_CreateContext(window);
         SDL_GL_MakeCurrent(window, context);
-        gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress);
+        SDL_GL_SetSwapInterval(1); // Enable VSync
 
-        if (SDL_GetDisplayBounds(0, &display_bounds) != 0) {
-            SDL_Log("SDL_GetDisplayBounds Error: %s", SDL_GetError());
+        if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) {
+            std::cerr << "Failed to initialize GLAD" << std::endl;
+            std::exit(-1);
         }
+
+        // Initial viewport & dimensions
+        SDL_GetWindowSize(window, &width, &height);
+        glViewport(0, 0, width, height);
 
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
-        ImGuiIO& io = ImGui::GetIO(); (void)io;
-        io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
-        io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;   
+        auto& io = ImGui::GetIO(); (void)io;
+        io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+        io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
         ImGui::StyleColorsDark();
+
         ImGui_ImplSDL3_InitForOpenGL(window, context);
-        ImGui_ImplOpenGL3_Init("#version 460");
+        ImGui_ImplOpenGL3_Init("#version 330 core");
 
         glEnable(GL_MULTISAMPLE);
         glEnable(GL_DEPTH_TEST);
     }
-    //Get Height
-    int getHeight() {
-        return display_bounds.h;
-    }
-    //Get Width
-    int getWidth() {
-        return display_bounds.w;
-    }
-    void Swap() {
-        SDL_GL_SwapWindow(window);
-    }
-    SDL_Window *getwindow() {
-        return window;
-    }
-    void Done() {
+
+    ~WindowSDL() {
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplSDL3_Shutdown();
         ImGui::DestroyContext();
-        SDL_GL_DestroyContext(context);
-        SDL_DestroyWindow(window);
+        if (context) SDL_GL_DestroyContext(context);
+        if (window) SDL_DestroyWindow(window);
         SDL_Quit();
     }
+
+    void PollEvents(bool& quit) {
+        SDL_Event event;
+        while (SDL_PollEvent(&event)) {
+            ImGui_ImplSDL3_ProcessEvent(&event);
+            if (event.type == SDL_EVENT_WINDOW_RESIZED) {
+                SDL_GetWindowSize(window, &width, &height);
+                glViewport(0, 0, width, height);
+            }
+            // Forward to user code
+            // userEventHandler(event, quit);
+        }
+    }
+
+    void SwapBuffers() {
+        SDL_GL_SwapWindow(window);
+    }
+
+    SDL_Window* GetNativeWindow() const { return window; }
+
+    int GetWidth() const  { return width; }
+    int GetHeight() const { return height; }
+
+    // Hook for user to handle non-UI events
+    // std::function<void(const SDL_Event&, bool&)> userEventHandler;
 };
+
+// Usage example (in your main loop):
+// WindowSDL window;
+// Camera camera(...);
+// bool quit = false;
+// while (!quit) {
+//     window.PollEvents(quit);
+//     camera.ProcessEvent(event, quit);
+//     camera.UpdateMovement(SDL_GetKeyboardState(NULL), deltaTime);
+//     // ... render scene using camera.GetTransform() ...
+//     window.SwapBuffers();
+// }

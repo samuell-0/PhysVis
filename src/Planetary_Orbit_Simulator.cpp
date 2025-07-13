@@ -52,13 +52,11 @@ float vertices[] = {
     -0.5f, 0.5f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
     -0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f};
 
-float elapsed = 0.0f;
 glm::mat4 transform = glm::mat4(1);
-float delta = 1.0f;
-float lastFrame = 0.0f;
+
 int main()
 {
-    Windowsdl win(1280, 720);
+    WindowSDL win(1280, 720);
     // SDL_WarpMouseInWindow(win.getwindow(), 1280 / 2, 720 / 2);
     // Enable infinite mouse movement for fly camera
     // SDL_SetWindowRelativeMouseMode(win.getwindow(), true);
@@ -98,16 +96,18 @@ int main()
     bool quit = false;
     SDL_Event e;
     glClearColor(0.2, 0.2, 0.2, 1.0);
-
+    float lastTicks = 0.0f;
     while (!quit)
     {
+        win.PollEvents(quit);
 
-        elapsed = (float)SDL_GetTicks() / 1000;
-        {
-            delta = elapsed - lastFrame;
-            lastFrame = elapsed;
-        }
-        Cam.Update(quit, delta);
+        Uint64 now     = SDL_GetTicks();
+        float   delta  = (now - lastTicks) / 1000.0f;
+        lastTicks      = now;
+
+        const Uint8* kbState = SDL_GetKeyboardState(nullptr);
+
+        Cam.UpdateMovement(kbState, delta);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         transform = Cam.GetTransform();
@@ -148,7 +148,7 @@ int main()
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
 
-        win.Swap();
+        win.SwapBuffers();;
     }
     win.Done();
 }
