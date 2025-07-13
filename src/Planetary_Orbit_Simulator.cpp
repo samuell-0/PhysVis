@@ -59,9 +59,9 @@ float lastFrame = 0.0f;
 int main()
 {
     Windowsdl win(1280, 720);
-    SDL_WarpMouseInWindow(win.getwindow(), 1280 / 2, 720 / 2);
+    // SDL_WarpMouseInWindow(win.getwindow(), 1280 / 2, 720 / 2);
     // Enable infinite mouse movement for fly camera
-    SDL_SetWindowRelativeMouseMode(win.getwindow(), true);
+    // SDL_SetWindowRelativeMouseMode(win.getwindow(), true);
     Camera Cam(glm::vec3(0, 0, 6), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0));
 
     Shader LightingSP("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
@@ -120,15 +120,29 @@ int main()
 
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplSDL3_NewFrame();
-        ImGui::NewFrame();
+        ImGui::NewFrame();                    // <-- Only once per frame
 
-        // Your ImGui code here
-        ImGui::Begin("Hello, ImGui!");
-        ImGui::Text("This is a test window.");
+        // --- Your ImGui code here ---
+        ImGui::Begin("Control Panel", nullptr,
+            ImGuiWindowFlags_NoTitleBar |
+            ImGuiWindowFlags_NoResize |
+            ImGuiWindowFlags_NoMove |
+            ImGuiWindowFlags_NoScrollbar |
+            ImGuiWindowFlags_NoCollapse |
+            ImGuiWindowFlags_NoSavedSettings |
+            ImGuiWindowFlags_NoBackground    // (Optional: for full transparency)
+        );
+        ImGui::SetNextWindowPos(ImVec2(0, 0)); // Top-left corner
+        ImGui::SetNextWindowSize(ImVec2(win.getWidth() * 0.5f, win.getHeight()));
+
+        ImVec2 size = ImGui::GetIO().DisplaySize;
+        ImGui::Dummy(ImVec2(size.x * 0.5f, size.y));
         ImGui::End();
+        // ----------------------------
 
-        ImGui::Render();
+        ImGui::Render();                      // <-- Only once per frame
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
 
         win.Swap();
     }

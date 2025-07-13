@@ -130,6 +130,8 @@ class Windowsdl {
 private:
     SDL_GLContext context;
     SDL_Window *window;
+    int width, height;
+    SDL_Rect display_bounds;
 public:
     Windowsdl(int x, int y) {
         SDL_Init(SDL_INIT_VIDEO);
@@ -143,6 +145,10 @@ public:
         SDL_GL_MakeCurrent(window, context);
         gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress);
 
+        if (SDL_GetDisplayBounds(0, &display_bounds) != 0) {
+            SDL_Log("SDL_GetDisplayBounds Error: %s", SDL_GetError());
+        }
+
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
         ImGuiIO& io = ImGui::GetIO(); (void)io;
@@ -152,6 +158,14 @@ public:
 
         glEnable(GL_MULTISAMPLE);
         glEnable(GL_DEPTH_TEST);
+    }
+    //Get Height
+    int getHeight() {
+        return display_bounds.h;
+    }
+    //Get Width
+    int getWidth() {
+        return display_bounds.w;
     }
     void Swap() {
         SDL_GL_SwapWindow(window);
