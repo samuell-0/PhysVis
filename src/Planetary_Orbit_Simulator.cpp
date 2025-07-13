@@ -59,7 +59,7 @@ int main()
     WindowSDL win(1280, 720);
     // SDL_WarpMouseInWindow(win.getwindow(), 1280 / 2, 720 / 2);
     // Enable infinite mouse movement for fly camera
-    // SDL_SetWindowRelativeMouseMode(win.getwindow(), true);
+    SDL_SetWindowRelativeMouseMode(win.GetNativeWindow(), true);
     Camera Cam(glm::vec3(0, 0, 6), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0));
 
     Shader LightingSP("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
@@ -68,7 +68,6 @@ int main()
 
     LightingSP.setfloatv3("LigColor", 1.0f, 1.0f, 1.0f);
     LightingSP.setfloatv3("ObjColor", 1.0f, 0.5f, 0.31f);
-    // LightingSP.setfloatv3("LightPos", 1.0f, 1.0f, -1.0f);
 
     Shader SourceSP("/home/saros/Cpp/GLSL/Source/Svert.glsl", "/home/saros/Cpp/GLSL/Source/Sfrag.glsl");
     SourceSP.check_success();
@@ -96,20 +95,24 @@ int main()
     bool quit = false;
     SDL_Event e;
     glClearColor(0.2, 0.2, 0.2, 1.0);
-    float lastTicks = 0.0f;
+    Uint64 last = SDL_GetTicks();
+    
+    // win.userEventHandler = [&](const SDL_Event& e, bool& q){ camera.ProcessEvent(e,q); };
     while (!quit)
     {
         win.PollEvents(quit);
 
         Uint64 now     = SDL_GetTicks();
-        float   delta  = (now - lastTicks) / 1000.0f;
-        lastTicks      = now;
+        float   delta  = (now - last) / 1000.0f;
+        last           = now;
 
-        const Uint8* kbState = SDL_GetKeyboardState(nullptr);
+        const bool* keys = SDL_GetKeyboardState(nullptr);
 
-        Cam.UpdateMovement(kbState, delta);
+        Cam.UpdateMovement(keys, delta);
+
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+        {
         transform = Cam.GetTransform();
 
         LightingSP.setmat4("transform", transform);
@@ -147,8 +150,7 @@ int main()
         ImGui::Render();                      // <-- Only once per frame
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
-
+        }
         win.SwapBuffers();;
     }
-    win.Done();
 }

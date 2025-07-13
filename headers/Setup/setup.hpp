@@ -18,25 +18,27 @@
 // -----------------------------------------------------------------------------
 class Camera {
 private:
-    float CamSpeed   = 2.5f;
-    float pitch      = 0.0f;
-    float yaw        = -90.0f;            // Initialized facing -Z by default
-    float sensitivity = 0.1f;             // Fixed typo
-    float fov        = 45.0f;
+    float CamSpeed    = 2.5f;
+    float pitch       = 0.0f;
+    float yaw         = -90.0f;
+    float sensitivity = 0.1f;
+    float fov         = 45.0f;
     float aspect;
     glm::vec3 CamPos;
     glm::vec3 TarPos;
     glm::vec3 Up;
 
 public:
-    Camera(const glm::vec3& camPos, const glm::vec3& target, const glm::vec3& up)
+    Camera(const glm::vec3& camPos,
+           const glm::vec3& target,
+           const glm::vec3& up)
         : CamPos(camPos), TarPos(glm::normalize(target)), Up(up)
     {
         SDL_Rect disp;
         if (SDL_GetDisplayBounds(0, &disp) != 0) {
             SDL_Log("SDL_GetDisplayBounds Error: %s", SDL_GetError());
         }
-        aspect = static_cast<float>(disp.w) / disp.h;
+        aspect = static_cast<float>(disp.w) / static_cast<float>(disp.h);
     }
 
     // Process SDL events for camera control
@@ -60,23 +62,26 @@ public:
         }
     }
 
-    // Update camera movement (WASD + arrows)
-    void UpdateMovement(const Uint8* state, float delta) {
+    // Update camera movement using SDL3's keyboard state (bool array)
+    void UpdateMovement(const bool* state, float delta) {
         glm::vec3 front = glm::normalize(TarPos);
         glm::vec3 right = glm::normalize(glm::cross(front, Up));
 
-        if (state[SDLK_W] || state[SDLK_UP])    CamPos += front * CamSpeed * delta;
-        if (state[SDLK_S] || state[SDLK_DOWN])  CamPos -= front * CamSpeed * delta;
-        if (state[SDLK_A] || state[SDLK_LEFT])  CamPos -= right * CamSpeed * delta;
-        if (state[SDLK_D] || state[SDLK_RIGHT]) CamPos += right * CamSpeed * delta;
-        if (state[SDLK_ESCAPE] || state[SDLK_Q]) exit(0);
+        if (state[SDL_SCANCODE_A] || state[SDL_SCANCODE_LEFT])  CamPos -= right * CamSpeed * delta;
+        if (state[SDL_SCANCODE_D] || state[SDL_SCANCODE_RIGHT]) CamPos += right * CamSpeed * delta;
+        if (state[SDL_SCANCODE_W])                              CamPos += front * CamSpeed * delta;
+        if (state[SDL_SCANCODE_S])                              CamPos -= front * CamSpeed * delta;
+        if (state[SDL_SCANCODE_UP])                             CamPos = CamPos + CamSpeed * delta * Up;
+        if (state[SDL_SCANCODE_DOWN])                           CamPos = CamPos - CamSpeed * delta * Up;
+        if (state[SDL_SCANCODE_ESCAPE] || state[SDL_SCANCODE_Q]) exit(0);
     }
 
     // Return combined projection-view matrix
     glm::mat4 GetTransform() const {
         glm::mat4 proj = glm::perspective(glm::radians(fov), aspect, 0.1f, 1000.0f);
         glm::mat4 view = glm::lookAt(CamPos, CamPos + TarPos, Up);
-        return proj * view;
+        // return proj * view;
+        return glm::perspective(glm::radians(fov), aspect, 0.1f, 1000.0f) * glm::lookAt(CamPos, CamPos + TarPos, Up);
     }
 
 private:
@@ -142,8 +147,13 @@ private:
 
 public:
     WindowSDL(int w = 1280, int h = 720, bool fullscreen = false) {
-        if (SDL_Init(SDL_INIT_VIDEO) != 0) {
-            SDL_Log("SDL_Init Error: %s", SDL_GetError());
+        // if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+        //     SDL_Log("SDL_Init Error: %s", SDL_GetError());
+        //     std::exit(-1);
+        // }
+        if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
+        {
+            printf("Error: SDL_Init(): %s\n", SDL_GetError());
             std::exit(-1);
         }
 
@@ -156,8 +166,7 @@ public:
         Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
         if (fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
 
-        window = SDL_CreateWindow("SDL OpenGL", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                                   flags);
+        window = SDL_CreateWindow("SDL OpenGL", w, h, SDL_WINDOW_OPENGL);
         if (!window) {
             SDL_Log("SDL_CreateWindow Error: %s", SDL_GetError());
             std::exit(-1);
@@ -179,8 +188,8 @@ public:
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
         auto& io = ImGui::GetIO(); (void)io;
-        io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-        io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+        // io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+        // io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
         ImGui::StyleColorsDark();
 
         ImGui_ImplSDL3_InitForOpenGL(window, context);
@@ -188,6 +197,7 @@ public:
 
         glEnable(GL_MULTISAMPLE);
         glEnable(GL_DEPTH_TEST);
+        SDL_ShowWindow(window);
     }
 
     ~WindowSDL() {
@@ -199,6 +209,7 @@ public:
         SDL_Quit();
     }
 
+    // Poll and dispatch events
     void PollEvents(bool& quit) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
@@ -207,8 +218,7 @@ public:
                 SDL_GetWindowSize(window, &width, &height);
                 glViewport(0, 0, width, height);
             }
-            // Forward to user code
-            // userEventHandler(event, quit);
+            // if (userEventHandler) userEventHandler(event, quit);
         }
     }
 
@@ -217,22 +227,31 @@ public:
     }
 
     SDL_Window* GetNativeWindow() const { return window; }
-
     int GetWidth() const  { return width; }
     int GetHeight() const { return height; }
 
-    // Hook for user to handle non-UI events
+    // Hook for user to handle events not consumed by ImGui
     // std::function<void(const SDL_Event&, bool&)> userEventHandler;
 };
 
-// Usage example (in your main loop):
-// WindowSDL window;
-// Camera camera(...);
+// Usage example:
+//
+// WindowSDL win;
+// Camera camera({0,0,3}, {0,0,-1}, {0,1,0});
 // bool quit = false;
+// Uint64 last = SDL_GetTicks();
+//
+// win.userEventHandler = [&](const SDL_Event& e, bool& q){ camera.ProcessEvent(e,q); };
+//
 // while (!quit) {
-//     window.PollEvents(quit);
-//     camera.ProcessEvent(event, quit);
-//     camera.UpdateMovement(SDL_GetKeyboardState(NULL), deltaTime);
-//     // ... render scene using camera.GetTransform() ...
-//     window.SwapBuffers();
+//     win.PollEvents(quit);
+//     Uint64 now = SDL_GetTicks();
+//     float delta = (now - last) / 1000.0f;
+//     last = now;
+//
+//     const bool* keys = SDL_GetKeyboardState(nullptr);
+//     camera.UpdateMovement(keys, delta);
+//
+//     // render here using camera.GetTransform()
+//     win.SwapBuffers();
 // }
