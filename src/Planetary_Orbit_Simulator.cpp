@@ -59,7 +59,7 @@ int main()
     WindowSDL win = WindowSDL();
     // SDL_WarpMouseInWindow(win.getwindow(), 1280 / 2, 720 / 2);
     // Enable infinite mouse movement for fly camera
-    SDL_SetWindowRelativeMouseMode(win.GetNativeWindow(), true);
+    // SDL_SetWindowRelativeMouseMode(win.GetNativeWindow(), true);
     Camera Cam(glm::vec3(0, 0, 6), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0));
 
     Shader LightingSP("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");

@@ -161,6 +161,7 @@ private:
     SDL_Window*   window{};
     SDL_GLContext context{};
     int width{}, height{};
+    bool MouseCaptured = false;
 
 public:
     WindowSDL() {
@@ -204,7 +205,7 @@ public:
         ImGui::CreateContext();
         auto& io = ImGui::GetIO(); (void)io;
         // io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-        // io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+        io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
         ImGui::StyleColorsDark();
 
         ImGui_ImplSDL3_InitForOpenGL(window, context);
@@ -233,8 +234,21 @@ public:
                 SDL_GetWindowSize(window, &width, &height);
                 glViewport(0, 0, width, height);
             }
+            if (event.type == SDL_EVENT_QUIT) {
+                quit = true;
+            }
+            //if "m" is touched mouse capture is toggled
+            if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_M) {
+                MouseCaptured = !MouseCaptured;
+                if (MouseCaptured) {
+                    SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), true);
+                }
+                else {
+                    SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), false);
+                }
+            }
             
-            if (userEventHandler) userEventHandler(event, quit);
+            if (MouseCaptured && userEventHandler) userEventHandler(event, quit);
         }
     }
 
