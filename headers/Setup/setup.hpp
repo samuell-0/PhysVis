@@ -24,17 +24,17 @@ public:
     Camera(glm::vec3 CamPos, glm::vec3 TarPos, glm::vec3 Up) : CamPos(CamPos), TarPos(TarPos), Up(Up) {}
     void Update(bool &quit, float delta) {
         SDL_Event event;
-        while (SDL_PollEvent(&event) != 0) {
+        while (SDL_PollEvent(&event)) {
             switch (event.type) {
-            case SDL_QUIT:
+            case SDL_EVENT_QUIT:
                 quit = true;
                 break;
-            case SDL_MOUSEWHEEL:
+            case SDL_EVENT_MOUSE_WHEEL:
                 fov -= event.wheel.y;
                 if (fov < 1.0f) fov = 1.0f;
                 if (fov > 45.0f) fov = 45.0f;
                 break;
-            case SDL_MOUSEMOTION:
+            case SDL_EVENT_MOUSE_MOTION:
                 pitch -= event.motion.yrel * sensetivity;
                 yaw -= event.motion.xrel * sensetivity;
                 if (pitch > 89.0f) pitch = 89.0f;
@@ -45,39 +45,40 @@ public:
                 TarPos.x = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
                 TarPos = glm::normalize(TarPos);
                 break;
-            case SDL_KEYDOWN:
-                switch (event.key.keysym.sym) {
-                case SDLK_ESCAPE:
-                    quit = true;
-                    break;
-                case SDLK_q:
-                    quit = true;
-                case SDLK_w:
-                    CamPos = CamPos + CamSpeed * delta * Up;
-                    break;
-                case SDLK_s:
-                    CamPos = CamPos - CamSpeed * delta * Up;
-                    break;
-                case SDLK_a:
-                    CamPos = CamPos + CamSpeed * delta * glm::cross(Up, TarPos);
-                    break;
-                case SDLK_d:
-                    CamPos = CamPos - CamSpeed * delta * glm::cross(Up, TarPos);
-                    break;
-                case SDLK_LEFT:
-                    CamPos = CamPos + CamSpeed * delta * glm::cross(Up, TarPos);
-                    break;
-                case SDLK_RIGHT:
-                    CamPos = CamPos - CamSpeed * delta * glm::cross(Up, TarPos);
-                    break;
-                case SDLK_DOWN:
-                    CamPos = CamPos - CamSpeed * delta * TarPos;
-                    break;
-                case SDLK_UP:
-                    CamPos = CamPos + CamSpeed * delta * TarPos;
-                    break;
-                default:
-                    break;
+            case SDL_EVENT_KEY_DOWN:
+                switch (event.key.key) {
+                    case SDLK_ESCAPE:
+                        quit = true;
+                        break;
+                    case SDLK_Q:
+                        quit = true;
+                        break;
+                    case SDLK_W:
+                        CamPos = CamPos + CamSpeed * delta * Up;
+                        break;
+                    case SDLK_S:
+                        CamPos = CamPos - CamSpeed * delta * Up;
+                        break;
+                    case SDLK_A:
+                        CamPos = CamPos + CamSpeed * delta * glm::cross(Up, TarPos);
+                        break;
+                    case SDLK_D:
+                        CamPos = CamPos - CamSpeed * delta * glm::cross(Up, TarPos);
+                        break;
+                    case SDLK_LEFT:
+                        CamPos = CamPos + CamSpeed * delta * glm::cross(Up, TarPos);
+                        break;
+                    case SDLK_RIGHT:
+                        CamPos = CamPos - CamSpeed * delta * glm::cross(Up, TarPos);
+                        break;
+                    case SDLK_DOWN:
+                        CamPos = CamPos - CamSpeed * delta * TarPos;
+                        break;
+                    case SDLK_UP:
+                        CamPos = CamPos + CamSpeed * delta * TarPos;
+                        break;
+                    default:
+                        break;
                 }
             }
         }
@@ -122,13 +123,13 @@ private:
     SDL_Window *window;
 public:
     Windowsdl(int x, int y) {
-        SDL_InitSubSystem(SDL_INIT_VIDEO);
+        SDL_Init(SDL_INIT_VIDEO);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
         SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
         SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
-        window = SDL_CreateWindow("SDL OpenGL", -1, -1, 1280, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+        window = SDL_CreateWindow("SDL OpenGL", 1280, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
         context = SDL_GL_CreateContext(window);
         SDL_GL_MakeCurrent(window, context);
         gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress);
@@ -143,7 +144,7 @@ public:
         return window;
     }
     void Done() {
-        SDL_GL_DeleteContext(context);
+        SDL_GL_DestroyContext(context);
         SDL_DestroyWindow(window);
         SDL_Quit();
     }
