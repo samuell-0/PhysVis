@@ -7,6 +7,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include "Setup/setup.hpp"
 #include <iostream>
+#include <imgui_panel/imgui_manager.h>
 
 // Rearranged into 8 columns, with a space after every 6 rows
 float vertices[] = {
@@ -123,34 +124,6 @@ int main()
         Tri.ArrDraw();
         Light.ArrDraw();
 
-        ImGui_ImplOpenGL3_NewFrame();
-        ImGui_ImplSDL3_NewFrame();
-        ImGui::NewFrame();                    // <-- Only once per frame
-
-        // --- Your ImGui code here ---
-        ImGui::Begin("Control Panel");
-        ImGui::Text("Hello, world!");
-        ImGui::TextColored(ImVec4(1,0,0,1), "Red Text!");
-        ImGui::TextWrapped("This text will wrap inside the window width.");
-        if (ImGui::Button("Click me"))
-        {
-            // This block runs when button is clicked
-            printf("Button clicked!\n");
-        }
-        static char buf[128] = "";
-        ImGui::InputText("Input Text", buf, sizeof(buf));
-        static int item_current = 0;
-        const char* items[] = { "Apple", "Banana", "Cherry" };
-        ImGui::Combo("Fruits", &item_current, items, IM_ARRAYSIZE(items));
-        ImGui::Text("Hover me");
-        if (ImGui::IsItemHovered())
-            ImGui::SetTooltip("This is a helpful tooltip.");
-
-        ImGui::End();
-        // ----------------------------
-
-        ImGui::Render();                      // <-- Only once per frame
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
         }
         win.SwapBuffers();;
