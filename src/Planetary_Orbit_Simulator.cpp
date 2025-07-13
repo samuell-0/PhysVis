@@ -54,7 +54,19 @@ float vertices[] = {
     -0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f};
 
 glm::mat4 transform = glm::mat4(1);
+inline float getaspect(){
+    SDL_DisplayID displayID = SDL_GetPrimaryDisplay();
+    const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(displayID);
 
+    if (!mode) {
+        SDL_Log("SDL_GetCurrentDisplayMode Error: %s", SDL_GetError());
+    } else {
+        int width = mode->w;
+        int height = mode->h;
+        std::cout << "w " << width << " h " << height << std::endl;
+    }
+    return static_cast<float>(mode->w) / static_cast<float>(mode->h);
+}
 int main()
 {
     WindowSDL win = WindowSDL();
@@ -62,7 +74,6 @@ int main()
     // Enable infinite mouse movement for fly camera
     // SDL_SetWindowRelativeMouseMode(win.GetNativeWindow(), true);
     Camera Cam(glm::vec3(0, 0, 6), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0), win.GetWinowPointer());
-
     Shader LightingSP("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     LightingSP.check_success();
     LightingSP.use();
