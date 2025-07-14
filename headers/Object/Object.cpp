@@ -20,18 +20,21 @@ index(0), place(0), count_triangles(count_triangles), count_vertices(count_verti
 
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
+    objects[objectCount] = this;
+    std::cout << "Object Count: " << objectCount << std::endl;
+
 
 }
 Shader* Object::CurrShader = nullptr;
-Object**  Object::objects;
-int Object::objectCount;
+int Object::objectCount = 100;
+Object**  Object::objects = new Object*[Object::objectCount];
 
 Shader* Object::GetShader(){
     return PrivateShader;
 }
-void Object::ArrDraw()
+void Object::ArrDraw(bool usePrivate)
 {
-    if (PrivateShader != CurrShader){
+    if (PrivateShader != CurrShader && usePrivate){
         PrivateShader->use();
     }
     PrivateShader->setmat4("Model", Model);
@@ -45,9 +48,9 @@ void Object::ArrDraw()
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, count_vertices);
 }
-void Object::ElemDraw()
+void Object::ElemDraw(bool usePrivate)
 {
-    if (PrivateShader != CurrShader){
+    if (PrivateShader != CurrShader && usePrivate){
         PrivateShader->use();
     }
     if (scaled){
@@ -105,7 +108,7 @@ glm::vec3 Object::GetEncodeIDToColor() const{
     return glm::vec3(1, 1, 1);
 }
 glm::mat4 Object::GetModel() const{
-    return Model;
+    return this->Model;
 }
 
 void Object::AddObject(Object* obj){}

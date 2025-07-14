@@ -29,8 +29,8 @@ class Object
 
         Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles, Shader* privateshader = Object::CurrShader);
         void Pointer(GLint size, GLenum type);
-        void ElemDraw();
-        void ArrDraw();
+        void ElemDraw(bool usePrivate = true);
+        void ArrDraw(bool usePrivate = true);
         Object& Traslate(const glm::vec3 newpos);
         Object& Scale(const glm::vec3 scale);
         Object& Rotate(float angle, const glm::vec3& axis);
