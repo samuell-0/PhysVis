@@ -23,6 +23,9 @@ index(0), place(0), count_triangles(count_triangles), count_vertices(count_verti
 
 }
 Shader* Object::CurrShader = nullptr;
+Object**  Object::objects;
+int Object::objectCount;
+
 Shader* Object::GetShader(){
     return PrivateShader;
 }
@@ -103,4 +106,13 @@ glm::vec3 Object::GetEncodeIDToColor() const{
 }
 glm::mat4 Object::GetModel() const{
     return Model;
+}
+
+void Object::AddObject(Object* obj){}
+void Object::RemoveObject(Object* obj){}
+Object* Object::GetObject(int index) const{
+    return objects[index];
+}
+int Object::GetObjectCount() const{
+    return objectCount;
 }

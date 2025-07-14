@@ -24,6 +24,9 @@ class Object
         void Stride(const float* vertices, int size);
     public:
         static Shader* CurrShader;
+        static Object** objects;
+        static int objectCount;
+
         Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles, Shader* privateshader = Object::CurrShader);
         void Pointer(GLint size, GLenum type);
         void ElemDraw();
@@ -36,5 +39,10 @@ class Object
         glm::mat4 GetModel() const;
         glm::vec4 getPos() const;
         
-        
+        void AddObject(Object* obj);
+        void RemoveObject(Object* obj);
+        Object* GetObject(int index) const;
+        int GetObjectCount() const;
+
+        void ResizeObjectCount();
 };

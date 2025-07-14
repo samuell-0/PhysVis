@@ -25,8 +25,7 @@ private:
     Camera* camera = nullptr;
     float mouse_x;
     float mouse_y;
-    Object** objects = nullptr; // Pointer to array of Object pointers
-    int objectCount = 0;        // Number of objects
+
     Shader* pickerShader; // Shader for picking objects
 public:
     WindowSDL();
@@ -43,10 +42,6 @@ public:
     float GetWidth() const;
     float GetHeight() const;
 
-    // Object management
-    void AddObject(Object* obj);
-    void RemoveObject(Object* obj);
-    Object* GetObject(int index) const;
-    int GetObjectCount() const;
+
 
 };
