@@ -44,6 +44,39 @@ WindowSDL::WindowSDL(){
     ImGui_ImplSDL3_InitForOpenGL(window, context);
     ImGui_ImplOpenGL3_Init("#version 330 core");
 
+    {
+    // Generate and bind a framebuffer object for color picking
+    glGenFramebuffers(1, &pickingFBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
+
+    // Generate and bind a texture to store the color picking results
+    glGenTextures(1, &pickingTexture);
+    glBindTexture(GL_TEXTURE_2D, pickingTexture);
+
+    // Generate and bind a renderbuffer for depth testing in the picking pass
+    glGenRenderbuffers(1, &depthRBO);
+    glBindRenderbuffer(GL_RENDERBUFFER, depthRBO);
+
+    // Allocate storage for the picking texture (RGB8, no initial data)
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
+    // Set texture filtering to nearest for accurate color picking
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    // Attach the texture to the framebuffer as the color attachment
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, pickingTexture, 0);
+
+    // Allocate storage for the depth renderbuffer
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
+    // Attach the renderbuffer to the framebuffer as the depth attachment
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthRBO);
+    
+    // Check if the framebuffer is complete and ready for rendering
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        std::cerr << "Picking FBO not complete!\n";
+    }
+    // Unbind the framebuffer to avoid accidental rendering to it
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    }
     glEnable(GL_MULTISAMPLE);
     glEnable(GL_DEPTH_TEST);
     SDL_ShowWindow(window);
@@ -64,8 +97,8 @@ void WindowSDL::PollEvents(bool& quit){
             SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), MouseCaptured);
         }
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT){
-            if (event.button.clicks == 2) Dragging = true;
-            else if (event.button.clicks == 1) SelectedObject = ExtractObject(event.button.x, event.button.y);
+            Dragging = true;
+            if (event.button.clicks == 2) SelectedObject = ExtractObject(event.button.x, event.button.y);
         }
 
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) Dragging = false;
@@ -76,7 +109,12 @@ void WindowSDL::PollEvents(bool& quit){
     }
 }
 void WindowSDL::RenderFrameBuffer() const{
-    
+    glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
+
+    glViewport(0, 0, width, height);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
 Object* WindowSDL::ExtractObject(float x, float y) const {

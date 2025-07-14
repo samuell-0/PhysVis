@@ -12,6 +12,9 @@
 class Camera;
 class WindowSDL {
 private:
+    unsigned int pickingFBO;
+    unsigned int pickingTexture;
+    unsigned int depthRBO;
     SDL_Window*   window{};
     SDL_GLContext context{};
     int width{}, height{};
@@ -21,6 +24,8 @@ private:
     Camera* camera = nullptr;
     float mouse_x;
     float mouse_y;
+    Object** objects = nullptr; // Pointer to array of Object pointers
+    int objectCount = 0;        // Number of objects
 public:
     WindowSDL();
     void PollEvents(bool& quit);
@@ -34,5 +39,11 @@ public:
     SDL_Window* GetNativeWindow() const;
     float GetWidth() const;
     float GetHeight() const;
+
+    // Object management
+    void AddObject(Object* obj);
+    void RemoveObject(Object* obj);
+    Object* GetObject(int index) const;
+    int GetObjectCount() const;
 
 };
