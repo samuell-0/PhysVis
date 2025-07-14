@@ -4,16 +4,7 @@
 Camera::Camera(const glm::vec3 &camPos, const glm::vec3 &target, const glm::vec3 &up, WindowSDL *win)
     : CamPos(camPos), TarPos(glm::normalize(target)), Up(up), window(win)
 {
-    SDL_DisplayID displayID = SDL_GetPrimaryDisplay();
-    const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(displayID);
-
-    if (!mode) {
-        SDL_Log("SDL_GetCurrentDisplayMode Error: %s", SDL_GetError());
-    } else {
-        aspect = mode->w /mode->h;
-    }
-    // std::cout << win->GetWidth() << " , " << win->GetHeight() << std::endl;
-    // aspect = win->GetWidth() / win->GetHeight();
+    aspect = win->GetWidth() / win->GetHeight();
     updateDirection();
     window->SetCamera(this);
 }

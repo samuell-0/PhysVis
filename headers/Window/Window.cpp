@@ -95,8 +95,8 @@ void WindowSDL::SwapBuffers(){
 };
 WindowSDL* WindowSDL::GetWinowPointer(){return this;};
 SDL_Window* WindowSDL::GetNativeWindow() const { return window; };
-int WindowSDL::GetWidth() const{ return width; };
-int WindowSDL::GetHeight()const{ return height; };
+float WindowSDL::GetWidth() const{ return width; };
+float WindowSDL::GetHeight()const{ return height; };
 std::function<void(const SDL_Event&, bool&)> userEventHandler;
 
 

@@ -28,6 +28,6 @@ public:
     void SwapBuffers();
     WindowSDL* GetWinowPointer();
     SDL_Window* GetNativeWindow() const;
-    int GetWidth() const;
-    int GetHeight() const;
+    float GetWidth() const;
+    float GetHeight() const;
 };
