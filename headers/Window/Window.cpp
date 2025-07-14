@@ -127,20 +127,17 @@ void WindowSDL::RenderFrameBuffer() const{
     for (int i = 0; i < Object::Size; ++i){
         Object* object = Object::objects[i];
         if (object == nullptr) break;
-        pickerShader->setfloatv3("ObjColor", object->GetEncodeIDToColor().x/255.0f, object->GetEncodeIDToColor().y/255.0f, object->GetEncodeIDToColor().z/255.0f);
+        pickerShader->setfloatv3("ObjColor", object->GetEncodedColor().x, object->GetEncodedColor().y, object->GetEncodedColor().z);
         object->ArrDraw();
     }
 }
 
 Object* WindowSDL::ExtractObject(float x, float y) const {
-    glDisable(GL_MULTISAMPLE);
     RenderFrameBuffer();
-    glReadBuffer(GL_COLOR_ATTACHMENT0);
     unsigned char pixel[3];
     glReadPixels(x, height - y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
     std::cout << "Pixel color: " << static_cast<int>(pixel[0]) << " " << static_cast<int>(pixel[1]) << " " << static_cast<int>(pixel[2]) << std::endl;
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glEnable(GL_MULTISAMPLE);
     return SelectedObject;
 }
 

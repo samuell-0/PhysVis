@@ -21,8 +21,10 @@ index(0), place(0), count_triangles(count_triangles), count_vertices(count_verti
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
     objects[objectCount] = this;
+    ID = objectCount;
+    EncodeColor();
     objectCount++;
-    std::cout << "Object Count: " << objectCount << std::endl;
+    
 
 
 }
@@ -30,7 +32,12 @@ Shader* Object::CurrShader = nullptr;
 int Object::objectCount = 0;
 int Object::Size = 100;
 Object**  Object::objects = new Object*[Object::Size];
-
+int Object::GetDecodedID(int red, int green, int blue){
+    int R = static_cast<int>(red * 255.0f);
+    int G = static_cast<int>(green * 255.0f);
+    int B = static_cast<int>(blue * 255.0f);
+    return (R << 16) | (G << 8) | B;
+}
 void Object::ArrDraw()
 {
     CurrShader->setmat4("Model", Model);
@@ -97,9 +104,18 @@ Object& Object::Rotate(float angle, const glm::vec3& axis){
     return *this;
 };
 
-glm::vec3 Object::GetEncodeIDToColor() const{
-    return glm::vec3(200, 200, 200);
+void Object::EncodeColor() {
+    float r, g, b;
+    r = ((ID >> 16) & 0xFF) / 255.0f;
+    g = ((ID >> 8) & 0xFF) / 255.0f;
+    b = (ID & 0xFF) / 255.0f;
+    EncodedColor = glm::vec3(r, g, b);
+    
 }
+glm::vec3 Object::GetEncodedColor() const{
+    return EncodedColor;
+}
+
 glm::mat4 Object::GetModel() const{
     return this->Model;
 }

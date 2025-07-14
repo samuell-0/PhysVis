@@ -17,8 +17,10 @@ class Object
         unsigned int VAO;
         unsigned int VBO;
         unsigned int EBO;
+        unsigned int ID;
         bool scaled = false;
         glm::vec4 Pos = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+        glm::vec3 EncodedColor;
         glm::mat4 Model = glm::mat4(1.0f);
         void Stride(const float* vertices, int size);
     public:
@@ -35,7 +37,9 @@ class Object
         Object& Scale(const glm::vec3 scale);
         Object& Rotate(float angle, const glm::vec3& axis);
         Shader* GetShader();
-        glm::vec3 GetEncodeIDToColor() const;
+        void EncodeColor();
+        glm::vec3 GetEncodedColor() const;
+        int static GetDecodedID(int red, int green, int blue);
         glm::mat4 GetModel() const;
         glm::vec4 getPos() const;
         

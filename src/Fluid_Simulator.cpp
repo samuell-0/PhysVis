@@ -1,7 +1,29 @@
-#include <glad/glad.h>
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_opengl.h>
+#include <iostream>
+#include <iomanip>
 
-int main(){
-    return 1;
+void encodeToRGB(int value, float& r, float& g, float& b) {
+    r = ((value >> 16) & 0xFF) / 255.0f;
+    g = ((value >> 8)  & 0xFF) / 255.0f;
+    b = ( value        & 0xFF) / 255.0f;
+}
+
+int decodeFromRGB(float r, float g, float b) {
+    int R = static_cast<int>(r * 255.0f);
+    int G = static_cast<int>(g * 255.0f);
+    int B = static_cast<int>(b * 255.0f);
+    return (R << 16) | (G << 8) | B;
+}
+
+int main() {
+
+    float r, g, b;
+
+    encodeToRGB(1, r, g, b);
+
+    std::cout << "Encoded RGB: r=" << r << ", g=" << g << ", b=" << b << "\n";
+    int decoded = decodeFromRGB(r, g, b);
+    std::cout << "Decoded back to integer: " << decoded << "\n";
+
+
+    return 0;
 }
