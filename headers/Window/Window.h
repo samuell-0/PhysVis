@@ -21,12 +21,12 @@ private:
     float mouse_y;
 public:
     WindowSDL();
-    bool GetMouseState() const;
-    bool GetDoubleState() const;
-    void SetCamera(Camera* cam);
     void PollEvents(bool& quit);
+    void SetCamera(Camera* cam);
     void SwapBuffers();
     WindowSDL* GetWinowPointer();
+    bool GetMouseState() const;
+    bool GetDragState() const;
     SDL_Window* GetNativeWindow() const;
     float GetWidth() const;
     float GetHeight() const;

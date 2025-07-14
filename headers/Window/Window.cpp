@@ -48,15 +48,7 @@ WindowSDL::WindowSDL(){
     glEnable(GL_DEPTH_TEST);
     SDL_ShowWindow(window);
 }
-bool WindowSDL::GetMouseState() const{
-    return MouseCaptured;
-};
-bool WindowSDL::GetDoubleState() const{
-    return Dragging;
-};
-void WindowSDL::SetCamera(Camera* cam){
-    camera = cam;
-};
+
 void WindowSDL::PollEvents(bool& quit){
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -69,34 +61,34 @@ void WindowSDL::PollEvents(bool& quit){
         //if "m" is touched mouse capture is toggled
         if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_M) {
             MouseCaptured = !MouseCaptured;
-            if (MouseCaptured) {
-                SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), true);
-            }
-            else {
-                SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), false);
-            }
+            SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), MouseCaptured);
         }
-        
-        if (event.type == SDL_EVENT_MOUSE_MOTION) {
-            if (!MouseCaptured) {
-                mouse_x = event.motion.x;
-                mouse_y = event.motion.y;
-            }
-            else if (camera) {
-                camera->ProcessEvent(event, quit);
-            }
-        }
+        else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) Dragging = true;
+
+        else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) Dragging = false;
+
+        else if (event.type == SDL_EVENT_MOUSE_MOTION) camera->ProcessEvent(event, quit);
 
         // if (MouseCaptured && userEventHandler) userEventHandler(event, quit);
     }
-};
-void WindowSDL::SwapBuffers(){
-    SDL_GL_SwapWindow(window);
-};
-WindowSDL* WindowSDL::GetWinowPointer(){return this;};
-SDL_Window* WindowSDL::GetNativeWindow() const { return window; };
-float WindowSDL::GetWidth() const{ return width; };
-float WindowSDL::GetHeight()const{ return height; };
+}
+
+void WindowSDL::SetCamera(Camera* cam){ camera = cam; }
+
+void WindowSDL::SwapBuffers(){ SDL_GL_SwapWindow(window); }
+
+WindowSDL* WindowSDL::GetWinowPointer(){ return this; }
+
+bool WindowSDL::GetMouseState() const{ return MouseCaptured; }
+
+bool WindowSDL::GetDragState() const{ return Dragging; }
+
+SDL_Window* WindowSDL::GetNativeWindow() const { return window; }
+
+float WindowSDL::GetWidth() const{ return width; }
+
+float WindowSDL::GetHeight()const{ return height; }
+
 std::function<void(const SDL_Event&, bool&)> userEventHandler;
 
 

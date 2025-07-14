@@ -22,7 +22,7 @@ void Camera::ProcessEvent(const SDL_Event &event, bool &quit)
         fov = glm::clamp(fov, 1.0f, 45.0f);
         break;
     case SDL_EVENT_MOUSE_MOTION:
-        if (window->GetMouseState())
+        if (window->GetMouseState() || window->GetDragState())
         {
             yaw -= event.motion.xrel * sensitivity;
             pitch -= event.motion.yrel * sensitivity;
@@ -30,8 +30,6 @@ void Camera::ProcessEvent(const SDL_Event &event, bool &quit)
         }
         updateDirection();
         break;
-        // case SDL_EVENT_MOUSE_BUTTON_DOWN:
-        //     if (event.button.clicks == 2)
 
     default:
         break;
