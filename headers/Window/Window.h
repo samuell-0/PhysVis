@@ -24,7 +24,8 @@ private:
 public:
     WindowSDL();
     void PollEvents(bool& quit);
-    Object* ExtractObject() const;
+    void RenderFrameBuffer() const;
+    Object* ExtractObject(float x, float y) const;
     void SetCamera(Camera* cam);
     void SwapBuffers();
     WindowSDL* GetWinowPointer();

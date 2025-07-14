@@ -64,8 +64,8 @@ void WindowSDL::PollEvents(bool& quit){
             SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), MouseCaptured);
         }
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT){
-            if (event.button.clicks = 2) Dragging = true;
-            else if (event.button.clicks = 1) SelectedObject = ExtractObject();
+            if (event.button.clicks == 2) Dragging = true;
+            else if (event.button.clicks == 1) SelectedObject = ExtractObject(event.button.x, event.button.y);
         }
 
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) Dragging = false;
@@ -75,8 +75,18 @@ void WindowSDL::PollEvents(bool& quit){
         // if (MouseCaptured && userEventHandler) userEventHandler(event, quit);
     }
 }
+void WindowSDL::RenderFrameBuffer() const{
+    
+}
 
-Object* WindowSDL::ExtractObject() const { return SelectedObject; }
+Object* WindowSDL::ExtractObject(float x, float y) const {
+    RenderFrameBuffer();
+    unsigned char pixel[3];
+    glReadPixels(x, y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
+    std::cout << "Mouse Position: " << x << ", " << y << std::endl;
+    std::cout << "Pixel: " << static_cast<int>(pixel[0]) << " " << static_cast<int>(pixel[1]) << " " << static_cast<int>(pixel[2]) << std::endl;
+    return SelectedObject;
+}
 
 void WindowSDL::SetCamera(Camera* cam){ camera = cam; }
 
