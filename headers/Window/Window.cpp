@@ -64,6 +64,9 @@ WindowSDL::WindowSDL(){
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     // Attach the texture to the framebuffer as the color attachment
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, pickingTexture, 0);
+    GLenum buffers[] = { GL_COLOR_ATTACHMENT0 };
+    glDrawBuffers(1, buffers);
+
 
     // Allocate storage for the depth renderbuffer
     glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
@@ -115,9 +118,8 @@ void WindowSDL::PollEvents(bool& quit){
 void WindowSDL::RenderFrameBuffer() const{
     
     glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
-    glDrawBuffer(GL_COLOR_ATTACHMENT0);
-    glViewport(0, 0, width, height);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glViewport(0,0,width,height);
+    glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
 
     pickerShader->use();
     pickerShader->setmat4("transform", GetCamera()->GetTransform());
@@ -127,20 +129,20 @@ void WindowSDL::RenderFrameBuffer() const{
         if (object == nullptr) break;
         pickerShader->setmat4("Model", object->GetModel());
         std::cout << "Object ID: " << i << " Color: " << object->GetEncodeIDToColor().x << ", " << object->GetEncodeIDToColor().y << ", " << object->GetEncodeIDToColor().z << std::endl;
-        pickerShader->setfloatv3("ObjColor", object->GetEncodeIDToColor().x, object->GetEncodeIDToColor().y, object->GetEncodeIDToColor().z);
+        pickerShader->setfloatv3("ObjColor", object->GetEncodeIDToColor().x/255.0f, object->GetEncodeIDToColor().y/255.0f, object->GetEncodeIDToColor().z/255.0f);
         object->ArrDraw(false);
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
     }
 }
 
 Object* WindowSDL::ExtractObject(float x, float y) const {
+    glDisable(GL_MULTISAMPLE);
     RenderFrameBuffer();
-    glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
+    glReadBuffer(GL_COLOR_ATTACHMENT0);
     unsigned char pixel[3];
-    glReadPixels(x, y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
-    // std::cout << "Mouse Position: " << x << ", " << y << std::endl;
+    glReadPixels(x, height - y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
     std::cout << "Pixel color: " << static_cast<int>(pixel[0]) << " " << static_cast<int>(pixel[1]) << " " << static_cast<int>(pixel[2]) << std::endl;
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glEnable(GL_MULTISAMPLE);
     return SelectedObject;
 }
 
