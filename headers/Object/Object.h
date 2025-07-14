@@ -26,6 +26,7 @@ class Object
         static Shader* CurrShader;
         static Object** objects;
         static int objectCount;
+        static int Size;
 
         Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles, Shader* privateshader = Object::CurrShader);
         void Pointer(GLint size, GLenum type);

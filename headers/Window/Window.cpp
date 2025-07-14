@@ -113,25 +113,29 @@ void WindowSDL::PollEvents(bool& quit){
     }
 }
 void WindowSDL::RenderFrameBuffer() const{
+    
     glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
-
+    glDrawBuffer(GL_COLOR_ATTACHMENT0);
     glViewport(0, 0, width, height);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     pickerShader->use();
     pickerShader->setmat4("transform", GetCamera()->GetTransform());
 
-    for (int i = 0; i < Object::objectCount; ++i){
+    for (int i = 0; i < Object::Size; ++i){
         Object* object = Object::objects[i];
         if (object == nullptr) break;
         pickerShader->setmat4("Model", object->GetModel());
-        pickerShader->setfloatv3("ObjColor", 1.0f, 1.0f, 1.0f);
+        std::cout << "Object ID: " << i << " Color: " << object->GetEncodeIDToColor().x << ", " << object->GetEncodeIDToColor().y << ", " << object->GetEncodeIDToColor().z << std::endl;
+        pickerShader->setfloatv3("ObjColor", object->GetEncodeIDToColor().x, object->GetEncodeIDToColor().y, object->GetEncodeIDToColor().z);
         object->ArrDraw(false);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
     }
 }
 
 Object* WindowSDL::ExtractObject(float x, float y) const {
     RenderFrameBuffer();
+    glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
     unsigned char pixel[3];
     glReadPixels(x, y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
     // std::cout << "Mouse Position: " << x << ", " << y << std::endl;

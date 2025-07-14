@@ -21,13 +21,15 @@ index(0), place(0), count_triangles(count_triangles), count_vertices(count_verti
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
     objects[objectCount] = this;
+    objectCount++;
     std::cout << "Object Count: " << objectCount << std::endl;
 
 
 }
 Shader* Object::CurrShader = nullptr;
-int Object::objectCount = 100;
-Object**  Object::objects = new Object*[Object::objectCount];
+int Object::objectCount = 0;
+int Object::Size = 100;
+Object**  Object::objects = new Object*[Object::Size];
 
 Shader* Object::GetShader(){
     return PrivateShader;
@@ -105,7 +107,7 @@ Object& Object::Rotate(float angle, const glm::vec3& axis){
 };
 
 glm::vec3 Object::GetEncodeIDToColor() const{
-    return glm::vec3(1, 1, 1);
+    return glm::vec3(200, 200, 200);
 }
 glm::mat4 Object::GetModel() const{
     return this->Model;
