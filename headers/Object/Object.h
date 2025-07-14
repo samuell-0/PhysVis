@@ -3,7 +3,7 @@
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include "../Shader/shader.h"
+#include "Shader/Shader.h"
 
 
 class Object
@@ -32,6 +32,8 @@ class Object
         Object& Scale(const glm::vec3 scale);
         Object& Rotate(float angle, const glm::vec3& axis);
         Shader* GetShader();
+        glm::vec3 GetEncodeIDToColor() const;
+        glm::mat4 GetModel() const;
         glm::vec4 getPos() const;
         
         

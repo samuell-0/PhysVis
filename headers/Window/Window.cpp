@@ -76,6 +76,10 @@ WindowSDL::WindowSDL(){
     }
     // Unbind the framebuffer to avoid accidental rendering to it
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    // Picker shader setup
+    Shader pickingShader("/home/saros/Cpp/GLSL/Picking/Pickingvert.glsl", "/home/saros/Cpp/GLSL/Picking/Pickingfrag.glsl");
+    pickerShader->check_success();
     }
     glEnable(GL_MULTISAMPLE);
     glEnable(GL_DEPTH_TEST);
@@ -114,6 +118,16 @@ void WindowSDL::RenderFrameBuffer() const{
     glViewport(0, 0, width, height);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    pickerShader->use();
+    // pickerShader->setmat4("transform", GetCamera()->GetTransform());
+
+    // for (int i = 0; i < objectCount; ++i){
+    //     Object* object = objects[i];
+    //     pickerShader->setmat4("Model", object->GetModel());
+    //     pickerShader->setfloatv3("ObjColor", object->GetEncodeIDToColor().x, object->GetEncodeIDToColor().y, object->GetEncodeIDToColor().z);
+    // }
+
+
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
@@ -124,6 +138,10 @@ Object* WindowSDL::ExtractObject(float x, float y) const {
     std::cout << "Mouse Position: " << x << ", " << y << std::endl;
     std::cout << "Pixel: " << static_cast<int>(pixel[0]) << " " << static_cast<int>(pixel[1]) << " " << static_cast<int>(pixel[2]) << std::endl;
     return SelectedObject;
+}
+
+Camera* WindowSDL::GetCamera() const{
+    return camera;
 }
 
 void WindowSDL::SetCamera(Camera* cam){ camera = cam; }
@@ -141,6 +159,15 @@ SDL_Window* WindowSDL::GetNativeWindow() const { return window; }
 float WindowSDL::GetWidth() const{ return width; }
 
 float WindowSDL::GetHeight()const{ return height; }
+
+void WindowSDL::AddObject(Object* obj){}
+void WindowSDL::RemoveObject(Object* obj){}
+Object* WindowSDL::GetObject(int index) const{
+    return objects[index];
+}
+int WindowSDL::GetObjectCount() const{
+    return objectCount;
+}
 
 std::function<void(const SDL_Event&, bool&)> userEventHandler;
 

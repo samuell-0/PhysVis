@@ -1,4 +1,4 @@
-#include "Shader/shader.h"
+#include "Shader/Shader.h"
 #include "Object/Object.h"
 #include <glad/glad.h>
 #include <SDL3/SDL.h>

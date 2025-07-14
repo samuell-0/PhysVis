@@ -1,6 +1,14 @@
 every time we upload trasform matrix (or any other uniform really) to the gpu we havr to make sure the right shder is bound. 
 I think this is inefficent and would like to do this uploading in the draw method of objects. for this I have to make a gobal glm::mat4 transform varable and update this in each iteration.
 
+make uniform assignments be able to recive full vectors!
+
+
+
+
+
+
+
 samuell-0: I mean not only this file but the whole Cpp folder and those files in headers
 
 GitHub Copilot: Here are some project-wide recommendations to improve your Cpp folder and the files in headers:

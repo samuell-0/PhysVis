@@ -97,3 +97,10 @@ Object& Object::Rotate(float angle, const glm::vec3& axis){
     Model = glm::rotate(Model, glm::radians(angle), axis) * Model;
     return *this;
 };
+
+glm::vec3 Object::GetEncodeIDToColor() const{
+    return glm::vec3(1, 1, 1);
+}
+glm::mat4 Object::GetModel() const{
+    return Model;
+}

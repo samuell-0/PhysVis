@@ -9,6 +9,7 @@
 #include <functional>
 #include "Camera/Camera.h"
 #include "Object/Object.h"
+#include "Shader/Shader.h"
 class Camera;
 class WindowSDL {
 private:
@@ -26,6 +27,7 @@ private:
     float mouse_y;
     Object** objects = nullptr; // Pointer to array of Object pointers
     int objectCount = 0;        // Number of objects
+    Shader* pickerShader; // Shader for picking objects
 public:
     WindowSDL();
     void PollEvents(bool& quit);
@@ -34,6 +36,7 @@ public:
     void SetCamera(Camera* cam);
     void SwapBuffers();
     WindowSDL* GetWinowPointer();
+    Camera* GetCamera() const;
     bool GetMouseState() const;
     bool GetDragState() const;
     SDL_Window* GetNativeWindow() const;
