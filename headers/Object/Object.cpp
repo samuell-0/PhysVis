@@ -3,8 +3,8 @@
 #include <iostream>
 #include "Object.h"
 
-Object::Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles, Shader* privateshader):
-index(0), place(0), count_triangles(count_triangles), count_vertices(count_vertices), PrivateShader(privateshader)
+Object::Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles):
+index(0), place(0), count_triangles(count_triangles), count_vertices(count_vertices)
 {
     Stride(vertices, size);
 
@@ -31,35 +31,26 @@ int Object::objectCount = 0;
 int Object::Size = 100;
 Object**  Object::objects = new Object*[Object::Size];
 
-Shader* Object::GetShader(){
-    return PrivateShader;
-}
-void Object::ArrDraw(bool usePrivate)
+void Object::ArrDraw()
 {
-    if (PrivateShader != CurrShader && usePrivate){
-        PrivateShader->use();
-    }
-    PrivateShader->setmat4("Model", Model);
+    CurrShader->setmat4("Model", Model);
     if (scaled){
-        PrivateShader->setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(Model))));
+        CurrShader->setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(Model))));
     }
     else{
-        PrivateShader->setmat3("NormalMatrix", glm::mat3(1.0f));
+        CurrShader->setmat3("NormalMatrix", glm::mat3(1.0f));
     }
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, count_vertices);
 }
-void Object::ElemDraw(bool usePrivate)
+void Object::ElemDraw()
 {
-    if (PrivateShader != CurrShader && usePrivate){
-        PrivateShader->use();
-    }
     if (scaled){
-        PrivateShader->setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(Model))));
+        CurrShader->setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(Model))));
     }
     else{
-        PrivateShader->setmat3("NormalMatrix", glm::mat3(1.0f));
+        CurrShader->setmat3("NormalMatrix", glm::mat3(1.0f));
     }
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);

@@ -94,7 +94,7 @@ int main()
     Tri.Pointer(3, GL_FLOAT);
     Tri.Pointer(2, GL_FLOAT);
 
-    Object Light(vertices, nullptr, 8, 36, 0, SourceSP.GetShader());
+    Object Light(vertices, nullptr, 8, 36, 0);
     Light.Pointer(3, GL_FLOAT);
     Light.Pointer(3, GL_FLOAT);
     Light.Pointer(2, GL_FLOAT);
@@ -106,7 +106,7 @@ int main()
 
     bool quit = false;
     SDL_Event e;
-    glClearColor(0.2, 0.2, 0.2, 1.0);
+    glClearColor(0.05, 0.05, 0.08, 1.0);
     Uint64 last = SDL_GetTicks();
     
     // win.userEventHandler = [&](const SDL_Event& e, bool& q){ 
@@ -129,10 +129,12 @@ int main()
         {
         transform = Cam.GetTransform();
 
+        LightingSP.use();
         LightingSP.setmat4("transform", transform);
-        SourceSP.setmat4("transform", transform);
-
         Tri.ArrDraw();
+        
+        SourceSP.use();
+        SourceSP.setmat4("transform", transform);
         Light.ArrDraw();
 
 

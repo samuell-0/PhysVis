@@ -127,10 +127,8 @@ void WindowSDL::RenderFrameBuffer() const{
     for (int i = 0; i < Object::Size; ++i){
         Object* object = Object::objects[i];
         if (object == nullptr) break;
-        pickerShader->setmat4("Model", object->GetModel());
-        std::cout << "Object ID: " << i << " Color: " << object->GetEncodeIDToColor().x << ", " << object->GetEncodeIDToColor().y << ", " << object->GetEncodeIDToColor().z << std::endl;
         pickerShader->setfloatv3("ObjColor", object->GetEncodeIDToColor().x/255.0f, object->GetEncodeIDToColor().y/255.0f, object->GetEncodeIDToColor().z/255.0f);
-        object->ArrDraw(false);
+        object->ArrDraw();
     }
 }
 

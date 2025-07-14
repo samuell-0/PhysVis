@@ -20,7 +20,6 @@ class Object
         bool scaled = false;
         glm::vec4 Pos = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
         glm::mat4 Model = glm::mat4(1.0f);
-        Shader* PrivateShader;
         void Stride(const float* vertices, int size);
     public:
         static Shader* CurrShader;
@@ -28,10 +27,10 @@ class Object
         static int objectCount;
         static int Size;
 
-        Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles, Shader* privateshader = Object::CurrShader);
+        Object(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles);
         void Pointer(GLint size, GLenum type);
-        void ElemDraw(bool usePrivate = true);
-        void ArrDraw(bool usePrivate = true);
+        void ElemDraw();
+        void ArrDraw();
         Object& Traslate(const glm::vec3 newpos);
         Object& Scale(const glm::vec3 scale);
         Object& Rotate(float angle, const glm::vec3& axis);
