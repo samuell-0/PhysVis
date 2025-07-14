@@ -15,7 +15,7 @@ WindowSDL::WindowSDL(){
     SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
 
 
-    window = SDL_CreateWindow("SDL OpenGL", 1000, 700, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);
+    window = SDL_CreateWindow("SDL OpenGL", 1000, 700, SDL_WINDOW_OPENGL );
     if (!window) {
         SDL_Log("SDL_CreateWindow Error: %s", SDL_GetError());
         std::exit(-1);
@@ -63,7 +63,10 @@ void WindowSDL::PollEvents(bool& quit){
             MouseCaptured = !MouseCaptured;
             SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), MouseCaptured);
         }
-        else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) Dragging = true;
+        else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT){
+            if (event.button.clicks = 2) Dragging = true;
+            else if (event.button.clicks = 1) SelectedObject = ExtractObject();
+        }
 
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) Dragging = false;
 
@@ -72,6 +75,8 @@ void WindowSDL::PollEvents(bool& quit){
         // if (MouseCaptured && userEventHandler) userEventHandler(event, quit);
     }
 }
+
+Object* WindowSDL::ExtractObject() const { return SelectedObject; }
 
 void WindowSDL::SetCamera(Camera* cam){ camera = cam; }
 

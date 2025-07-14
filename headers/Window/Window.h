@@ -8,6 +8,7 @@
 #include <iostream>
 #include <functional>
 #include "Camera/Camera.h"
+#include "Object/Object.h"
 class Camera;
 class WindowSDL {
 private:
@@ -16,12 +17,14 @@ private:
     int width{}, height{};
     bool MouseCaptured = false;
     bool Dragging = false;
+    Object* SelectedObject = nullptr;
     Camera* camera = nullptr;
     float mouse_x;
     float mouse_y;
 public:
     WindowSDL();
     void PollEvents(bool& quit);
+    Object* ExtractObject() const;
     void SetCamera(Camera* cam);
     void SwapBuffers();
     WindowSDL* GetWinowPointer();
@@ -30,4 +33,5 @@ public:
     SDL_Window* GetNativeWindow() const;
     float GetWidth() const;
     float GetHeight() const;
+
 };
