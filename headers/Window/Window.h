@@ -43,6 +43,6 @@ public:
     float GetWidth() const;
     float GetHeight() const;
 
-
+    ~WindowSDL();
 
 };

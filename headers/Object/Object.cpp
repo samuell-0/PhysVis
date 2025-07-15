@@ -65,13 +65,6 @@ void Object::ElemDraw()
     glDrawElements(GL_TRIANGLES, count_triangles*3, GL_UNSIGNED_INT, nullptr);
 }
 void Object::Pointer(GLint size, GLenum type){
-    //std::cout << "place: " << place << " index: " << index << std::endl;
-        std::cout 
-      << "this = " << this->VAO
-      << "  place = " << place 
-      << "  index = " << index 
-      << "  stride = " << stride
-      << std::endl;
     glVertexAttribPointer(index, size, type, GL_FALSE, stride, (void*)(uintptr_t)place);
     glEnableVertexAttribArray(index);
 

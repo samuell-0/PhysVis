@@ -166,28 +166,13 @@ float WindowSDL::GetWidth() const{ return width; }
 
 float WindowSDL::GetHeight()const{ return height; }
 
+WindowSDL::~WindowSDL() {
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplSDL3_Shutdown();
+    ImGui::DestroyContext();
+    if (context) SDL_GL_DestroyContext(context);
+    if (window) SDL_DestroyWindow(window);
+    SDL_Quit();
+}
 
 std::function<void(const SDL_Event&, bool&)> userEventHandler;
-
-
-// Usage example:
-//
-// WindowSDL win;
-// Camera camera({0,0,3}, {0,0,-1}, {0,1,0});
-// bool quit = false;
-// Uint64 last = SDL_GetTicks();
-//
-// win.userEventHandler = [&](const SDL_Event& e, bool& q){ camera.ProcessEvent(e,q); };
-//
-// while (!quit) {
-//     win.PollEvents(quit);
-//     Uint64 now = SDL_GetTicks();
-//     float delta = (now - last) / 1000.0f;
-//     last = now;
-//
-//     const bool* keys = SDL_GetKeyboardState(nullptr);
-//     camera.UpdateMovement(keys, delta);
-//
-//     // render here using camera.GetTransform()
-//     win.SwapBuffers();
-// }
