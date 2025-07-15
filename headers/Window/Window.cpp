@@ -142,7 +142,7 @@ Object* WindowSDL::ExtractObject(float x, float y) const {
         std::cout << "Null"<< std::endl;
         return SelectedObject;
     }
-    // std::cout << "ID: " << Object::objects[index]->GetID() << std::endl;
+    std::cout << "ID: " << Object::objects[index]->GetID() << "index: " << index << std::endl;
     return Object::objects[index];
 }
 

@@ -21,6 +21,7 @@ private:
     int width{}, height{};
     bool MouseCaptured = false;
     bool Dragging = false;
+    glm::vec3 backGroundColor = glm::vec3(0, 0, 0);
     Object* SelectedObject = nullptr;
     Camera* camera = nullptr;
     float mouse_x;
