@@ -10,6 +10,7 @@ void IInit(){
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
+    ImGui::SetWindowPos(ImVec2(300, 300), ImGuiCond(1));
     ImGui::Begin("Control Panel");
 }
 
@@ -30,6 +31,8 @@ void ITest(){
     ImGui::Combo("Fruits", &item_current, items, IM_ARRAYSIZE(items));
     ImGui::Text("Hover me");
     if (ImGui::IsItemHovered())
-        ImGui::SetTooltip("This is a helpful tooltip.");
+        {ImGui::SetTooltip("This is a helpful tooltip.");}
+    ImGui::ArrowButton("down?", ImGuiDir(3));
+    
 
 }

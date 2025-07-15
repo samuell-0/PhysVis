@@ -70,9 +70,6 @@ inline float getaspect(){
 int main()
 {
     WindowSDL win = WindowSDL();
-    // SDL_WarpMouseInWindow(win.getwindow(), 1280 / 2, 720 / 2);
-    // Enable infinite mouse movement for fly camera
-    // SDL_SetWindowRelativeMouseMode(win.GetNativeWindow(), true);
     Camera Cam(glm::vec3(0, 0, 6), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0), win.GetWinowPointer());
     Shader LightingSP("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     LightingSP.check_success();
@@ -83,11 +80,6 @@ int main()
 
     Shader SourceSP("/home/saros/Cpp/GLSL/Source/Svert.glsl", "/home/saros/Cpp/GLSL/Source/Sfrag.glsl");
     SourceSP.check_success();
-
-    // Texture tex1("sam.jpg");
-    // tex1.BindTex(0);
-    // LightingSP.setint("utex", 0);
-    // LightingSP.setint("utex1", 0);
 
     Object Tri(vertices, nullptr, 8, 36, 0);
     Tri.Pointer(3, GL_FLOAT);
@@ -136,7 +128,9 @@ int main()
         SourceSP.use();
         SourceSP.setmat4("transform", transform);
         Light.ArrDraw();
-
+        IInit();
+        ITest();
+        IRender();
 
         }
         win.SwapBuffers();;

@@ -15,7 +15,7 @@ WindowSDL::WindowSDL(){
     SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
 
 
-    window = SDL_CreateWindow("SDL OpenGL", 1000, 700, SDL_WINDOW_OPENGL );
+    window = SDL_CreateWindow("SDL OpenGL", 1000, 700, SDL_WINDOW_OPENGL | SDL_WINDOW_BORDERLESS | SDL_WINDOW_FULLSCREEN);
     if (!window) {
         SDL_Log("SDL_CreateWindow Error: %s", SDL_GetError());
         std::exit(-1);
