@@ -26,7 +26,7 @@ public:
     Camera(const glm::vec3& camPos, const glm::vec3& target, const glm::vec3& up, WindowSDL* win);
     glm::mat4 GetTransform() const;
     void UpdateMovement(const bool* state, float delta) ;
-    void ProcessEvent(const SDL_Event& event, bool& quit);
+    void ProcessEvent(const SDL_Event& event);
 private:
     void updateDirection();
 };

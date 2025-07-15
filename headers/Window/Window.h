@@ -43,6 +43,8 @@ public:
     float GetWidth() const;
     float GetHeight() const;
 
-    ~WindowSDL();
+    void Close();
+
+    // std::function<void(const SDL_Event&, bool&)> userEventHandler;
 
 };

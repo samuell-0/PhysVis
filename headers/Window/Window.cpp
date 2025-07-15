@@ -99,7 +99,10 @@ void WindowSDL::PollEvents(bool& quit){
         // }
 
         //if "m" is touched mouse capture is toggled
-        if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_M) {
+        
+        if (event.type == SDL_EVENT_QUIT) quit = true;
+
+        else if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_M) {
             MouseCaptured = !MouseCaptured;
             SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), MouseCaptured);
         }
@@ -110,7 +113,7 @@ void WindowSDL::PollEvents(bool& quit){
 
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) Dragging = false;
 
-        else if (event.type == SDL_EVENT_MOUSE_MOTION) camera->ProcessEvent(event, quit);
+        else if (event.type == SDL_EVENT_MOUSE_MOTION | SDL_EVENT_MOUSE_WHEEL) camera->ProcessEvent(event);
 
         // if (MouseCaptured && userEventHandler) userEventHandler(event, quit);
     }
@@ -166,7 +169,7 @@ float WindowSDL::GetWidth() const{ return width; }
 
 float WindowSDL::GetHeight()const{ return height; }
 
-WindowSDL::~WindowSDL() {
+void WindowSDL::Close() {
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
@@ -175,4 +178,4 @@ WindowSDL::~WindowSDL() {
     SDL_Quit();
 }
 
-std::function<void(const SDL_Event&, bool&)> userEventHandler;
+// std::function<void(const SDL_Event&, bool&)> userEventHandler;

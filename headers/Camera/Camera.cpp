@@ -10,13 +10,10 @@ Camera::Camera(const glm::vec3 &camPos, const glm::vec3 &target, const glm::vec3
 }
 
 // Process SDL events for camera control
-void Camera::ProcessEvent(const SDL_Event &event, bool &quit)
+void Camera::ProcessEvent(const SDL_Event &event)
 {
     switch (event.type)
     {
-    case SDL_EVENT_QUIT:
-        quit = true;
-        break;
     case SDL_EVENT_MOUSE_WHEEL:
         fov -= event.wheel.y;
         fov = glm::clamp(fov, 1.0f, 45.0f);
