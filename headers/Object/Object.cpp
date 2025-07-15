@@ -33,9 +33,9 @@ int Object::objectCount = 0;
 int Object::Size = 100;
 Object**  Object::objects = new Object*[Object::Size];
 int Object::GetDecodedID(int red, int green, int blue){
-    int R = static_cast<int>(red * 255.0f);
-    int G = static_cast<int>(green * 255.0f);
-    int B = static_cast<int>(blue * 255.0f);
+    int R = static_cast<int>(red);
+    int G = static_cast<int>(green);
+    int B = static_cast<int>(blue);
     return (R << 16) | (G << 8) | B;
 }
 void Object::ArrDraw()
@@ -119,7 +119,9 @@ glm::vec3 Object::GetEncodedColor() const{
 glm::mat4 Object::GetModel() const{
     return this->Model;
 }
-
+int Object::GetID(){
+    return ID;
+}
 void Object::AddObject(Object* obj){}
 void Object::RemoveObject(Object* obj){}
 Object* Object::GetObject(int index) const{

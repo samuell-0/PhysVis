@@ -38,6 +38,7 @@ class Object
         Object& Rotate(float angle, const glm::vec3& axis);
         Shader* GetShader();
         void EncodeColor();
+        int GetID();
         glm::vec3 GetEncodedColor() const;
         int static GetDecodedID(int red, int green, int blue);
         glm::mat4 GetModel() const;

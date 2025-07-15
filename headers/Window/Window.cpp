@@ -136,9 +136,14 @@ Object* WindowSDL::ExtractObject(float x, float y) const {
     RenderFrameBuffer();
     unsigned char pixel[3];
     glReadPixels(x, height - y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
-    std::cout << "Pixel color: " << static_cast<int>(pixel[0]) << " " << static_cast<int>(pixel[1]) << " " << static_cast<int>(pixel[2]) << std::endl;
+    int index = Object::GetDecodedID(static_cast<int>(pixel[0]), static_cast<int>(pixel[1]), static_cast<int>(pixel[2]));
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    return SelectedObject;
+    if (Object::objects[index]==nullptr){
+        std::cout << "Null"<< std::endl;
+        return SelectedObject;
+    }
+    // std::cout << "ID: " << Object::objects[index]->GetID() << std::endl;
+    return Object::objects[index];
 }
 
 Camera* WindowSDL::GetCamera() const{
