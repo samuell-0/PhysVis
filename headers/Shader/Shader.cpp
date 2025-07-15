@@ -6,7 +6,7 @@
 #include <iostream>
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include "../Object/Object.h"
+#include "Object/Object.h"
 
 Shader::Shader(const char* vertexPath, const char* fragmentPath){
     vertexshader = glCreateShader(GL_VERTEX_SHADER);

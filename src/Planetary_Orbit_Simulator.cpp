@@ -71,6 +71,9 @@ int main()
 {
     WindowSDL win = WindowSDL();
     ISetMainWindowSize(win.GetWidth(), win.GetHeight());
+
+    // SDL_WarpMouseInWindow(win.GetNativeWindow(), win.GetWidth() / 2, win.GetWidth() / 2);
+    
     Camera Cam(glm::vec3(0, 0, 6), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0), win.GetWinowPointer());
     Shader LightingSP("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     LightingSP.check_success();
