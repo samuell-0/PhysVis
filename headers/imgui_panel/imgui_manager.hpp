@@ -96,7 +96,7 @@ void colorOptions(int width){
     ImGui::EndChild();
 }
 void simulationOptions(int width){
-    ImGui::BeginChild("simulation", ImVec2(width, 140), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    ImGui::BeginChild("simulation", ImVec2(width, 100), ImGuiChildFlags(true), ImGuiChildFlags(true));
     static bool on = false;
     static float dt = 1;
     static const char* mes = "Play";
@@ -120,6 +120,11 @@ void Graph(int width){
     static int offset = 0;
     ImGui::PlotLines("graph", values, 12, offset, NULL, FLT_MAX, FLT_MAX, ImVec2(width, 60));
     ImGui::SliderInt("offset", &offset, 0, 12);
+    ImGui::EndChild();
+}
+void Log(int width){
+    ImGui::BeginChild("log", ImVec2(width, 100), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    ImGui::Text("Here goes debug results: ");
     ImGui::EndChild();
 }
 void ITest(){
@@ -148,8 +153,10 @@ void ITest(){
     
     Graph(width);
 
-    ImGui::Text("Hover me");
-    if (ImGui::IsItemHovered())
-        {ImGui::SetTooltip("This is a helpful tooltip.");}
+    Log(width);
+    
     ImGui::End();
+
+    // bool* show = new bool(true);
+    // ImGui::ShowDebugLogWindow(show);
 }

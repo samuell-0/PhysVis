@@ -1,13 +1,14 @@
 
 #include "Window/Window.h"
 
-WindowSDL::WindowSDL(){
+WindowSDL::WindowSDL(bool full_screen){
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
     {
         printf("Error: SDL_Init(): %s\n", SDL_GetError());
         std::exit(-1);
     }
-
+    Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
+    if (full_screen) flags |= SDL_WINDOW_FULLSCREEN;
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
@@ -15,7 +16,7 @@ WindowSDL::WindowSDL(){
     SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
 
 
-    window = SDL_CreateWindow("SDL OpenGL", 1000, 700, SDL_WINDOW_OPENGL | SDL_WINDOW_BORDERLESS | SDL_WINDOW_FULLSCREEN);
+    window = SDL_CreateWindow("SDL OpenGL", 1000, 700, flags);
     if (!window) {
         SDL_Log("SDL_CreateWindow Error: %s", SDL_GetError());
         std::exit(-1);

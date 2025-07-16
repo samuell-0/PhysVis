@@ -29,7 +29,7 @@ private:
 
     Shader* pickerShader; // Shader for picking objects
 public:
-    WindowSDL();
+    WindowSDL(bool full_screen = true);
     void PollEvents(bool& quit);
     void RenderFrameBuffer() const;
     Object* ExtractObject(float x, float y) const;

@@ -69,7 +69,7 @@ inline float getaspect(){
 }
 int main()
 {
-    WindowSDL win = WindowSDL();
+    WindowSDL win = WindowSDL(false);
     ISetMainWindowSize(win.GetWidth(), win.GetHeight());
 
     // SDL_WarpMouseInWindow(win.GetNativeWindow(), win.GetWidth() / 2, win.GetWidth() / 2);
@@ -90,11 +90,18 @@ int main()
     Tri.Pointer(3, GL_FLOAT);
     Tri.Pointer(2, GL_FLOAT);
 
+    Object Sam(Tri);
+    // Sam.Pointer(3, GL_FLOAT);
+    // Sam.Pointer(3, GL_FLOAT);
+    // Sam.Pointer(2, GL_FLOAT);
+    Sam.Traslate(glm::vec3(1, 1, 1));
+
     Object Light(vertices, nullptr, 8, 36, 0);
     Light.Pointer(3, GL_FLOAT);
     Light.Pointer(3, GL_FLOAT);
     Light.Pointer(2, GL_FLOAT);
     Light.Rotate(30, glm::normalize(glm::vec3(1, 3, 2))).Traslate(glm::vec3(3, 3, 3));
+
 
     glm::vec LightPos = Light.getPos();
     LightingSP.use();
@@ -128,6 +135,7 @@ int main()
         LightingSP.use();
         LightingSP.setmat4("transform", transform);
         Tri.ArrDraw();
+        Sam.ArrDraw();
         
         SourceSP.use();
         SourceSP.setmat4("transform", transform);
