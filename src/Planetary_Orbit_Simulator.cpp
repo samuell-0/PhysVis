@@ -1,5 +1,5 @@
 #include "Shader/Shader.h"
-#include "Object/Object.h"
+#include "Mesh/Mesh.h"
 #include <glad/glad.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -85,18 +85,18 @@ int main()
     Shader SourceSP("/home/saros/Cpp/GLSL/Source/Svert.glsl", "/home/saros/Cpp/GLSL/Source/Sfrag.glsl");
     SourceSP.check_success();
 
-    Object Tri(vertices, nullptr, 8, 36, 0);
+    Mesh Tri(vertices, nullptr, 8, 36, 0);
     Tri.Pointer(3, GL_FLOAT);
     Tri.Pointer(3, GL_FLOAT);
     Tri.Pointer(2, GL_FLOAT);
 
-    Object Sam(Tri);
+    Mesh Sam(Tri);
     // Sam.Pointer(3, GL_FLOAT);
     // Sam.Pointer(3, GL_FLOAT);
     // Sam.Pointer(2, GL_FLOAT);
     Sam.Traslate(glm::vec3(1, 1, 1));
 
-    Object Light(vertices, nullptr, 8, 36, 0);
+    Mesh Light(vertices, nullptr, 8, 36, 0);
     Light.Pointer(3, GL_FLOAT);
     Light.Pointer(3, GL_FLOAT);
     Light.Pointer(2, GL_FLOAT);

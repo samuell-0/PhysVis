@@ -6,7 +6,7 @@
 #include <iostream>
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include "Object/Object.h"
+#include "Mesh/Mesh.h"
 
 Shader::Shader(const char* vertexPath, const char* fragmentPath){
     vertexshader = glCreateShader(GL_VERTEX_SHADER);
@@ -32,7 +32,6 @@ void Shader::use(){
     glUseProgram(program);
     glDeleteShader(vertexshader);
     glDeleteShader(fragmentshader);
-    Object::CurrShader = this;
 }
 
 std::string Shader::LoadShader(const char* path){

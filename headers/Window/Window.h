@@ -8,7 +8,7 @@
 #include <iostream>
 #include <functional>
 #include "Camera/Camera.h"
-#include "Object/Object.h"
+#include "Mesh/Mesh.h"
 #include "Shader/Shader.h"
 class Camera;
 class WindowSDL {
@@ -22,17 +22,17 @@ private:
     bool MouseCaptured = false;
     bool Dragging = false;
     glm::vec3 backGroundColor = glm::vec3(0, 0, 0);
-    Object* SelectedObject = nullptr;
+    Mesh* SelectedMesh = nullptr;
     Camera* camera = nullptr;
     float mouse_x;
     float mouse_y;
 
-    Shader* pickerShader; // Shader for picking objects
+    Shader* pickerShader; // Shader for picking Meshs
 public:
     WindowSDL(bool full_screen = true);
     void PollEvents(bool& quit);
     void RenderFrameBuffer() const;
-    Object* ExtractObject(float x, float y) const;
+    Mesh* ExtractMesh(float x, float y) const;
     void SetCamera(Camera* cam);
     void SwapBuffers();
     WindowSDL* GetWinowPointer();

@@ -46,7 +46,7 @@ WindowSDL::WindowSDL(bool full_screen){
     ImGui_ImplOpenGL3_Init("#version 330 core");
 
     {
-    // Generate and bind a framebuffer object for color picking
+    // Generate and bind a framebuffer Mesh for color picking
     glGenFramebuffers(1, &pickingFBO);
     glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
 
@@ -109,7 +109,7 @@ void WindowSDL::PollEvents(bool& quit){
         }
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT){
             Dragging = true;
-            if (event.button.clicks == 2) SelectedObject = ExtractObject(event.button.x, event.button.y);
+            if (event.button.clicks == 2) SelectedMesh = ExtractMesh(event.button.x, event.button.y);
         }
 
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) Dragging = false;
@@ -128,26 +128,26 @@ void WindowSDL::RenderFrameBuffer() const{
     pickerShader->use();
     pickerShader->setmat4("transform", GetCamera()->GetTransform());
 
-    for (int i = 0; i < Object::Size; ++i){
-        Object* object = Object::objects[i];
-        if (object == nullptr) break;
-        pickerShader->setfloatv3("ObjColor", object->GetEncodedColor().x, object->GetEncodedColor().y, object->GetEncodedColor().z);
-        object->ArrDraw();
+    for (int i = 0; i < Mesh::Size; ++i){
+        Mesh* Mesh = Mesh::Meshs[i];
+        if (Mesh == nullptr) break;
+        pickerShader->setfloatv3("ObjColor", Mesh->GetEncodedColor().x, Mesh->GetEncodedColor().y, Mesh->GetEncodedColor().z);
+        Mesh->ArrDraw();
     }
 }
 
-Object* WindowSDL::ExtractObject(float x, float y) const {
+Mesh* WindowSDL::ExtractMesh(float x, float y) const {
     RenderFrameBuffer();
     unsigned char pixel[3];
     glReadPixels(x, height - y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
-    int index = Object::GetDecodedID(static_cast<int>(pixel[0]), static_cast<int>(pixel[1]), static_cast<int>(pixel[2]));
+    int index = Mesh::GetDecodedID(static_cast<int>(pixel[0]), static_cast<int>(pixel[1]), static_cast<int>(pixel[2]));
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    if (Object::objects[index]==nullptr){
+    if (Mesh::Meshs[index]==nullptr){// sometimes this is not a nullptr. I have no clue why.
         std::cout << "Null"<< std::endl;
-        return SelectedObject;
+        return SelectedMesh;
     }
-    std::cout << "ID: " << Object::objects[index]->GetID() << "index: " << index << std::endl;
-    return Object::objects[index];
+    std::cout << "ID: " << Mesh::Meshs[index]->GetID() << "index: " << index << std::endl;
+    return Mesh::Meshs[index];
 }
 
 Camera* WindowSDL::GetCamera() const{

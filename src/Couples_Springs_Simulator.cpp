@@ -1,8 +1,7 @@
 #include <iostream>
 
 int main(){
-    std::cout << "here" << std::endl;
-    long a = 10, b, *ptr;
-    
+    float array[] = {};
+    array[2] = 1.3f;
     return 1;
 }
