@@ -30,6 +30,9 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath){
     glAttachShader(program, vertexshader);
     glAttachShader(program, fragmentshader);
     glLinkProgram(program);
+    
+    glDeleteShader(vertexshader);
+    glDeleteShader(fragmentshader);
 
     shaders[shaderCount] = this;
     shaderCount ++;
@@ -37,8 +40,7 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath){
 
 void Shader::_use() const{
     glUseProgram(program);
-    glDeleteShader(vertexshader);
-    glDeleteShader(fragmentshader);
+
 }
 void Shader::Use(int index){
     shaders[index]->_use();

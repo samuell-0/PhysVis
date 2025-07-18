@@ -91,8 +91,7 @@ int main()
         {
         transform = Cam.GetTransform();
         Shader::shaders[1]->setmat4("transform", transform);
-        // Node.Draw(1);
-        cube->ArrDraw();
+        Node.Draw(1);
         }
         win.SwapBuffers();;
     }
