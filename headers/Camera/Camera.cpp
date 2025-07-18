@@ -19,7 +19,7 @@ void Camera::ProcessEvent(const SDL_Event &event)
         fov = glm::clamp(fov, 1.0f, 45.0f);
         break;
     case SDL_EVENT_MOUSE_MOTION:
-        if (window->GetMouseState() || window->GetDragState())
+        if (window->MouseCaptured || window->Dragging)
         {
             yaw -= event.motion.xrel * sensitivity;
             pitch -= event.motion.yrel * sensitivity;
@@ -57,8 +57,6 @@ void Camera::UpdateMovement(const bool *state, float delta)
 
 glm::mat4 Camera::GetTransform() const
 {
-    glm::mat4 proj = glm::perspective(glm::radians(fov), aspect, 0.1f, 1000.0f);
-    glm::mat4 view = glm::lookAt(CamPos, CamPos + TarPos, Up);
     return glm::perspective(glm::radians(fov), aspect, 0.1f, 1000.0f) * glm::lookAt(CamPos, CamPos + TarPos, Up);
 }
 

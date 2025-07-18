@@ -13,17 +13,17 @@ index(0), place(0), count_triangles(count_triangles), count_vertices(count_verti
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, stride*count_vertices, vertices, GL_STATIC_DRAW);
 
-    glGenBuffers(1, &EBO);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, count_triangles*12, indices, GL_STATIC_DRAW);
-
-    // std::cout << "size of v: " << stride*count_vertices << std::endl;
+    if (indices != nullptr && count_triangles > 0) {
+        glGenBuffers(1, &EBO);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, count_triangles * 12, indices, GL_STATIC_DRAW);
+    }
 
     glGenVertexArrays(1, &VAO);
-    glBindVertexArray(VAO);    
-
-
+    glBindVertexArray(VAO);
 }
+Mesh** Mesh::meshs = new Mesh*[20];
+
 void Mesh::ArrDraw()
 {
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
@@ -38,6 +38,7 @@ void Mesh::ElemDraw()
     glDrawElements(GL_TRIANGLES, count_triangles*3, GL_UNSIGNED_INT, nullptr);
 }
 void Mesh::Pointer(GLint size, GLenum type){
+    glGenVertexArrays(1, &VAO);
     glVertexAttribPointer(index, size, type, GL_FALSE, stride, (void*)(uintptr_t)place);
     glEnableVertexAttribArray(index);
 
@@ -51,10 +52,6 @@ void Mesh::Stride(const float* vertices, int size){
         stride = stride + sizeof(vertices[i]);
         i++;
     }
-}
-
-Mesh* Mesh::GetMesh(int index) const{
-    return meshs[index];
 }
 
 void Mesh::AddMesh(int index){

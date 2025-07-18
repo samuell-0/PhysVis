@@ -13,20 +13,27 @@ class Shader
         const char* ShaderCode;
         char InfoLog[512];
         int success;
+
+
+        void _use() const;
     public:
 
-        unsigned int ID;
+        static Shader** shaders;
+        static int shaderCount;
+        static int inUse;
+        int index;
 
         Shader(const char* vertexPath, const char* fragmentPath);
-
         std::string LoadShader(const char* path);
 
-        void use();
-        void setfloatv3(const char* name, float v0, float v1, float v2);
-        void setfloatv4(const char* name, float v0, float v1, float v2, float v3);
-        void setmat3(const char* name, glm::mat3 mat3);
-        void setmat4(const char* name, glm::mat4 mat4);
-        void setint(const char* name, int value);
+        static void Use(int index = 0); // I made this defult argument in thought we should always have a simple shader initialized at the start of the program
+        void setfloatv3(const char* name, float v0, float v1, float v2) const;
+        void setfloatv4(const char* name, float v0, float v1, float v2, float v3) const;
+        void setfloatv3(const char* name, glm::vec3 vec3) const;
+        void setfloatv4(const char* name, glm::vec4 vec4) const;
+        void setmat3(const char* name, glm::mat3 mat3) const;
+        void setmat4(const char* name, glm::mat4 mat4) const;
+        void setint(const char* name, int value) const;
         void check_success();
-        Shader* GetShader();
+        static Shader* GetShader(int shader_index){return shaders[shader_index];}
 };

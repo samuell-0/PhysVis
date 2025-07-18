@@ -84,10 +84,16 @@ WindowSDL::WindowSDL(bool full_screen){
     }
     glEnable(GL_MULTISAMPLE);
     glEnable(GL_DEPTH_TEST);
-    // Picker shader setup
-    pickerShader = new Shader("/home/saros/Cpp/GLSL/Picking/Pickingvert.glsl", "/home/saros/Cpp/GLSL/Picking/Pickingfrag.glsl");
-    pickerShader->check_success();
+
+    Shader* defaultShader = new Shader("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
+    defaultShader->check_success();
+    Shader::shaders[1] = defaultShader;
+    Shader::Use(1);
+    defaultShader->setfloatv3("LightPos", 1, 2, 3);
+    defaultShader->setfloatv3("LigColor", 0.6f, 0.4f, 0.7f);
+    
     SDL_ShowWindow(window);
+
 }
 
 void WindowSDL::PollEvents(bool& quit){
@@ -109,7 +115,7 @@ void WindowSDL::PollEvents(bool& quit){
         }
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT){
             Dragging = true;
-            if (event.button.clicks == 2) SelectedMesh = ExtractMesh(event.button.x, event.button.y);
+            // if (event.button.clicks == 2) SelectedMesh = ExtractMesh(event.button.x, event.button.y);
         }
 
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) Dragging = false;
@@ -119,56 +125,38 @@ void WindowSDL::PollEvents(bool& quit){
         // if (MouseCaptured && userEventHandler) userEventHandler(event, quit);
     }
 }
-void WindowSDL::RenderFrameBuffer() const{
+// void WindowSDL::RenderFrameBuffer() const{
     
-    glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
-    glViewport(0,0,width,height);
-    glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+//     glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
+//     glViewport(0,0,width,height);
+//     glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
 
-    pickerShader->use();
-    pickerShader->setmat4("transform", GetCamera()->GetTransform());
+//     pickerShader->use();
+//     pickerShader->setmat4("transform", GetCamera()->GetTransform());
 
-    for (int i = 0; i < Mesh::Size; ++i){
-        Mesh* Mesh = Mesh::Meshs[i];
-        if (Mesh == nullptr) break;
-        pickerShader->setfloatv3("ObjColor", Mesh->GetEncodedColor().x, Mesh->GetEncodedColor().y, Mesh->GetEncodedColor().z);
-        Mesh->ArrDraw();
-    }
-}
+//     for (int i = 0; i < Mesh::Size; ++i){
+//         Mesh* Mesh = Mesh::Meshs[i];
+//         if (Mesh == nullptr) break;
+//         pickerShader->setfloatv3("ObjColor", Mesh->GetEncodedColor().x, Mesh->GetEncodedColor().y, Mesh->GetEncodedColor().z);
+//         Mesh->ArrDraw();
+//     }
+// }
 
-Mesh* WindowSDL::ExtractMesh(float x, float y) const {
-    RenderFrameBuffer();
-    unsigned char pixel[3];
-    glReadPixels(x, height - y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
-    int index = Mesh::GetDecodedID(static_cast<int>(pixel[0]), static_cast<int>(pixel[1]), static_cast<int>(pixel[2]));
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    if (Mesh::Meshs[index]==nullptr){// sometimes this is not a nullptr. I have no clue why.
-        std::cout << "Null"<< std::endl;
-        return SelectedMesh;
-    }
-    std::cout << "ID: " << Mesh::Meshs[index]->GetID() << "index: " << index << std::endl;
-    return Mesh::Meshs[index];
-}
+// Mesh* WindowSDL::ExtractMesh(float x, float y) const {
+//     RenderFrameBuffer();
+//     unsigned char pixel[3];
+//     glReadPixels(x, height - y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
+//     int index = Mesh::GetDecodedID(static_cast<int>(pixel[0]), static_cast<int>(pixel[1]), static_cast<int>(pixel[2]));
+//     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+//     if (Mesh::Meshs[index]==nullptr){// sometimes this is not a nullptr. I have no clue why.
+//         std::cout << "Null"<< std::endl;
+//         return SelectedMesh;
+//     }
+//     std::cout << "ID: " << Mesh::Meshs[index]->GetID() << "index: " << index << std::endl;
+//     return Mesh::Meshs[index];
+// }
 
-Camera* WindowSDL::GetCamera() const{
-    return camera;
-}
 
-void WindowSDL::SetCamera(Camera* cam){ camera = cam; }
-
-void WindowSDL::SwapBuffers(){ SDL_GL_SwapWindow(window); }
-
-WindowSDL* WindowSDL::GetWinowPointer(){ return this; }
-
-bool WindowSDL::GetMouseState() const{ return MouseCaptured; }
-
-bool WindowSDL::GetDragState() const{ return Dragging; }
-
-SDL_Window* WindowSDL::GetNativeWindow() const { return window; }
-
-float WindowSDL::GetWidth() const{ return width; }
-
-float WindowSDL::GetHeight()const{ return height; }
 
 void WindowSDL::Close() {
     ImGui_ImplOpenGL3_Shutdown();

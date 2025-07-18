@@ -8,6 +8,10 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "Mesh/Mesh.h"
 
+Shader** Shader::shaders = new Shader*[5];// A max of 5 shaders for now
+int Shader::inUse = 0;
+int Shader::shaderCount = 0;
+
 Shader::Shader(const char* vertexPath, const char* fragmentPath){
     vertexshader = glCreateShader(GL_VERTEX_SHADER);
     fragmentshader = glCreateShader(GL_FRAGMENT_SHADER);
@@ -25,13 +29,20 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath){
     program = glCreateProgram();
     glAttachShader(program, vertexshader);
     glAttachShader(program, fragmentshader);
-    glLinkProgram(program);   
+    glLinkProgram(program);
+
+    shaders[shaderCount] = this;
+    shaderCount ++;
 }
 
-void Shader::use(){
+void Shader::_use() const{
     glUseProgram(program);
     glDeleteShader(vertexshader);
     glDeleteShader(fragmentshader);
+}
+void Shader::Use(int index){
+    shaders[index]->_use();
+    inUse = index;
 }
 
 std::string Shader::LoadShader(const char* path){
@@ -45,28 +56,29 @@ std::string Shader::LoadShader(const char* path){
     return buffer.str();
 };
 
-void Shader::setfloatv3(const char* name, float v0, float v1, float v2){
+void Shader::setfloatv3(const char* name, float v0, float v1, float v2) const {
         glUniform3f(glGetUniformLocation(program, name), v0, v1, v2);
-
 };
-void Shader::setfloatv4(const char* name, float v0, float v1, float v2, float v3){
+void Shader::setfloatv4(const char* name, float v0, float v1, float v2, float v3) const {
     glUniform4f(glGetUniformLocation(program, name), v0, v1, v2, v3);
 };
-
-void Shader::setmat3(const char* name, glm::mat3 mat3){
+void Shader::setfloatv3(const char* name, glm::vec3 vec3) const {
+        glUniform3f(glGetUniformLocation(program, name), vec3.x, vec3.y, vec3.z);
+};
+void Shader::setfloatv4(const char* name, glm::vec4 vec4) const {
+    glUniform4f(glGetUniformLocation(program, name), vec4.x, vec4.y, vec4.z, vec4.w);
+};
+void Shader::setmat3(const char* name, glm::mat3 mat3) const {
     glUniformMatrix3fv(glGetUniformLocation(program, name), 1, GL_FALSE, glm::value_ptr(mat3));
 };
 
-void Shader::setmat4(const char* name, glm::mat4 mat4){
+void Shader::setmat4(const char* name, glm::mat4 mat4) const {
     glUniformMatrix4fv(glGetUniformLocation(program, name), 1, GL_FALSE, glm::value_ptr(mat4));
 };
 
-void Shader::setint(const char* name, int value){
+void Shader::setint(const char* name, int value) const {
     glUniform1i(glGetUniformLocation(program, name), value);
 }
-Shader* Shader::GetShader(){
-    return this;
-};
 void Shader::check_success(){
     glGetShaderiv(fragmentshader, GL_COMPILE_STATUS, &success);
     if (!success){

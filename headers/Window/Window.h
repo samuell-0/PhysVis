@@ -19,29 +19,29 @@ private:
     SDL_Window*   window{};
     SDL_GLContext context{};
     int width{}, height{};
-    bool MouseCaptured = false;
-    bool Dragging = false;
+
     glm::vec3 backGroundColor = glm::vec3(0, 0, 0);
     Mesh* SelectedMesh = nullptr;
     Camera* camera = nullptr;
     float mouse_x;
     float mouse_y;
 
-    Shader* pickerShader; // Shader for picking Meshs
 public:
+    bool MouseCaptured = false;
+    bool Dragging = false;
+
     WindowSDL(bool full_screen = true);
     void PollEvents(bool& quit);
-    void RenderFrameBuffer() const;
-    Mesh* ExtractMesh(float x, float y) const;
-    void SetCamera(Camera* cam);
-    void SwapBuffers();
-    WindowSDL* GetWinowPointer();
-    Camera* GetCamera() const;
-    bool GetMouseState() const;
-    bool GetDragState() const;
-    SDL_Window* GetNativeWindow() const;
-    float GetWidth() const;
-    float GetHeight() const;
+    // void RenderFrameBuffer() const;
+    // Mesh* ExtractMesh(float x, float y) const;
+    void SetCamera(Camera* cam){camera = cam;}
+    void SwapBuffers(){ SDL_GL_SwapWindow(window); }
+    WindowSDL* GetWinowPointer() {return this;}
+    SDL_Window* GetNativeWindow() const { return window; }
+
+    float GetWidth() const{ return width; }
+
+    float GetHeight()const{ return height; }
 
     void Close();
 
