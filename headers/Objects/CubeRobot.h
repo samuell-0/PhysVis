@@ -9,6 +9,6 @@ class CubeRobot: public SceneNode {
         SceneNode* leftLimb;
         SceneNode* rightLimb;
     public:
-        CubeRobot(Mesh* m, glm::vec4 color);
-        void Draw(){UpdateScene();}
+        CubeRobot(Mesh* mesh_, glm::vec3 color_);
+        void nDraw();
 };

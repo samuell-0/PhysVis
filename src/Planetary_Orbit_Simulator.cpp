@@ -58,7 +58,7 @@ glm::mat4 transform = glm::mat4(1);
 
 int main()
 {
-    WindowSDL win = WindowSDL(false);
+    WindowSDL win = WindowSDL();
     ISetMainWindowSize(win.GetWidth(), win.GetHeight());
     
     Camera Cam(glm::vec3(0, 0, 6), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0), win.GetWinowPointer());
@@ -67,7 +67,8 @@ int main()
     cube->Pointer(3, GL_FLOAT);
     cube->Pointer(3, GL_FLOAT);
     cube->Pointer(2, GL_FLOAT);
-    SceneNode Node(cube, glm::vec3(0.5f, 0.5f, 0.5f));
+
+    CubeRobot Node(cube, glm::vec3(0.5f, 0.5f, 0.5f));
 
     bool quit = false;
     SDL_Event e;
@@ -90,10 +91,14 @@ int main()
 
         {
         transform = Cam.GetTransform();
-        Shader::shaders[1]->setmat4("transform", transform);
-        Node.Draw(1);
+        Shader::shaders[0]->setmat4("transform", transform);
+        
+        // Node.Update();
+
+        Node.Update();
         }
-        win.SwapBuffers();;
+        win.SwapBuffers();
     }
     win.Close();
 }
+

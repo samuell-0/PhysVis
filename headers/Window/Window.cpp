@@ -87,8 +87,8 @@ WindowSDL::WindowSDL(bool full_screen){
 
     Shader* defaultShader = new Shader("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     defaultShader->check_success();
-    Shader::shaders[1] = defaultShader;
-    Shader::Use(1);
+    Shader::shaders[0] = defaultShader;
+    Shader::Use(0);
     defaultShader->setfloatv3("LightPos", 1, 2, 3);
     defaultShader->setfloatv3("LigColor", 0.6f, 0.4f, 0.7f);
     

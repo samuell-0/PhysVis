@@ -1,36 +1,53 @@
 #include "CubeRobot.h"
 
-// void CubeRobot::Draw(){}
-CubeRobot::CubeRobot(Mesh* cube, glm::vec4 color): SceneNode(cube, color)
-{
-    // Red !
-    body = new SceneNode ( cube , glm::vec4 (1 ,0 ,0 ,1));
-    body->Scale(glm::vec3(10 ,15 ,5));
-    body->Translate(glm::vec3(0 ,35 ,0));
+CubeRobot::CubeRobot(Mesh* mesh_, glm::vec3 color_) : SceneNode() {
+    // Uniform scale factor
+    float s = 0.01f;
+
+    // Body (Red)
+    body = new SceneNode(mesh_, glm::vec4(1, 0, 0, 1));
+    body->Scale(glm::vec3(0.7, 1.5, 0.7));
+    body->Translate(glm::vec3(0, 0.3, 0)); // scaled
     AddChild(body);
 
-    head = new SceneNode ( cube , glm::vec4 (0 ,1 ,0 ,1)); // Green !
-    head->Scale(glm::vec3(5 ,5 ,5));
-    head->Translate(glm::vec3(0 ,30 ,0));
-    body->AddChild ( head );
+    // Head (Green)
+    head = new SceneNode(mesh_, glm::vec4(0, 1, 0, 1));
+    head->Scale(glm::vec3(0.4, 0.7, 0.5));
+    head->Translate(glm::vec3(0, 0.7, 0));
+    body->AddChild(head);
 
-    leftArm = new SceneNode ( cube , glm::vec4 (0 ,0 ,1 ,1)); // Blue !
-    leftArm->Scale(glm::vec3(3 , -18 ,3));
-    leftArm->Translate(glm::vec3( -12 ,30 , -1));
-    body->AddChild ( leftArm );
+    // // Left Arm (Blue)
+    leftArm = new SceneNode(mesh_, glm::vec4(0, 0, 1, 1)); //FIXME: rotation from the origin of a node requier traslations as a function of the angle
+    leftArm->Scale(glm::vec3(0.2, 1.5, 0.2));               //Either that or we have to modify SceneNode so we can put the node at any position in/out side of the mesh
+    leftArm->Translate(glm::vec3(-0.6, 0, 0));              // Writing this I relized the second alternative is flexbale and might be nedded for future fetures
+    leftArm->Rotate(90.0f, glm::vec3(1, 0, 0));
+    body->AddChild(leftArm);
 
-    rightArm = new SceneNode ( cube , glm::vec4 (0 ,0 ,1 ,1)); // Blue !
-    rightArm->Scale(glm::vec3(3 , -18 ,3));
-    rightArm->Translate(glm::vec3(12 ,30 , -1));
-    body->AddChild ( rightArm );
+    // // Right Arm (Blue)
+    // rightArm = new SceneNode(mesh_, glm::vec4(0, 0, 1, 1));
+    // rightArm->Scale(glm::vec3(3, 18, 3) * s);
+    // rightArm->Rotate(180.0f, glm::vec3(1, 0, 0));
+    // rightArm->Translate(glm::vec3(12, 30, -1) * s);
+    // body->AddChild(rightArm);
 
-    SceneNode * leftLeg = new SceneNode ( cube , glm::vec4 (0 ,0 ,1 ,1)); // Blue !
-    leftLeg->Scale(glm::vec3(3 , -17.5 ,3));
-    leftLeg->Translate(glm::vec3( -8 ,0 ,0));
-    body->AddChild ( leftLeg );
-    SceneNode * rightLeg = new SceneNode ( cube , glm::vec4 (0 ,0 ,1 ,1)); // Blue !
-    rightLeg->Scale(glm::vec3(3 , -17.5 ,3));
+    // // Left Limb (Blue)
+    // leftLimb = new SceneNode(mesh_, glm::vec4(0, 0, 1, 1));
+    // leftLimb->Scale(glm::vec3(3, 17.5, 3) * s);
+    // leftLimb->Rotate(180.0f, glm::vec3(1, 0, 0));
+    // leftLimb->Translate(glm::vec3(-8, 0, 0) * s);
+    // body->AddChild(leftLimb);
 
-    rightLeg->Translate(glm::vec3( 8 ,0 ,0));
-    body->AddChild ( rightLeg );
+    // // Right Limb (Blue)
+    // rightLimb = new SceneNode(mesh_, glm::vec4(0, 0, 1, 1));
+    // rightLimb->Scale(glm::vec3(3, 17.5, 3) * s);
+    // rightLimb->Rotate(180.0f, glm::vec3(1, 0, 0));
+    // rightLimb->Translate(glm::vec3(8, 0, 0) * s);
+    // body->AddChild(rightLimb);
+}
+
+
+void CubeRobot::nDraw(){
+    for (int i = 0; i < childrenCount; ++i){
+        children[i]->Draw();
+    }
 }

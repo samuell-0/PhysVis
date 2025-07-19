@@ -20,6 +20,7 @@ class Mesh
     public:
         static Mesh** meshs;
         Mesh(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles);
+        Mesh(const std::string& objPath);
         void Pointer(GLint size, GLenum type);
         void ElemDraw();
         void ArrDraw();
