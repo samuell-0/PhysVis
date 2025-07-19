@@ -61,7 +61,7 @@ int main()
     WindowSDL win = WindowSDL();
     ISetMainWindowSize(win.GetWidth(), win.GetHeight());
     
-    Camera Cam(glm::vec3(0, 0, 6), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0), win.GetWinowPointer());
+    Camera Cam(glm::vec3(0, 0, 1), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0), win.GetWinowPointer());
 
     Mesh* cube = new Mesh(vertices, nullptr, 8, 36, 0);
     cube->Pointer(3, GL_FLOAT);
