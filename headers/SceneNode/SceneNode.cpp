@@ -18,18 +18,15 @@ SceneNode::~SceneNode(){// why do we use void here tho?!
 void SceneNode::Draw(int shader_index){
     if (Shader::inUse != shader_index) Shader::Use(shader_index);
     Shader::shaders[shader_index ]-> setmat4("Model", glm::scale(worldTransform, modalScale));
-    Shader::shaders[shader_index ]-> setmat3("NormalMatrix", glm::mat4(1));
+    Shader::shaders[shader_index ]-> setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
     Shader::shaders[shader_index ]-> setfloatv3("ObjColor", color);
     if (mesh) mesh->ArrDraw();
-    std::cout << "drawn" << std::endl;
 }
 void SceneNode::Update(){
     if (parentNode) worldTransform = parentNode->GetWorldTransform() * model;
     else worldTransform = model;
     for (int i = 0; i < childrenCount; ++i){
-        std::cout << i << std::endl;
         children[i]->Update();
-
     }
     Draw();
 }

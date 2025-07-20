@@ -86,12 +86,26 @@ WindowSDL::WindowSDL(bool full_screen){
     glEnable(GL_DEPTH_TEST);
 
     Shader* defaultShader = new Shader("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
-    defaultShader->check_success();
     Shader::shaders[0] = defaultShader;
     Shader::Use(0);
-    defaultShader->setfloatv3("LightPos", 1, 2, 3);
-    defaultShader->setfloatv3("LigColor", 0.6f, 0.4f, 0.7f);
-    
+    glm::vec3 pointLightPositions[4] = {
+    glm::vec3( 0.7f, 0.2f, 2.0f),
+    glm::vec3( 2.3f, -3.3f, -4.0f),
+    glm::vec3(-4.0f, 2.0f, -12.0f),
+    glm::vec3( 0.0f, 0.0f, -3.0f)
+    };
+    defaultShader->setfloatv3("pointLights[0].lightPos", 0.7f, 0.2f, 2.0f);
+    defaultShader->setfloatv3("pointLights[0].lightColor", 1, 1, 1);
+    defaultShader->setfloat("pointLights[0].constant", 1.0f);
+    defaultShader->setfloat("pointLights[0].linear", 0.027f);
+    defaultShader->setfloat("pointLights[0].quadratic", 0.0028f);
+
+    defaultShader->setfloatv3("pointLights[1].lightPos", 2.3f, -3.3f, -4.0f);
+    defaultShader->setfloatv3("pointLights[1].lightColor", 1, 1, 1);
+    defaultShader->setfloat("pointLights[1].constant", 1.0f);
+    defaultShader->setfloat("pointLights[1].linear", 0.027f);
+    defaultShader->setfloat("pointLights[1].quadratic", 0.0028f);
+
     SDL_ShowWindow(window);
 
 }

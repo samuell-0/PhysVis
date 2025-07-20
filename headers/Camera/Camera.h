@@ -17,7 +17,6 @@ private:
     float sensitivity = 0.1f;
     float fov         = 45.0f;
     float aspect;
-    glm::vec3 CamPos;
     glm::vec3 TarPos;
     glm::vec3 Up;
     WindowSDL* window;
@@ -27,6 +26,8 @@ public:
     glm::mat4 GetTransform() const;
     void UpdateMovement(const bool* state, float delta) ;
     void ProcessEvent(const SDL_Event& event);
+    
+    glm::vec3 CamPos;
 private:
     void updateDirection();
 };

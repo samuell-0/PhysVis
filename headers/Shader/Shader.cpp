@@ -34,6 +34,8 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath){
     glDeleteShader(vertexshader);
     glDeleteShader(fragmentshader);
 
+    check_success();
+
     shaders[shaderCount] = this;
     shaderCount ++;
 }
@@ -78,8 +80,8 @@ void Shader::setmat4(const char* name, glm::mat4 mat4) const {
     glUniformMatrix4fv(glGetUniformLocation(program, name), 1, GL_FALSE, glm::value_ptr(mat4));
 };
 
-void Shader::setint(const char* name, int value) const {
-    glUniform1i(glGetUniformLocation(program, name), value);
+void Shader::setfloat(const char* name, float value) const {
+    glUniform1f(glGetUniformLocation(program, name), value);
 }
 void Shader::check_success(){
     glGetShaderiv(fragmentshader, GL_COMPILE_STATUS, &success);

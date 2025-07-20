@@ -33,7 +33,7 @@ class Shader
         void setfloatv4(const char* name, glm::vec4 vec4) const;
         void setmat3(const char* name, glm::mat3 mat3) const;
         void setmat4(const char* name, glm::mat4 mat4) const;
-        void setint(const char* name, int value) const;
+        void setfloat(const char* name, float value) const;
         void check_success();
         static Shader* GetShader(int shader_index){return shaders[shader_index];}
 };
