@@ -1,38 +1,66 @@
 #include "SceneNode.h"
 #include <iostream>
-SceneNode::SceneNode(Mesh* mesh_, glm::vec3 color_){
+#include <functional>
+SceneNode::SceneNode(Mesh* mesh_, glm::vec3 color_, const char* label_){
     mesh            = mesh_;
     color           = color_;
     parentNode      = NULL;
+    label           = label_;
     modalScale      = glm::vec3(1, 1, 1);
     worldTransform  = glm::mat4(1);
     model       = glm::mat4(1);
     childrenCount   = 0;
-    for (int i = 0; i < 10; ++i){
+    for (int i = 0; i < MAX_CHILDREN_COUNT; ++i){
         children[i] = nullptr;
     }
 }
 SceneNode::~SceneNode(){// why do we use void here tho?!
     for (int i = 0; i < childrenCount; ++i) delete children[i];
 }
-void SceneNode::Draw(int shader_index){
+void SceneNode::pDraw(glm::vec3 c) const{
+    for (int i = 0; i < childrenCount; ++i){
+        if (children[i]->mesh) {
+        Shader::shaders[MAX_SHADER_COUNT-1]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->modalScale));
+        Shader::shaders[MAX_SHADER_COUNT-1]-> setfloatv3("ObjColor", c);
+        children[i] -> mesh -> ArrDraw();
+        }
+        children[i]->pDraw(c);
+    }
+}
+void SceneNode::pDraw() const{
+    for (int i = 0; i < childrenCount; ++i){
+        if (children[i]->mesh) {
+        Shader::shaders[MAX_SHADER_COUNT-1]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->modalScale));
+        Shader::shaders[MAX_SHADER_COUNT-1]-> setfloatv3("ObjColor", children[i]->GetEncodedColor());
+        children[i] -> mesh -> ArrDraw();
+        }
+        children[i]->pDraw(children[i]->GetEncodedColor());
+    }
+    if (mesh){
+        Shader::shaders[MAX_SHADER_COUNT-1]-> setmat4("Model", glm::scale(worldTransform, modalScale));
+        Shader::shaders[MAX_SHADER_COUNT-1]-> setfloatv3("ObjColor",  glm::vec3(1, 1, 1));
+        mesh -> ArrDraw();
+    }
+}
+void SceneNode::_Draw(int shader_index){
     if (Shader::inUse != shader_index) Shader::Use(shader_index);
     Shader::shaders[shader_index ]-> setmat4("Model", glm::scale(worldTransform, modalScale));
     Shader::shaders[shader_index ]-> setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
     Shader::shaders[shader_index ]-> setfloatv3("ObjColor", color);
-    if (mesh) mesh->ArrDraw();
+    if (mesh) mesh                -> ArrDraw();
 }
-void SceneNode::Update(){
+void SceneNode::Update(int index){
     if (parentNode) worldTransform = parentNode->GetWorldTransform() * model;
     else worldTransform = model;
     for (int i = 0; i < childrenCount; ++i){
-        children[i]->Update();
+        children[i]->Update(index);
     }
-    Draw();
+    _Draw(index);
 }
 void SceneNode::AddChild(SceneNode* child){
     children[childrenCount] = child;
     child->SetParent(this);
+    child->id = childrenCount;
     childrenCount++;
 }
 void SceneNode::SetParent(SceneNode* parent){ parentNode = parent; }
@@ -45,4 +73,21 @@ void SceneNode::Translate(glm::vec3 translation){
 void SceneNode::SetColor(glm::vec3 new_color){ color = new_color;}
 void SceneNode::Rotate(float angle, glm::vec3 axis){
     model = glm::rotate(model, glm::radians(angle), glm::normalize(axis));
+}
+glm::vec3 SceneNode::GetEncodedColor() const{
+    float r, g, b;
+    if (!parentNode) throw("hey there. no parent node here.");
+    else{
+        r = ((id >> 16) & 0xFF) / 255.0f;
+        g = ((id >> 8) & 0xFF) / 255.0f;
+        b = (id & 0xFF) / 255.0f;
+    }
+    std::cout << "bbb" << r << g << b << std::endl;
+    return glm::vec3(r, g, b);
+}
+int SceneNode::DecodeColor(int r, int g, int b){
+    int R = static_cast<int>(r);
+    int G = static_cast<int>(g);
+    int B = static_cast<int>(b);
+    return (R << 16) | (G << 8) | B;
 }

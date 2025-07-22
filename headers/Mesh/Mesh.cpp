@@ -27,14 +27,15 @@ Mesh** Mesh::meshs = new Mesh*[20];
 void Mesh::ArrDraw()
 {
     GLenum err;
-    while ((err = glGetError()) != GL_NO_ERROR)
-        std::cout << "GL error: " << err << std::endl;
+    while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, count_vertices);
 }
 void Mesh::ElemDraw()
 {
+    GLenum err;
+    while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);

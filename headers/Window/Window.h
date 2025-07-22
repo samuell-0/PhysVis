@@ -9,8 +9,10 @@
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_opengl3.h"
 #include <iostream>
+#include "SceneNode/SceneNode.h"
 #define RATIO 0.2
 class Camera;
+class SceneNode;
 class WindowSDL {
 private:
     unsigned int pickingFBO;
@@ -19,23 +21,23 @@ private:
     SDL_Window*   window{};
     SDL_GLContext context{};
     int width{}, height{};
-
     glm::vec3 backGroundColor = glm::vec3(0, 0, 0);
-    Mesh* SelectedMesh = nullptr;
     Camera* camera = nullptr;
     float mouse_x;
     float mouse_y;
+    Shader* pickerShader;
 
 public:
     bool MouseCaptured = false;
     bool Dragging = false;
+    SceneNode* selectedNode = nullptr;
 
     WindowSDL(bool full_screen = true);
     void PollEvents(bool& quit);
-    // void RenderFrameBuffer() const;
-    // Mesh* ExtractMesh(float x, float y) const;
+    void RenderFrameBuffer() const;
+    SceneNode* ExtractNode(float x, float y) const;
     void SetCamera(Camera* cam){camera = cam;}
-    void SwapBuffers(){ SDL_GL_SwapWindow(window); }
+    void SwapBuffers();
     WindowSDL* GetWinowPointer() {return this;}
     SDL_Window* GetNativeWindow() const { return window; }
 
@@ -53,6 +55,7 @@ public:
     void ISimulationOptions();
     void IGraph();
     void PopNodeOptions() const;
+    void ILog() const;
     void ITest();
     void Close();
 

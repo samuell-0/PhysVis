@@ -3,12 +3,12 @@
 class CubeRobot: public SceneNode {
     protected:
         SceneNode* head;
-        SceneNode* body;
+        
         SceneNode* leftArm;
         SceneNode* rightArm;
         SceneNode* leftLimb;
         SceneNode* rightLimb;
     public:
-        CubeRobot(Mesh* mesh_, glm::vec3 color_);
-        void nDraw();
+        SceneNode* body;
+        CubeRobot(Mesh* mesh_, glm::vec3 color_, const char* label_);
 };

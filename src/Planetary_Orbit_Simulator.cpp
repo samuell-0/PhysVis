@@ -6,7 +6,6 @@
 #include <SDL3/SDL_main.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-// #include <imgui_panel/imgui_manager.h>
 #include "Window/Window.h"
 #include "Camera/Camera.h"
 
@@ -59,7 +58,7 @@ glm::mat4 transform = glm::mat4(1);
 
 int main()
 {
-    WindowSDL win = WindowSDL();
+    WindowSDL win = WindowSDL(false);
 
     Camera Cam(glm::vec3(0, 0, 1), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0), win.GetWinowPointer());
 
@@ -68,7 +67,8 @@ int main()
     cube->Pointer(3, GL_FLOAT);
     cube->Pointer(2, GL_FLOAT);
 
-    CubeRobot Node(cube, glm::vec3(1, 0.2f, 0.2f));
+    CubeRobot Node(cube, glm::vec3(1, 0.2f, 0.2f), "robot");
+    win.selectedNode = &Node;
 
     bool quit = false;
     SDL_Event e;
@@ -97,7 +97,6 @@ int main()
         win.IInit();
         win.ITest();
         win.IRender();
-
 
         win.SwapBuffers();
     }

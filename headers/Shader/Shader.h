@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <glm/glm.hpp>
+#define MAX_SHADER_COUNT 5
 
 class Mesh;
 

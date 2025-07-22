@@ -15,7 +15,6 @@ WindowSDL::WindowSDL(bool full_screen){
     SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
     SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
 
-
     window = SDL_CreateWindow("SDL OpenGL", 1000, 700, flags);
     if (!window) {
         SDL_Log("SDL_CreateWindow Error: %s", SDL_GetError());
@@ -59,7 +58,7 @@ WindowSDL::WindowSDL(bool full_screen){
     glBindRenderbuffer(GL_RENDERBUFFER, depthRBO);
 
     // Allocate storage for the picking texture (RGB8, no initial data)
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, (width * RATIO), height, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
     // Set texture filtering to nearest for accurate color picking
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -68,9 +67,8 @@ WindowSDL::WindowSDL(bool full_screen){
     GLenum buffers[] = { GL_COLOR_ATTACHMENT0 };
     glDrawBuffers(1, buffers);
 
-
     // Allocate storage for the depth renderbuffer
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, (width * RATIO), height);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
     // Attach the renderbuffer to the framebuffer as the depth attachment
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthRBO);
     
@@ -84,6 +82,9 @@ WindowSDL::WindowSDL(bool full_screen){
     }
     glEnable(GL_MULTISAMPLE);
     glEnable(GL_DEPTH_TEST);
+
+    pickerShader = new Shader("/home/saros/Cpp/GLSL/Picking/Pickingvert.glsl", "/home/saros/Cpp/GLSL/Picking/Pickingfrag.glsl");
+    Shader::shaders[MAX_SHADER_COUNT - 1] = pickerShader;
 
     Shader* defaultShader = new Shader("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     Shader::shaders[0] = defaultShader;
@@ -107,7 +108,6 @@ WindowSDL::WindowSDL(bool full_screen){
     defaultShader->setfloat("pointLights[1].quadratic", 0.0028f);
 
     SDL_ShowWindow(window);
-
 }
 
 void WindowSDL::PollEvents(bool& quit){
@@ -129,47 +129,42 @@ void WindowSDL::PollEvents(bool& quit){
         }
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT){
             Dragging = true;
-            // if (event.button.clicks == 2) SelectedMesh = ExtractMesh(event.button.x, event.button.y);
+            if (event.button.clicks == 2) selectedNode = ExtractNode(event.button.x, event.button.y);
         }
-
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) Dragging = false;
 
         else if (event.type == SDL_EVENT_MOUSE_MOTION | SDL_EVENT_MOUSE_WHEEL) camera->ProcessEvent(event);
-
     }
 }
-// void WindowSDL::RenderFrameBuffer() const{
+void WindowSDL::RenderFrameBuffer() const{
     
-//     glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
-//     glViewport(0,0,(width * RATIO),height);
-//     glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+    glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
+    glViewport(0, 0, width, height);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    Shader::Use(MAX_SHADER_COUNT-1);
+    pickerShader->setmat4("transform", camera->GetTransform());
+    selectedNode->pDraw();
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
 
-//     pickerShader->use();
-//     pickerShader->setmat4("transform", GetCamera()->GetTransform());
+SceneNode* WindowSDL::ExtractNode(float x, float y) const {
+    RenderFrameBuffer();
+    glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
+    unsigned char pixel[3];
+    glReadPixels(x, height - y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
+    int index = SceneNode::DecodeColor(static_cast<int>(pixel[0]), static_cast<int>(pixel[1]), static_cast<int>(pixel[2]));
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-//     for (int i = 0; i < Mesh::Size; ++i){
-//         Mesh* Mesh = Mesh::Meshs[i];
-//         if (Mesh == nullptr) break;
-//         pickerShader->setfloatv3("ObjColor", Mesh->GetEncodedColor().x, Mesh->GetEncodedColor().y, Mesh->GetEncodedColor().z);
-//         Mesh->ArrDraw();
-//     }
-// }
+    if (index > selectedNode->childrenCount){ // FIXME: Should be better than this. we should consider the background color also.
+        return selectedNode;                  // Also this have a limit of 255*3 = 765. btw this implmentation by scene graphs is better than plane objects by the object capacity.
+    }
+    std::cout << "this: " << selectedNode->label << " which: " << selectedNode->children[index]->label << " color: " << static_cast<int>(pixel[0]) << static_cast<int>(pixel[1]) << static_cast<int>(pixel[2]) << std::endl;
+    return selectedNode;
+}
 
-// Mesh* WindowSDL::ExtractMesh(float x, float y) const {
-//     RenderFrameBuffer();
-//     unsigned char pixel[3];
-//     glReadPixels(x, height - y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
-//     int index = Mesh::GetDecodedID(static_cast<int>(pixel[0]), static_cast<int>(pixel[1]), static_cast<int>(pixel[2]));
-//     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-//     if (Mesh::Meshs[index]==nullptr){// sometimes this is not a nullptr. I have no clue why.
-//         std::cout << "Null"<< std::endl;
-//         return SelectedMesh;
-//     }
-//     std::cout << "ID: " << Mesh::Meshs[index]->GetID() << "index: " << index << std::endl;
-//     return Mesh::Meshs[index];
-// }
-
-
+void WindowSDL::SwapBuffers(){
+    SDL_GL_SwapWindow(window);
+}
 
 void WindowSDL::Close() {
     ImGui_ImplOpenGL3_Shutdown();
@@ -179,7 +174,6 @@ void WindowSDL::Close() {
     if (window) SDL_DestroyWindow(window);
     SDL_Quit();
 }
-
 
 void WindowSDL::IInit() const{
     ImGui_ImplOpenGL3_NewFrame();
@@ -217,24 +211,46 @@ void WindowSDL::ICameraOptions(){
     ImGui::Button("Options", ImVec2(60, 25));
     ImGui::EndGroup();
     ImGui::EndChild();
-    
 }
-void WindowSDL::INodeOptions(){
-    ImGui::BeginChild("object", ImVec2((width * RATIO), 120), ImGuiChildFlags(true), ImGuiChildFlags(true));
-    static int item_current = 0;
-    const char* items[] = { "Object 1", "Object 2", "Object 3" };
-    ImGui::Combo("Select Object", &item_current, items, IM_ARRAYSIZE(items));
+void collectNodes(SceneNode* node){
+    if (node->childrenCount == 0){
+        ImGui::MenuItem(node->label, NULL, node->selected);
+    }
+    else{
+    bool sam = ImGui::BeginMenu(node->label);
+    for (int i = 0; i < node->childrenCount; ++i){
+        collectNodes(node->children[i]);
+    }
+    if (sam) ImGui::EndMenu();
+    }
+}
 
-    ImGui::BeginChild("object info", ImVec2((width * RATIO) - 100, 85), ImGuiChildFlags(true), ImGuiChildFlags(true));
-    ImGui::Text("Here goes object info: ");
-    ImGui::EndChild();
+// void WindowSDL::INodeOptions(){  // Just select it by the picker!
+//     ImGui::BeginChild("object", ImVec2((width * RATIO), 120), ImGuiChildFlags(true), ImGuiChildFlags(true));
+//     int item_current = 0;
+//     const char* items[selectedNode->childrenCount + 1];
+//     items[0] = "select a node";
+//     for (int i = 0; i < selectedNode->childrenCount; ++i) items[i + 1] = selectedNode->children[i]->label;
+//     if (ImGui::Combo("Select Object", &item_current, items, IM_ARRAYSIZE(items))){
+//          selectedNode = selectedNode->children[item_current - 1];
+//          std::cout << "changed" << std::endl;
+//     }
+//     ImGui::BeginChild("object info", ImVec2((width * RATIO) - 100, 85), ImGuiChildFlags(true), ImGuiChildFlags(true));
+//     ImGui::Text("Here goes object info: ");
+//     ImGui::Text(selectedNode->label);
+//     ImGui::EndChild();
+//     ImGui::SameLine((width * RATIO) - 90, 1);
+//     ImGui::BeginGroup();
+//     ImGui::Button("Save", ImVec2(60, 25));
+//     ImGui::Button("Delete", ImVec2(60, 25));
+//     ImGui::Button("Options", ImVec2(60, 25));
+//     ImGui::EndGroup();
+//     ImGui::EndChild();
+// }
 
-    ImGui::SameLine((width * RATIO) - 90, 1);
-    ImGui::BeginGroup();
-    ImGui::Button("Save", ImVec2(60, 25));
-    ImGui::Button("Delete", ImVec2(60, 25));
-    ImGui::Button("Options", ImVec2(60, 25));
-    ImGui::EndGroup();
+void WindowSDL::ILog() const{
+    ImGui::BeginChild("log", ImVec2(width * RATIO, 100), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    ImGui::Text("Here goes debug results: ");
     ImGui::EndChild();
 }
 void WindowSDL::IOpenglOptions() const{
@@ -242,7 +258,7 @@ void WindowSDL::IOpenglOptions() const{
 
     ImGui::Button("option 1", ImVec2(60, 25)); ImGui::SameLine(70, 10);
     ImGui::Button("option 2", ImVec2(60, 25));
-    ImGui::Button("option 3", ImVec2(60, 25));ImGui::SameLine(70, 10);
+    ImGui::Button("option 3", ImVec2(60, 25)); ImGui::SameLine(70, 10);
     ImGui::Button("option 4", ImVec2(60, 25));
 
     ImGui::EndChild();
@@ -253,7 +269,7 @@ void WindowSDL::IColorOptions(){
     static ImVec4 bg_color = ImVec4(0, 0, 0, 1);
     static ImVec4 light_color = ImVec4(0, 0, 0, 1);
 
-    ImGui::ColorEdit3("BG color", (float*)&bg_color);
+    if (ImGui::ColorEdit3("BG color", (float*)&bg_color)) glClearColor(bg_color.x, bg_color.y, bg_color.z, bg_color.w);
     ImGui::ColorEdit3("Light color", (float*)&light_color);
 
     ImGui::EndChild();
@@ -294,11 +310,14 @@ void WindowSDL::ITest(){
 
     ISceneInfo();
     ICameraOptions();
-    INodeOptions();
+    // INodeOptions();
     IOpenglOptions();
     IColorOptions();
     ISimulationOptions();
     IGraph();
+    // ImGui::TreeNode("hi ig");
+    // ImGui::TreePop();
+    // ImGui::ShowDemoWindow();
 
     ImGui::End();
 }

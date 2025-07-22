@@ -8,7 +8,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "Mesh/Mesh.h"
 
-Shader** Shader::shaders = new Shader*[5];// A max of 5 shaders for now
+Shader** Shader::shaders = new Shader*[MAX_SHADER_COUNT];// A max of MAX_SHADER_COUNT shaders
 int Shader::inUse = 0;
 int Shader::shaderCount = 0;
 
