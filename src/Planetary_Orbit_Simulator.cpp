@@ -6,7 +6,7 @@
 #include <SDL3/SDL_main.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include <imgui_panel/imgui_manager.hpp>
+// #include <imgui_panel/imgui_manager.h>
 #include "Window/Window.h"
 #include "Camera/Camera.h"
 
@@ -60,7 +60,6 @@ glm::mat4 transform = glm::mat4(1);
 int main()
 {
     WindowSDL win = WindowSDL();
-    ISetMainWindowSize(win.GetWidth(), win.GetHeight());
 
     Camera Cam(glm::vec3(0, 0, 1), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0), win.GetWinowPointer());
 
@@ -92,7 +91,14 @@ int main()
 
         Shader::shaders[0]->setmat4("transform", Cam.GetTransform());
         Shader::shaders[0]->setfloatv3("CamPos", Cam.CamPos);
+        
         Node.Update();
+
+        win.IInit();
+        win.ITest();
+        win.IRender();
+
+
         win.SwapBuffers();
     }
     win.Close();

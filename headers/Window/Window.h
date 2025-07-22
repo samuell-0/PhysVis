@@ -2,14 +2,14 @@
 
 #include <glad/glad.h>
 #include <SDL3/SDL.h>
+#include "Camera/Camera.h"
+#include "Mesh/Mesh.h"
+#include "Shader/Shader.h"
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_opengl3.h"
 #include <iostream>
-#include <functional>
-#include "Camera/Camera.h"
-#include "Mesh/Mesh.h"
-#include "Shader/Shader.h"
+#define RATIO 0.2
 class Camera;
 class WindowSDL {
 private:
@@ -43,6 +43,17 @@ public:
 
     float GetHeight()const{ return height; }
 
+    void IInit() const;
+    void IRender() const;
+    void ISceneInfo() const;
+    void ICameraOptions();
+    void INodeOptions();
+    void IOpenglOptions() const;
+    void IColorOptions();
+    void ISimulationOptions();
+    void IGraph();
+    void PopNodeOptions() const;
+    void ITest();
     void Close();
 
     // std::function<void(const SDL_Event&, bool&)> userEventHandler;
