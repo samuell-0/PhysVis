@@ -122,17 +122,16 @@ void WindowSDL::PollEvents(bool& quit){
         //if "m" is touched mouse capture is toggled
         
         if (event.type == SDL_EVENT_QUIT) quit = true;
-
         else if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_M) {
             MouseCaptured = !MouseCaptured;
             SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), MouseCaptured);
         }
+        else if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_BACKSPACE && selectedNode->parentNode) selectedNode = selectedNode->parentNode;
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT){
             Dragging = true;
             if (event.button.clicks == 2) selectedNode = ExtractNode(event.button.x, event.button.y);
         }
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) Dragging = false;
-
         else if (event.type == SDL_EVENT_MOUSE_MOTION | SDL_EVENT_MOUSE_WHEEL) camera->ProcessEvent(event);
     }
 }
@@ -159,10 +158,14 @@ SceneNode* WindowSDL::ExtractNode(float x, float y) const {
         return selectedNode;                  // Also this have a limit of 255*3 = 765. btw this implmentation by scene graphs is better than plane objects by the object capacity.
     }
     std::cout << "this: " << selectedNode->label << " which: " << selectedNode->children[index]->label << " color: " << static_cast<int>(pixel[0]) << static_cast<int>(pixel[1]) << static_cast<int>(pixel[2]) << std::endl;
-    return selectedNode;
+    return selectedNode->children[index];
 }
 
-void WindowSDL::SwapBuffers(){
+void WindowSDL::Draw(){
+    selectedNode->Update();
+    IInit();
+    ITest();
+    IRender();
     SDL_GL_SwapWindow(window);
 }
 
@@ -213,40 +216,25 @@ void WindowSDL::ICameraOptions(){
     ImGui::EndChild();
 }
 void collectNodes(SceneNode* node){
-    if (node->childrenCount == 0){
-        ImGui::MenuItem(node->label, NULL, node->selected);
-    }
-    else{
-    bool sam = ImGui::BeginMenu(node->label);
-    for (int i = 0; i < node->childrenCount; ++i){
-        collectNodes(node->children[i]);
-    }
-    if (sam) ImGui::EndMenu();
-    }
+    ImGui::TreeNode(node->label);
 }
 
-// void WindowSDL::INodeOptions(){  // Just select it by the picker!
-//     ImGui::BeginChild("object", ImVec2((width * RATIO), 120), ImGuiChildFlags(true), ImGuiChildFlags(true));
-//     int item_current = 0;
-//     const char* items[selectedNode->childrenCount + 1];
-//     items[0] = "select a node";
-//     for (int i = 0; i < selectedNode->childrenCount; ++i) items[i + 1] = selectedNode->children[i]->label;
-//     if (ImGui::Combo("Select Object", &item_current, items, IM_ARRAYSIZE(items))){
-//          selectedNode = selectedNode->children[item_current - 1];
-//          std::cout << "changed" << std::endl;
-//     }
-//     ImGui::BeginChild("object info", ImVec2((width * RATIO) - 100, 85), ImGuiChildFlags(true), ImGuiChildFlags(true));
-//     ImGui::Text("Here goes object info: ");
-//     ImGui::Text(selectedNode->label);
-//     ImGui::EndChild();
-//     ImGui::SameLine((width * RATIO) - 90, 1);
-//     ImGui::BeginGroup();
-//     ImGui::Button("Save", ImVec2(60, 25));
-//     ImGui::Button("Delete", ImVec2(60, 25));
-//     ImGui::Button("Options", ImVec2(60, 25));
-//     ImGui::EndGroup();
-//     ImGui::EndChild();
-// }
+void WindowSDL::INodeOptions(){  // Just select it by the picker!
+    ImGui::BeginChild("object", ImVec2((width * RATIO), 120), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    collectNodes(selectedNode);
+    
+    ImGui::BeginChild("object info", ImVec2((width * RATIO) - 100, 85), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    ImGui::Text("Here goes object info: ");
+    ImGui::Text(selectedNode->label);
+    ImGui::EndChild();
+    ImGui::SameLine((width * RATIO) - 90, 1);
+    ImGui::BeginGroup();
+    ImGui::Button("Save", ImVec2(60, 25));
+    ImGui::Button("Delete", ImVec2(60, 25));
+    ImGui::Button("Options", ImVec2(60, 25));
+    ImGui::EndGroup();
+    ImGui::EndChild();
+}
 
 void WindowSDL::ILog() const{
     ImGui::BeginChild("log", ImVec2(width * RATIO, 100), ImGuiChildFlags(true), ImGuiChildFlags(true));
@@ -310,7 +298,7 @@ void WindowSDL::ITest(){
 
     ISceneInfo();
     ICameraOptions();
-    // INodeOptions();
+    INodeOptions();
     IOpenglOptions();
     IColorOptions();
     ISimulationOptions();

@@ -8,6 +8,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include "Window/Window.h"
 #include "Camera/Camera.h"
+#include <fstream>
 
 // Rearranged into 8 columns, with a space after every 6 rows
 float vertices[] = {
@@ -53,12 +54,22 @@ float vertices[] = {
     -0.5f, 0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
     -0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
 };
-
+void getVertices(const char* path_to_model){
+    char data[5];
+    std::fstream f;
+    f.open(path_to_model, std::ios::in);
+    f >> data;
+    std::cout << data << std::endl;
+    f.getline(data, 5);
+    std::cout << data << std::endl;
+    f.end();
+}
 glm::mat4 transform = glm::mat4(1);
 
 int main()
 {
-    WindowSDL win = WindowSDL(false);
+    getVertices("/home/saros/Cpp/Model/10716_JetFighter_v2.obj");
+    WindowSDL win = WindowSDL();
 
     Camera Cam(glm::vec3(0, 0, 1), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0), win.GetWinowPointer());
 
@@ -74,7 +85,6 @@ int main()
     SDL_Event e;
     glClearColor(0.0f, 0.7f, 0.8f, 1.0);
     Uint64 last = SDL_GetTicks();
-
     while (!quit)
     {
         win.PollEvents(quit);
@@ -92,13 +102,7 @@ int main()
         Shader::shaders[0]->setmat4("transform", Cam.GetTransform());
         Shader::shaders[0]->setfloatv3("CamPos", Cam.CamPos);
         
-        Node.Update();
-
-        win.IInit();
-        win.ITest();
-        win.IRender();
-
-        win.SwapBuffers();
+        win.Draw();
     }
     win.Close();
 }

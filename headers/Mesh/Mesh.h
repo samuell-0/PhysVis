@@ -16,11 +16,11 @@ class Mesh
         unsigned int VBO;
         unsigned int EBO;
         unsigned int ID;
-        void Stride(const float* vertices, int size);
+        float* getVertices(const char* path_to_model);
     public:
         static Mesh** meshs;
-        Mesh(const float* vertices, const int* indices, int size, int count_vertices, int count_triangles);
-        Mesh(const std::string& objPath);
+        Mesh(const float* vertices, const int* indices, int count_of_each_virtex_, int count_vertices, int count_triangles);
+        Mesh(const char* objPath);
         void Pointer(GLint size, GLenum type);
         void ElemDraw();
         void ArrDraw();

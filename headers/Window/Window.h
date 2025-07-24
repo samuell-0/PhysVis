@@ -37,7 +37,7 @@ public:
     void RenderFrameBuffer() const;
     SceneNode* ExtractNode(float x, float y) const;
     void SetCamera(Camera* cam){camera = cam;}
-    void SwapBuffers();
+    void Draw();
     WindowSDL* GetWinowPointer() {return this;}
     SDL_Window* GetNativeWindow() const { return window; }
 

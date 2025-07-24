@@ -2,12 +2,13 @@
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <fstream>
 #include <iostream>
 
-Mesh::Mesh(const float* vertices, const int* indices, int size_of_each_virtex_, int count_vertices, int count_triangles):
+Mesh::Mesh(const float* vertices, const int* indices, int count_of_each_virtex_, int count_vertices, int count_triangles):
 index(0), place(0), count_triangles(count_triangles), count_vertices(count_vertices)
 {
-    stride = size_of_each_virtex_ * sizeof(float);
+    stride = count_of_each_virtex_ * sizeof(float);
 
     glGenBuffers(1, &VBO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
@@ -22,8 +23,13 @@ index(0), place(0), count_triangles(count_triangles), count_vertices(count_verti
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
 }
+// Mesh::Mesh(const char* objPath){}
 Mesh** Mesh::meshs = new Mesh*[20];
-
+// float* Mesh::getVertices(const char* path_to_model){
+//     char data[2];
+//     std::fstream f;
+//     f.open(path_to_model, std::ios::in);
+// }
 void Mesh::ArrDraw()
 {
     GLenum err;
@@ -48,10 +54,6 @@ void Mesh::Pointer(GLint size, GLenum type){
     index++;
     this->place = this->place + size*sizeof(type);
 }
-void Mesh::Stride(const float* vertices, int size_of_each_virtex_){
-    stride = size_of_each_virtex_ * sizeof(float);
-}
-
 void Mesh::AddMesh(int index){
     meshs[index] = this;
 }

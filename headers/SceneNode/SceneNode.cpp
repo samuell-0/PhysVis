@@ -4,7 +4,7 @@
 SceneNode::SceneNode(Mesh* mesh_, glm::vec3 color_, const char* label_){
     mesh            = mesh_;
     color           = color_;
-    parentNode      = NULL;
+    parentNode      = nullptr;
     label           = label_;
     modalScale      = glm::vec3(1, 1, 1);
     worldTransform  = glm::mat4(1);
