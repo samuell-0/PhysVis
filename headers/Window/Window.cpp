@@ -114,24 +114,26 @@ void WindowSDL::PollEvents(bool& quit){
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         ImGui_ImplSDL3_ProcessEvent(&event);
-        // if (event.type == SDL_EVENT_WINDOW_RESIZED) {
-        //     SDL_GetWindowSize(window, &width, &height);
-        //     glViewport(0, 0, width, height);
-        // }
-
-        //if "m" is touched mouse capture is toggled
-        
+        if (event.type == SDL_EVENT_WINDOW_RESIZED) {
+            SDL_GetWindowSize(window, &width, &height);
+            glViewport(0, 0, width, height);
+        }
         if (event.type == SDL_EVENT_QUIT) quit = true;
+
         else if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_M) {
             MouseCaptured = !MouseCaptured;
             SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), MouseCaptured);
         }
         else if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_BACKSPACE && selectedNode->parentNode) selectedNode = selectedNode->parentNode;
+
+        else if(ImGui::IsMouseHoveringRect(ImVec2((1 - RATIO) * width, 0), ImVec2(width - 5, height-5), false)) break;
+
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT){
             Dragging = true;
             if (event.button.clicks == 2) selectedNode = ExtractNode(event.button.x, event.button.y);
         }
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) Dragging = false;
+
         else if (event.type == SDL_EVENT_MOUSE_MOTION | SDL_EVENT_MOUSE_WHEEL) camera->ProcessEvent(event);
     }
 }
@@ -229,11 +231,13 @@ void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
         
         ImGui::TreePop();
     }
+
+}
+void WindowSDL::INodeOptions(){
     ImGui::BeginChild("object", ImVec2((width * RATIO), 0), 1|ImGuiChildFlags_AutoResizeY);
-    ImGui::Text("here goes object info: ");
+    ImGui::Text("selected node: "); ImGui::SameLine(70, 10); ImGui::Text(selectedNode->label);
     ImGui::EndChild();
 }
-
 void WindowSDL::ILog() const{
     ImGui::BeginChild("log", ImVec2(width * RATIO, 100), 1);
     ImGui::Text("Here goes debug results: ");
@@ -280,8 +284,6 @@ void WindowSDL::ISimulationOptions(){
 void WindowSDL::IGraph(){
     ImGui::BeginChild("graph", ImVec2((width * RATIO), 100), 1);
     const float values[12] = {1.3f, 4.90f, 3.4f, 1.1f, 2.0f, 7.1f, 0.9f, 8.1f, 3.6f, 2.3f, 1.3f, 0.6f};
-    // , const char* overlay_text = NULL, float scale_min = FLT_MAX,
-    // float scale_max = FLT_MAX, ImVec2 graph_size = ImVec2(0, 0), int stride = sizeof(float)
     static int offset = 0;
     ImGui::PlotLines("graph", values, 12, offset, NULL, FLT_MAX, FLT_MAX, ImVec2((width * RATIO), 60));
     ImGui::SliderInt("offset", &offset, 0, 12);
@@ -290,20 +292,18 @@ void WindowSDL::IGraph(){
 void WindowSDL::ITest(){
     ImVec2 Size = ImVec2((width * RATIO) + 5, height);
     ImVec2 Pos = ImVec2((1 - RATIO) * width - 5, 0);
+    ImGui::SetNextWindowSize(Size);
+    ImGui::SetNextWindowPos(Pos);
     ImGui::Begin("Control Panel");
-    ImGui::SetWindowPos("Control Panel", Pos, ImGuiCond(1));
-    ImGui::SetWindowSize("Control Panel", Size, ImGuiCond(1));
 
     ISceneInfo();
     ICameraOptions();
-    INodeTree(selectedNode);
+    if(selectedNode) INodeTree(selectedNode);
+    INodeOptions();
     IOpenglOptions();
     IColorOptions();
     ISimulationOptions();
     IGraph();
-    // ImGui::TreeNode("hi ig");
-    // ImGui::TreePop();
-    // ImGui::ShowDemoWindow();
 
     ImGui::End();
 }
