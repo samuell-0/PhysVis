@@ -55,7 +55,7 @@ void SceneNode::Update(int index){
     for (int i = 0; i < childrenCount; ++i){
         children[i]->Update(index);
     }
-    _Draw(index);
+    if(selected) _Draw(index);
 }
 void SceneNode::AddChild(SceneNode* child){
     children[childrenCount] = child;
@@ -90,4 +90,10 @@ int SceneNode::DecodeColor(int r, int g, int b){
     int G = static_cast<int>(g);
     int B = static_cast<int>(b);
     return (R << 16) | (G << 8) | B;
+}
+void SceneNode::_ChangeSelectedState(bool _selected){
+    selected = _selected;
+    static int i = 0;
+    std::cout << "label: " << label << " state: " << selected << i++ << std::endl;
+    for(int i = 0; i < childrenCount; ++i) children[i]->_ChangeSelectedState(_selected);
 }

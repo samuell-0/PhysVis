@@ -26,6 +26,9 @@ private:
     float mouse_x;
     float mouse_y;
     Shader* pickerShader;
+    void INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow |
+                                                                ImGuiTreeNodeFlags_OpenOnDoubleClick | 
+                                                                ImGuiTreeNodeFlags_SpanAvailWidth);
 
 public:
     bool MouseCaptured = false;

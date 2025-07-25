@@ -190,7 +190,7 @@ void WindowSDL::IRender() const{
 }
 
 void WindowSDL::ISceneInfo() const{
-    ImGui::BeginChild("info", ImVec2((width * RATIO), 80), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    ImGui::BeginChild("info", ImVec2((width * RATIO), 80), 1);
     ImGui::Text("Number of objects: "); ImGui::SameLine(150, 1); ImGui::Text("100");
     ImGui::Text("Number of triangles: "); ImGui::SameLine(150, 1); ImGui::Text("100");
     ImGui::Text("Number of vertices: "); ImGui::SameLine(150, 1); ImGui::Text("100");
@@ -198,12 +198,12 @@ void WindowSDL::ISceneInfo() const{
     ImGui::EndChild();
 }
 void WindowSDL::ICameraOptions(){
-    ImGui::BeginChild("camera", ImVec2((width * RATIO), 120), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    ImGui::BeginChild("camera", ImVec2((width * RATIO), 120), 1);
     static int item_current = 0;
     const char* items[] = { "Camera 1", "Camera 2", "Camera 3" };
     ImGui::Combo("Select Camera", &item_current, items, IM_ARRAYSIZE(items));
 
-    ImGui::BeginChild("camera info", ImVec2((width * RATIO) - 100, 85), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    ImGui::BeginChild("camera info", ImVec2((width * RATIO) - 100, 85));
     ImGui::Text("Here goes camera info: ");
     ImGui::EndChild();
 
@@ -215,116 +215,32 @@ void WindowSDL::ICameraOptions(){
     ImGui::EndGroup();
     ImGui::EndChild();
 }
-void collectNodes(SceneNode* node){
-    ImGui::TreeNode(node->label);
-}
+void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
+    if (node->selected) flags |= flags;  
 
-void WindowSDL::INodeOptions(){  // Just select it by the picker!
-    // ImGui::BeginChild("object", ImVec2((width * RATIO), 120), ImGuiChildFlags(true), ImGuiChildFlags(true));
-    // collectNodes(selectedNode);
-    
-    // ImGui::BeginChild("object info", ImVec2((width * RATIO) - 100, 85), ImGuiChildFlags(true), ImGuiChildFlags(true));
-    // ImGui::Text("Here goes object info: ");
-    // ImGui::Text(selectedNode->label);
-    // ImGui::EndChild();
-    // ImGui::SameLine((width * RATIO) - 90, 1);
-    // ImGui::BeginGroup();
-    // ImGui::Button("Save", ImVec2(60, 25));
-    // ImGui::Button("Delete", ImVec2(60, 25));
-    // ImGui::Button("Options", ImVec2(60, 25));
-    // ImGui::EndGroup();
-    // ImGui::EndChild();
-
-    // static int selected = -1;
-
-    // ImGuiTreeNodeFlags base_flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick;
-
-    // for (int node_id = 0; node_id < 5; node_id++)
-    // {
-    //     ImGuiTreeNodeFlags node_flags = base_flags;
-    //     if (selected == node_id)
-    //         node_flags |= ImGuiTreeNodeFlags_Selected;
-
-    //     bool node_open = ImGui::TreeNodeEx((void*)(intptr_t)node_id, node_flags, "Node %d", node_id);
-
-    //     // Make the whole node selectable (the label + arrow)
-    //     if (ImGui::IsItemClicked())
-    //         selected = node_id;
-
-    //     if (node_open)
-    //     {
-    //         ImGui::Text("Content of node %d", node_id);
-    //         ImGui::TreePop();
-    //     }
-    // }
-
-    static int selected_id = -1;
-
-    ImGuiTreeNodeFlags base_flags =
-        ImGuiTreeNodeFlags_OpenOnArrow |
-        ImGuiTreeNodeFlags_OpenOnDoubleClick |
-        ImGuiTreeNodeFlags_SpanAvailWidth;
-
-    // Root nodes
-    for (int root = 0; root < 2; ++root)
-    {
-        int root_id = 100 + root;
-        ImGuiTreeNodeFlags root_flags = base_flags;
-        if (selected_id == root_id)
-            root_flags |= ImGuiTreeNodeFlags_Selected;
-
-        bool root_open = ImGui::TreeNodeEx((void*)(intptr_t)root_id, root_flags, "Root %d", root);
-        if (ImGui::IsItemClicked())
-            selected_id = root_id;
-
-        if (root_open)
-        {
-            // Child nodes
-            for (int child = 0; child < 3; ++child)
-            {
-                int child_id = root_id * 10 + child;
-                ImGuiTreeNodeFlags child_flags = base_flags;
-                if (selected_id == child_id)
-                    child_flags |= ImGuiTreeNodeFlags_Selected;
-
-                bool child_open = ImGui::TreeNodeEx((void*)(intptr_t)child_id, child_flags, "Child %d.%d", root, child);
-                if (ImGui::IsItemClicked())
-                    selected_id = child_id;
-
-                if (child_open)
-                {
-                    // Leaf nodes
-                    for (int leaf = 0; leaf < 2; ++leaf)
-                    {
-                        int leaf_id = child_id * 10 + leaf;
-                        ImGuiTreeNodeFlags leaf_flags = base_flags | ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
-                        if (selected_id == leaf_id)
-                            leaf_flags |= ImGuiTreeNodeFlags_Selected;
-
-                        ImGui::TreeNodeEx((void*)(intptr_t)leaf_id, leaf_flags, "Leaf %d.%d.%d", root, child, leaf);
-                        if (ImGui::IsItemClicked())
-                            selected_id = leaf_id;
-                        // No TreePop needed for Leaf node (NoTreePushOnOpen)
-                    }
-
-                    ImGui::TreePop(); // child
-                }
-            }
-
-            ImGui::TreePop(); // root
+    bool opened = ImGui::TreeNodeEx(node->label, flags);
+    if (ImGui::IsItemClicked())node->_ChangeSelectedState(!node->selected);// FIXME: Expanding is being count as clicking!
+    if (opened){
+        for (int i = 0; i < node->childrenCount; ++i){
+            SceneNode* child = node->children[i];
+            if (child->childrenCount != 0) INodeTree(child);
+            else ImGui::Checkbox(child->label, &child->selected);
         }
+        
+        ImGui::TreePop();
     }
-
-
+    ImGui::BeginChild("object", ImVec2((width * RATIO), 0), 1|ImGuiChildFlags_AutoResizeY);
+    ImGui::Text("here goes object info: ");
+    ImGui::EndChild();
 }
 
 void WindowSDL::ILog() const{
-    ImGui::BeginChild("log", ImVec2(width * RATIO, 100), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    ImGui::BeginChild("log", ImVec2(width * RATIO, 100), 1);
     ImGui::Text("Here goes debug results: ");
     ImGui::EndChild();
 }
 void WindowSDL::IOpenglOptions() const{
-    ImGui::BeginChild("opengl", ImVec2((width * RATIO), 80), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    ImGui::BeginChild("opengl", ImVec2((width * RATIO), 80), 1);
 
     ImGui::Button("option 1", ImVec2(60, 25)); ImGui::SameLine(70, 10);
     ImGui::Button("option 2", ImVec2(60, 25));
@@ -334,7 +250,7 @@ void WindowSDL::IOpenglOptions() const{
     ImGui::EndChild();
 }
 void WindowSDL::IColorOptions(){
-    ImGui::BeginChild("colors", ImVec2((width * RATIO), 60), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    ImGui::BeginChild("colors", ImVec2((width * RATIO), 60), 1);
 
     static ImVec4 bg_color = ImVec4(0, 0, 0, 1);
     static ImVec4 light_color = ImVec4(0, 0, 0, 1);
@@ -345,7 +261,7 @@ void WindowSDL::IColorOptions(){
     ImGui::EndChild();
 }
 void WindowSDL::ISimulationOptions(){
-    ImGui::BeginChild("simulation", ImVec2((width * RATIO), 100), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    ImGui::BeginChild("simulation", ImVec2((width * RATIO), 100), 1);
     static bool on = false;
     static float dt = 1;
     static const char* mes = "Play";
@@ -362,7 +278,7 @@ void WindowSDL::ISimulationOptions(){
     ImGui::EndChild();
 }
 void WindowSDL::IGraph(){
-    ImGui::BeginChild("graph", ImVec2((width * RATIO), 100), ImGuiChildFlags(true), ImGuiChildFlags(true));
+    ImGui::BeginChild("graph", ImVec2((width * RATIO), 100), 1);
     const float values[12] = {1.3f, 4.90f, 3.4f, 1.1f, 2.0f, 7.1f, 0.9f, 8.1f, 3.6f, 2.3f, 1.3f, 0.6f};
     // , const char* overlay_text = NULL, float scale_min = FLT_MAX,
     // float scale_max = FLT_MAX, ImVec2 graph_size = ImVec2(0, 0), int stride = sizeof(float)
@@ -372,15 +288,15 @@ void WindowSDL::IGraph(){
     ImGui::EndChild();
 }
 void WindowSDL::ITest(){
-    ImVec2 Size = ImVec2((width * RATIO), height);
-    ImVec2 Pos = ImVec2((1 - RATIO) * width, 0);
+    ImVec2 Size = ImVec2((width * RATIO) + 5, height);
+    ImVec2 Pos = ImVec2((1 - RATIO) * width - 5, 0);
     ImGui::Begin("Control Panel");
     ImGui::SetWindowPos("Control Panel", Pos, ImGuiCond(1));
     ImGui::SetWindowSize("Control Panel", Size, ImGuiCond(1));
 
     ISceneInfo();
     ICameraOptions();
-    INodeOptions();
+    INodeTree(selectedNode);
     IOpenglOptions();
     IColorOptions();
     ISimulationOptions();

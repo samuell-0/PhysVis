@@ -69,7 +69,7 @@ glm::mat4 transform = glm::mat4(1);
 int main()
 {
     // getVertices("/home/saros/Cpp/Model/10716_JetFighter_v2.obj");
-    WindowSDL win = WindowSDL();
+    WindowSDL win = WindowSDL(false);
 
     Camera Cam(glm::vec3(0, 0, 1), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0), win.GetWinowPointer());
 
@@ -80,6 +80,7 @@ int main()
 
     CubeRobot Node(cube, glm::vec3(1, 0.2f, 0.2f), "robot");
     win.selectedNode = &Node;
+
 
     bool quit = false;
     SDL_Event e;
