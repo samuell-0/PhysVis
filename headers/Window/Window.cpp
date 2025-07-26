@@ -299,11 +299,11 @@ void WindowSDL::ITest(){
     ISceneInfo();
     ICameraOptions();
     if(selectedNode) INodeTree(selectedNode);
-    INodeOptions();
-    IOpenglOptions();
-    IColorOptions();
-    ISimulationOptions();
-    IGraph();
+    // INodeOptions();
+    // IOpenglOptions();
+    // IColorOptions();
+    // ISimulationOptions();
+    // IGraph();
 
     ImGui::End();
 }

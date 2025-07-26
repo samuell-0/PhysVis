@@ -8,8 +8,9 @@ SceneNode::SceneNode(Mesh* mesh_, glm::vec3 color_, const char* label_){
     label           = label_;
     modalScale      = glm::vec3(1, 1, 1);
     worldTransform  = glm::mat4(1);
-    model       = glm::mat4(1);
+    model           = glm::mat4(1);
     childrenCount   = 0;
+    selected   = true;
     for (int i = 0; i < MAX_CHILDREN_COUNT; ++i){
         children[i] = nullptr;
     }
@@ -93,7 +94,8 @@ int SceneNode::DecodeColor(int r, int g, int b){
 }
 void SceneNode::_ChangeSelectedState(bool _selected){
     selected = _selected;
+    std::cout << _selected << std::endl;
     static int i = 0;
-    std::cout << "label: " << label << " state: " << selected << i++ << std::endl;
+    // std::cout << "label: " << label << " state: " << selected << i++ << std::endl;
     for(int i = 0; i < childrenCount; ++i) children[i]->_ChangeSelectedState(_selected);
 }

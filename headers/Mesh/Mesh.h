@@ -21,6 +21,8 @@ class Mesh
         static Mesh** meshs;
         Mesh(const float* vertices, const int* indices, int count_of_each_virtex_, int count_vertices, int count_triangles);
         Mesh(const char* objPath);
+        void _Load(float* _pos, float* _normal, float* _tex, int* _indices, const char* path);
+        void _Count(const char* path, int& vertexCount, int& texcoordCount, int& normalCount, int& faceCount);
         void Pointer(GLint size, GLenum type);
         void ElemDraw();
         void ArrDraw();

@@ -10,5 +10,5 @@ class CubeRobot: public SceneNode {
         SceneNode* rightLimb;
     public:
         SceneNode* body;
-        CubeRobot(Mesh* mesh_, glm::vec3 color_, const char* label_);
+        CubeRobot(Mesh* mesh_, glm::vec3 color_ = glm::vec3(0.2, 0.2, 0.2), const char* label_ = "name me");
 };

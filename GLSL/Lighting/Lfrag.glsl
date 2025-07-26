@@ -2,7 +2,7 @@
 out vec4 FragColor;
 in vec3 Normal;
 in vec3 FragPos;
-in vec2 TexCoord;
+in vec3 TexCoord;
 uniform vec3 ObjColor;
 uniform vec3 CamPos;
 

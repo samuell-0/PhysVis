@@ -13,14 +13,14 @@ class SceneNode{
         glm::vec3 modalScale;        
     public:
         int id;
-        bool selected = false;
+        bool selected;
         Mesh* mesh;
         SceneNode* parentNode;
         SceneNode* children[MAX_CHILDREN_COUNT];
         int childrenCount;
         const char* label;
 
-        SceneNode(Mesh* mesh_ = NULL, glm::vec3 color_ = glm::vec4(1, 1, 1, 1), const char* label_ = NULL);
+        SceneNode(Mesh* mesh_ = NULL, glm::vec3 color_ = glm::vec4(1, 1, 1, 1), const char* label_ = "name me");
         ~SceneNode();
         void Update(int index = 0);
         void draw() const;

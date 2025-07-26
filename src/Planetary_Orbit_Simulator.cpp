@@ -77,10 +77,9 @@ int main()
     cube->Pointer(3, GL_FLOAT);
     cube->Pointer(3, GL_FLOAT);
     cube->Pointer(2, GL_FLOAT);
-
-    CubeRobot Node(cube, glm::vec3(1, 0.2f, 0.2f), "robot");
+    // Mesh* jet = new Mesh("/home/saros/Cpp/Model/10716_JetFighter_v2.obj");
+    SceneNode Node(cube);
     win.selectedNode = &Node;
-
 
     bool quit = false;
     SDL_Event e;
