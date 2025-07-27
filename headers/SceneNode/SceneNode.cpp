@@ -48,7 +48,7 @@ void SceneNode::_Draw(int shader_index){
     Shader::shaders[shader_index ]-> setmat4("Model", glm::scale(worldTransform, modalScale));
     Shader::shaders[shader_index ]-> setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
     Shader::shaders[shader_index ]-> setfloatv3("ObjColor", color);
-    if (mesh) mesh                -> ArrDraw();
+    if (mesh) mesh                -> ElemDraw();
 }
 void SceneNode::Update(int index){
     if (parentNode) worldTransform = parentNode->GetWorldTransform() * model;
@@ -94,7 +94,6 @@ int SceneNode::DecodeColor(int r, int g, int b){
 }
 void SceneNode::_ChangeSelectedState(bool _selected){
     selected = _selected;
-    std::cout << _selected << std::endl;
     static int i = 0;
     // std::cout << "label: " << label << " state: " << selected << i++ << std::endl;
     for(int i = 0; i < childrenCount; ++i) children[i]->_ChangeSelectedState(_selected);

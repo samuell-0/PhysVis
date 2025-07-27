@@ -7,7 +7,11 @@
 #include <sstream>
 #include <algorithm>
 #include  <memory.h>
-
+Mesh::~Mesh() {
+    glDeleteBuffers(1, &VBO);
+    glDeleteBuffers(1, &EBO);
+    glDeleteVertexArrays(1, &VAO);
+}
 Mesh::Mesh(const float* vertices, const int* indices, int count_of_each_virtex_, int count_vertices, int count_triangles):
 index(0), place(0), count_triangles(count_triangles), count_vertices(count_vertices)
 {
@@ -16,20 +20,19 @@ index(0), place(0), count_triangles(count_triangles), count_vertices(count_verti
     glGenBuffers(1, &VBO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, stride*count_vertices, vertices, GL_STATIC_DRAW);
-    memcpy;
 
     if (indices != nullptr && count_triangles > 0) {
         glGenBuffers(1, &EBO);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, count_triangles * 12, indices, GL_STATIC_DRAW);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) * count_triangles * 3, indices, GL_STATIC_DRAW);
     }
 
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
 }
-void Mesh::_Load(float* _pos, float* _normal, float* _tex, int* _indices, const char* path){
-    int v, n, t, i;
-    std::ifstream file(path, std::ios::in);// Bus error
+void Mesh::_LoadOBJ(float* _pos, float* norm, VertexKey* _vertexKeys, const char* path){
+    int v = 0, n = 0, t = 0, i = 0;
+    std::ifstream file(path, std::ios::in);
     if (!file.is_open()) {
         std::cerr << "Failed to open file: " << path << "\n";
     }
@@ -40,55 +43,130 @@ void Mesh::_Load(float* _pos, float* _normal, float* _tex, int* _indices, const 
         ss >> prefix;
         if (prefix == "v") {
             ss >> _pos[v++] >> _pos[v++] >> _pos[v++];
-        } else if (prefix == "vt") {
-            ss >> _tex[t++] >> _tex[t++] >> _tex[t++];
         } else if (prefix == "vn") {
-            ss >> _normal[n++] >> _normal[n++] >> _normal[n++];
+            ss >> norm[n++] >> norm[n++] >> norm[n++];
         }else if (prefix == "f") {
             std::string vert;
+            VertexKey quadVerts[4];
             for (int j = 0; j < 4; ++j) {
                 ss >> vert;
                 std::replace(vert.begin(), vert.end(), '/', ' ');
                 std::istringstream vss(vert);
-                vss >> _indices[i++] >> _indices[i++] >> _indices[i++];
+                float skip;
+                vss >> quadVerts[j].v >> skip >> quadVerts[j].vn;
             }
+
+            _vertexKeys[i++] = quadVerts[0];
+            _vertexKeys[i++] = quadVerts[1];
+            _vertexKeys[i++] = quadVerts[2];
+
+            _vertexKeys[i++] = quadVerts[0];
+            _vertexKeys[i++] = quadVerts[2];
+            _vertexKeys[i++] = quadVerts[3];
+
         }
     }
     file.close();
 }
-Mesh::Mesh(const char* objPath){
-    int vertexCount, texcoordCount, normalCount, faceCount;
-    _Count(objPath, vertexCount, texcoordCount, normalCount, faceCount);
-    float pos[vertexCount], normal[normalCount], tex[texcoordCount];
-    int indices[faceCount * 3];
-
-    _Load(pos, normal, tex, indices, objPath);
-    for (int i = 0; i < vertexCount; ++i) {pos[i] /= 300; std::cout << pos[i] << std::endl;}
-    
-    glGenBuffers(1, &VBO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, (sizeof(pos)+ sizeof(indices) + sizeof(normal) + sizeof(tex) ), NULL, GL_STATIC_DRAW);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(pos), pos);
-    glBufferSubData(GL_ARRAY_BUFFER, 1, sizeof(pos) + sizeof(normal), normal);
-    glBufferSubData(GL_ARRAY_BUFFER, 2, sizeof(pos) + sizeof(normal) + sizeof(tex), tex);
-    if (indices != nullptr) {
-        glGenBuffers(1, &EBO);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+int Mesh::_GetIndex(VertexKey& key, VertexKey* _seen, int seen_count) {
+    for (int i = 0; i < seen_count; ++i) {
+        if (_seen[i].v == key.v && _seen[i].vn == key.vn) {
+            return i;
+        }
     }
+    return -1;
+}
+Mesh::Mesh(const char* objPath){
+    int _posCount, _normalCount, faceCount;
+    _Count(objPath, _posCount, _normalCount, faceCount);
+    std::cout << "pos: " << _posCount << " face: " << faceCount * 6 << std::endl;
+    std::cout << "loss: " << (faceCount * 6 * 100) / (_posCount) << "%" << std::endl;
+    float* pos    = new float[_posCount * 3];
+    float* normal = new float[_normalCount * 3];
+
+    VertexKey* _Vertices = new VertexKey[faceCount * 6];
+    VertexKey* _Seen     = new VertexKey[faceCount * 4]; // We would've used_posCount if no two d/f vertices share the same Position
+    int*       indices   = new int[faceCount * 6];
+
+    int _seenCount = 0;
+
+    int _indexCount = 0;
+    
+    float* _pos    = new float[_posCount * 3];// Using _posCount Because it is the number of unique vertices since not two vertices share one position
+    float* _normal = new float[_posCount * 3];// And sence we don't multiple vertices with the same position, we can use _posCount
+
+    _LoadOBJ(pos, normal, _Vertices, objPath);
+    for (int i = 0; i < faceCount * 6; ++i) {
+        int index = _GetIndex(_Vertices[i], _Seen, _seenCount);
+        if (index != -1) {
+            // Already seen → reuse
+            std::cout << "_indexCount: " << _indexCount << " faceCount * 4: " << faceCount * 4 << std::endl;
+            indices[_indexCount++] = index;
+        } else {
+            // New unique vertex
+            int v_idx  = _Vertices[i].v - 1;
+            int vn_idx = _Vertices[i].vn - 1;
+
+            _pos[_seenCount * 3 + 0] = pos[v_idx * 3 + 0];
+            _pos[_seenCount * 3 + 1] = pos[v_idx * 3 + 1];
+            _pos[_seenCount * 3 + 2] = pos[v_idx * 3 + 2];
+
+            _normal[_seenCount * 3 + 0] = normal[vn_idx * 3 + 0];
+            _normal[_seenCount * 3 + 1] = normal[vn_idx * 3 + 1];
+            _normal[_seenCount * 3 + 2] = normal[vn_idx * 3 + 2];
+
+
+            indices[_indexCount++] = _seenCount;
+            // std::cout << "_seenCount: " << _seenCount << "_posCount: " << _posCount << std::endl;
+            // we are getting _seenCount being greater than _posCount, which is not expected
+            _Seen[_seenCount++] = _Vertices[i];
+        }
+    }
+    std::cout << "seen: " << _seenCount << std::endl;
+    delete[] pos;
+    delete[] normal;
+
+    delete[] _Vertices;
+    delete[] _Seen;
 
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
-    glVertexAttribPointer(0, sizeof(pos), GL_FLOAT, GL_FALSE, sizeof(float)*(9), (void*)(uintptr_t)0);
+
+    if (indices != nullptr) {
+        glGenBuffers(1, &EBO);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) * _indexCount, indices, GL_STATIC_DRAW);
+    }
+
+    GLuint posVBO, normVBO;
+
+    glGenBuffers(1, &posVBO);
+    glBindBuffer(GL_ARRAY_BUFFER, posVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * _posCount * 3, _pos, GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void*)0);
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, sizeof(normal), GL_FLOAT, GL_FALSE, sizeof(float)*(9), (void*)(uintptr_t)3);
+
+    glGenBuffers(1, &normVBO);
+    glBindBuffer(GL_ARRAY_BUFFER, normVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * _normalCount * 3, _normal, GL_STATIC_DRAW);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 0, (void*)0);
     glEnableVertexAttribArray(1);
-    glVertexAttribPointer(2, sizeof(tex), GL_FLOAT, GL_FALSE, sizeof(float)*(9), (void*)(uintptr_t)6);
-    glEnableVertexAttribArray(2);
+
+    count_indices = _indexCount;
+    
+    delete[] indices  ;
+
+    delete[] _pos;
+    delete[] _normal;
 }
 Mesh** Mesh::meshs = new Mesh*[20];
 
-void Mesh::_Count(const char* path, int& vertexCount, int& texcoordCount, int& normalCount, int& faceCount){
+void Mesh::_Count(const char* path, int& _posCount, int& _normalCount, int& _faceCount){
+
+    _posCount = 0;
+    _normalCount = 0;
+    _faceCount = 0;
+
     FILE* file = fopen(path, "r");
     if (!file){
         std::cerr << "failed to open mesh file" << std::endl;
@@ -96,16 +174,11 @@ void Mesh::_Count(const char* path, int& vertexCount, int& texcoordCount, int& n
     }
     char line[256]; //a guess of what one line should not exceed!
     while(fgets(line, sizeof(line), file)){
-        if   (line[0] == 'v' && line[1] == ' ' )   vertexCount++;
-        else if(line[0] == 'v' && line[1] == 't' ) texcoordCount++;
-        else if(line[0] == 'v' && line[1] == 'n' ) normalCount++;
-        else if(line[0] == 'f' && line[1] == ' ' ) faceCount++;
-        }
+        if   (line[0] == 'v' && line[1] == ' ' )   _posCount++;
+        else if(line[0] == 'v' && line[1] == 'n' ) _normalCount++;
+        else if(line[0] == 'f' && line[1] == ' ' ) _faceCount ++;
+    }
     fclose(file);
-    vertexCount  *= 3;
-    texcoordCount *= 3;
-    normalCount *= 3;
-    faceCount *= 4;
 }
 
 void Mesh::ArrDraw()
@@ -120,10 +193,11 @@ void Mesh::ElemDraw()
 {
     GLenum err;
     while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBindVertexArray(VAO);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glDrawElements(GL_TRIANGLES, count_triangles*3, GL_UNSIGNED_INT, nullptr);
+    // glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    // glBindVertexArray(VAO);
+    glBindVertexArray(VAO); // ✅ all attribute and index bindings are remembered here
+    // glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glDrawElements(GL_TRIANGLES, count_indices, GL_UNSIGNED_INT, nullptr);
 }
 void Mesh::Pointer(GLint size, GLenum type){
     glVertexAttribPointer(index, size, type, GL_FALSE, stride, (void*)(uintptr_t)place);

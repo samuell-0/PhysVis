@@ -222,6 +222,12 @@ void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
 
     bool opened = ImGui::TreeNodeEx(node->label, flags);
     if (ImGui::IsItemClicked())node->_ChangeSelectedState(!node->selected);// FIXME: Expanding is being count as clicking!
+    ImGui::SameLine();
+    if (node->selected)
+        ImGui::TextColored(ImVec4(0.2f, 1.0f, 0.2f, 1.0f), "[*]");
+    else
+        ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 0.7f), "[ ]");
+
     if (opened){
         for (int i = 0; i < node->childrenCount; ++i){
             SceneNode* child = node->children[i];
@@ -294,16 +300,16 @@ void WindowSDL::ITest(){
     ImVec2 Pos = ImVec2((1 - RATIO) * width - 5, 0);
     ImGui::SetNextWindowSize(Size);
     ImGui::SetNextWindowPos(Pos);
-    ImGui::Begin("Control Panel");
+    ImGui::Begin("Control Panel", (bool*)false, ImGuiWindowFlags_NoTitleBar);
 
     ISceneInfo();
     ICameraOptions();
     if(selectedNode) INodeTree(selectedNode);
-    // INodeOptions();
-    // IOpenglOptions();
-    // IColorOptions();
-    // ISimulationOptions();
-    // IGraph();
+    INodeOptions();
+    IOpenglOptions();
+    IColorOptions();
+    ISimulationOptions();
+    IGraph();
 
     ImGui::End();
 }
