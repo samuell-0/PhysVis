@@ -1,12 +1,5 @@
 #include "Mesh.h"
-#include <glad/glad.h>
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <fstream>
-#include <iostream>
-#include <sstream>
-#include <algorithm>
-#include  <memory.h>
+
 Mesh::~Mesh() {
     glDeleteBuffers(1, &VBO);
     glDeleteBuffers(1, &EBO);
@@ -96,16 +89,21 @@ Mesh::Mesh(const char* objPath){
     float* _normal = new float[_posCount * 3];// And sence we don't multiple vertices with the same position, we can use _posCount
 
     _LoadOBJ(pos, normal, _Vertices, objPath);
+    std::unordered_map<VertexKey, int> _seen;
+    _seen.reserve(faceCount * 4);
     for (int i = 0; i < faceCount * 6; ++i) {
-        int index = _GetIndex(_Vertices[i], _Seen, _seenCount);
-        if (index != -1) {
-            // Already seen → reuse
-            std::cout << "_indexCount: " << _indexCount << " faceCount * 4: " << faceCount * 4 << std::endl;
-            indices[_indexCount++] = index;
+        VertexKey key = _Vertices[i];
+        // int index = _GetIndex(_Vertices[i], _Seen, _seenCount);
+        // if (index != -1) {
+        //     // Already seen → reuse
+        //     std::cout << "_indexCount: " << _indexCount << " faceCount * 4: " << faceCount * 4 << std::endl;
+        //     indices[_indexCount++] = index;
+        if (auto it = _seen.find(key); it != _seen.end()) {
+            indices[_indexCount++] = it->second;
         } else {
             // New unique vertex
-            int v_idx  = _Vertices[i].v - 1;
-            int vn_idx = _Vertices[i].vn - 1;
+            int v_idx  = key.v - 1;
+            int vn_idx = key.vn - 1;
 
             _pos[_seenCount * 3 + 0] = pos[v_idx * 3 + 0];
             _pos[_seenCount * 3 + 1] = pos[v_idx * 3 + 1];
@@ -115,11 +113,8 @@ Mesh::Mesh(const char* objPath){
             _normal[_seenCount * 3 + 1] = normal[vn_idx * 3 + 1];
             _normal[_seenCount * 3 + 2] = normal[vn_idx * 3 + 2];
 
-
-            indices[_indexCount++] = _seenCount;
-            // std::cout << "_seenCount: " << _seenCount << "_posCount: " << _posCount << std::endl;
-            // we are getting _seenCount being greater than _posCount, which is not expected
-            _Seen[_seenCount++] = _Vertices[i];
+            _seen[key]             = _seenCount;
+            indices[_indexCount++] = _seenCount++;
         }
     }
     std::cout << "seen: " << _seenCount << std::endl;

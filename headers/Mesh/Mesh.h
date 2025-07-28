@@ -3,6 +3,13 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include "Shader/Shader.h"
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <algorithm>
+#include  <memory.h>
+#include <unordered_map>
+
 class Mesh
 {
     private:
@@ -18,7 +25,12 @@ class Mesh
         unsigned int ID;
         float* getVertices(const char* path_to_model);
     public:
-        struct VertexKey{int v, vn;};
+        struct VertexKey{
+            int v, vn;
+            bool operator==(const VertexKey& other) const {
+                return v == other.v && vn == other.vn;
+            }
+        };
         static Mesh** meshs;
         Mesh(const float* vertices, const int* indices, int count_of_each_virtex_, int count_vertices, int count_triangles);
         Mesh(const char* objPath);
@@ -31,3 +43,12 @@ class Mesh
         void ArrDraw();
         void AddMesh(int index); // diff from the index array!
 };
+
+namespace std {
+    template <>
+    struct hash<Mesh::VertexKey> {
+        std::size_t operator()(const Mesh::VertexKey& k) const {
+            return (std::hash<int>()(k.v)) ^ (std::hash<int>()(k.vn) << 1);
+        }
+    };
+}
