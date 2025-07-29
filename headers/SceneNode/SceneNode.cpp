@@ -45,10 +45,10 @@ void SceneNode::pDraw() const{
 }
 void SceneNode::_Draw(int shader_index){
     if (Shader::inUse != shader_index) Shader::Use(shader_index);
-    Shader::shaders[shader_index ]-> setmat4("Model", worldTransform);
+    Shader::shaders[shader_index ]-> setmat4("Model", glm::scale(worldTransform, modalScale));
     Shader::shaders[shader_index ]-> setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
     Shader::shaders[shader_index ]-> setfloatv3("ObjColor", color);
-    if (mesh) mesh                -> ArrDraw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class.
+    if (mesh) mesh                -> ElemDraw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class.
 }
 void SceneNode::Update(int index){
     if (parentNode) worldTransform = parentNode->GetWorldTransform() * model;
@@ -66,8 +66,18 @@ void SceneNode::AddChild(SceneNode* child){
 }
 void SceneNode::SetParent(SceneNode* parent){ parentNode = parent; }
 void SceneNode::Scale(glm::vec3 scale){
-    // model = glm::scale(model, scale);
-    modalScale = scale;
+    modalScale *= scale;
+}
+void SceneNode::Scale(float uniform_scale){
+    modalScale *= uniform_scale;
+}
+void SceneNode::RecursiveScale(glm::vec3 scale){
+    Scale(scale);
+    for (int i = 0; i < childrenCount; ++i) children[i]->RecursiveScale(scale);
+}
+void SceneNode::RecursiveScale(float uniform_scale){
+    Scale(uniform_scale);
+    for (int i = 0; i < childrenCount; ++i) children[i]->RecursiveScale(uniform_scale);
 }
 void SceneNode::Translate(glm::vec3 translation){
     model = glm::translate(model, translation);

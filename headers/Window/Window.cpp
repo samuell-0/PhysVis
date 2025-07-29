@@ -199,6 +199,7 @@ void WindowSDL::ISceneInfo() const{
     ImGui::Text("FPS: "); ImGui::SameLine(150, 1); ImGui::Text("60");
     ImGui::EndChild();
 }
+
 void WindowSDL::ICameraOptions(){
     ImGui::BeginChild("camera", ImVec2((width * RATIO), 120), 1);
     static int item_current = 0;
@@ -221,7 +222,7 @@ void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
     if (node->selected) flags |= flags;  
 
     bool opened = ImGui::TreeNodeEx(node->label, flags);
-    if (ImGui::IsItemClicked())node->_ChangeSelectedState(!node->selected);// FIXME: Expanding is being count as clicking!
+    if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())node->_ChangeSelectedState(!node->selected);
     ImGui::SameLine();
     if (node->selected)
         ImGui::TextColored(ImVec4(0.2f, 1.0f, 0.2f, 1.0f), "[*]");
@@ -234,14 +235,30 @@ void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
             if (child->childrenCount != 0) INodeTree(child);
             else ImGui::Checkbox(child->label, &child->selected);
         }
-        
         ImGui::TreePop();
     }
 
 }
+void WindowSDL::MeshOptions(){
+    ImGui::BeginChild("mesh", ImVec2((width * RATIO), 100), 1);
+    static int item_current = 0;
+    const char* items[] = { "Mesh 1", "Mesh 2", "Mesh 3" };
+    ImGui::Combo("Select Mesh", &item_current, items, IM_ARRAYSIZE(items));
+
+    ImGui::BeginChild("mesh info", ImVec2((width * RATIO) - 100, 65));
+    ImGui::Text("Here goes mesh info: ");
+    ImGui::EndChild();
+
+    ImGui::SameLine((width * RATIO) - 90, 1);
+    ImGui::BeginGroup();
+    ImGui::Button("Use", ImVec2(60, 25));
+    ImGui::Button("Delete", ImVec2(60, 25));
+    ImGui::Button("Options", ImVec2(60, 25));
+    ImGui::EndGroup();
+    ImGui::EndChild();
+}
 void WindowSDL::INodeOptions(){
     ImGui::BeginChild("object", ImVec2((width * RATIO), 0), 1|ImGuiChildFlags_AutoResizeY);
-    ImGui::Text("selected node: "); ImGui::SameLine(70, 10); ImGui::Text(selectedNode->label);
     ImGui::EndChild();
 }
 void WindowSDL::ILog() const{
@@ -310,7 +327,7 @@ void WindowSDL::ITest(){
     IColorOptions();
     ISimulationOptions();
     IGraph();
-
+    MeshOptions();
     ImGui::End();
 }
 

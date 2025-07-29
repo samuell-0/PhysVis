@@ -11,7 +11,7 @@
 class WindowSDL;
 class Camera {
 private:
-    float CamSpeed    = 2.5f;
+    float CamSpeed    = 1.5f;
     float pitch       = 0.0f;
     float yaw         = 0.0f;
     float sensitivity = 0.1f;

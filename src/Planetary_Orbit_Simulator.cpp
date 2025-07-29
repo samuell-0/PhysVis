@@ -67,9 +67,11 @@ int main()
     cube->Pointer(3, GL_FLOAT);
     cube->Pointer(2, GL_FLOAT);
     // Mesh* jet = new Mesh("/home/saros/Cpp/Model/12140_Skull_v3_L2.obj");
-    CubeRobot Node(cube);
+    Mesh* mesh = new Mesh("/home/saros/Cpp/Model/Wolf-Blender-2.82a.glb");
+    SceneNode Node(mesh);
     win.selectedNode = &Node;
-    Node.Scale(glm::vec3(0.1, 0.1, 0.1));
+    // Node.RecursiveScale(0.5f);
+
 
     bool quit = false;
     SDL_Event e;

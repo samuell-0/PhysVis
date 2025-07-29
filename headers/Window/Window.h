@@ -52,6 +52,7 @@ public:
     void IRender() const;
     void ISceneInfo() const;
     void ICameraOptions();
+    void MeshOptions();
     void INodeOptions();
     void IOpenglOptions() const;
     void IColorOptions();

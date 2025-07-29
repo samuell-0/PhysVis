@@ -9,6 +9,7 @@
 #include <algorithm>
 #include  <memory.h>
 #include <unordered_map>
+#include "Utility/rapidjson/document.h"
 
 class Mesh
 {
@@ -35,7 +36,6 @@ class Mesh
         Mesh(const float* vertices, const int* indices, int count_of_each_virtex_, int count_vertices, int count_triangles);
         Mesh(const char* objPath);
         ~Mesh();
-        int _GetIndex(VertexKey& key, VertexKey* _seen, int seen_count);
         void _LoadOBJ(float* _pos, float* _normal, VertexKey* _indices, const char* path);
         void _Count(const char* path, int& vertexCount, int& normalCount, int& faceCount);
         void Pointer(GLint size, GLenum type);

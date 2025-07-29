@@ -29,6 +29,9 @@ class SceneNode{
         void AddChild(SceneNode* child);
         void SetParent(SceneNode* parent);
         void Scale(glm::vec3 scale);
+        void Scale(float uniform_scale);
+        void RecursiveScale(glm::vec3 scale);
+        void RecursiveScale(float uniform_scale);
         void Translate(glm::vec3 translation);
         void Rotate(float angle, glm::vec3 axis);
         glm::mat4   GetWorldTransform(){return worldTransform;}
