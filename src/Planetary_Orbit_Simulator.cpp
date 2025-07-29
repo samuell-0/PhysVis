@@ -66,8 +66,8 @@ int main()
     cube->Pointer(3, GL_FLOAT);
     cube->Pointer(3, GL_FLOAT);
     cube->Pointer(2, GL_FLOAT);
-    Mesh* jet = new Mesh("/home/saros/Cpp/Model/12140_Skull_v3_L2.obj");
-    SceneNode Node(jet);
+    // Mesh* jet = new Mesh("/home/saros/Cpp/Model/12140_Skull_v3_L2.obj");
+    CubeRobot Node(cube);
     win.selectedNode = &Node;
     Node.Scale(glm::vec3(0.1, 0.1, 0.1));
 

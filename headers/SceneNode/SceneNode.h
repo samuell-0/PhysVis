@@ -23,7 +23,6 @@ class SceneNode{
         SceneNode(Mesh* mesh_ = NULL, glm::vec3 color_ = glm::vec4(1, 1, 1, 1), const char* label_ = "name me");
         ~SceneNode();
         void Update(int index = 0);
-        void draw() const;
         void _Draw(int shader_index = 0);
         void pDraw(glm::vec3 c) const;
         void pDraw() const;

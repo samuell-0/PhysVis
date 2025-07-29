@@ -1,100 +1,55 @@
-// "
-// struct OBJCounts {
-//     int vertexCount = 0;
-//     int texcoordCount = 0;
-//     int normalCount = 0;
-//     int faceCount = 0;
-// };
+#include <iostream>
+#include <fstream>
+#include <string>
+#include "Utility/rapidjson/document.h"
+#include <iostream>
+#include "rapidjson/document.h"
 
-// OBJCounts CountOBJ(const char* filename) {
-//     OBJCounts counts;
+void parseGLTFJson(const char* jsonStart, size_t jsonLength) {
+    rapidjson::Document doc;
+    // Parse JSON in-situ if you want to modify the buffer (optional)
+    // or copy it into doc:
+    doc.Parse(jsonStart, jsonLength);
 
-//     FILE* file = fopen(filename, "r");
-//     if (!file) return counts;  // Could handle error better
+    if (doc.HasParseError()) {
+        std::cerr << "JSON parse error\n";
+        return;
+    }
 
-//     char line[256];
-//     while (fgets(line, sizeof(line), file)) {
-//         if (line[0] == 'v' && line[1] == ' ') {
-//             counts.vertexCount++;
-//         } else if (line[0] == 'v' && line[1] == 't') {
-//             counts.texcoordCount++;
-//         } else if (line[0] == 'v' && line[1] == 'n') {
-//             counts.normalCount++;
-//         } else if (line[0] == 'f' && line[1] == ' ') {
-//             counts.faceCount++;
-//         }
-//         // ignore other lines (comments, etc)
-//     }
+    // Access meshes -> primitives -> attributes -> POSITION
+    const auto& meshes = doc["meshes"];
+    int posAccessorIndex = meshes[0]["primitives"][0]["attributes"]["POSITION"].GetInt();
 
-//     fclose(file);
-//     return counts;
-// }
+    std::cout << "POSITION accessor index: " << posAccessorIndex << std::endl;
+}
 
-// #include <iostream>
-// #include <fstream>
-// #include <sstream>
-// #include <vector>
-// #include <string>
-
-// bool LoadOBJ(const std::string& path,
-//              std::vector<Vec3>& out_vertices,
-//              std::vector<Vec2>& out_texcoords,
-//              std::vector<Vec3>& out_normals,
-//              std::vector<Face>& out_faces)
-// {
-//     std::ifstream file(path);
-//     if (!file.is_open()) {
-//         std::cerr << "Failed to open file: " << path << "\n";
-//         return false;
-//     }
-
-//     std::vector<Vec3> temp_vertices;
-//     std::vector<Vec2> temp_texcoords;
-//     std::vector<Vec3> temp_normals;
-
-//     std::string line;
-//     while (std::getline(file, line)) {
-//         std::istringstream ss(line);
-//         std::string prefix;
-//         ss >> prefix;
-
-//         if (prefix == "v") {
-//             Vec3 v;
-//             ss >> v.x >> v.y >> v.z;
-//             temp_vertices.push_back(v);
-//         } else if (prefix == "vt") {
-//             Vec2 vt;
-//             ss >> vt.u >> vt.v;
-//             temp_texcoords.push_back(vt);
-//         } else if (prefix == "vn") {
-//             Vec3 vn;
-//             ss >> vn.x >> vn.y >> vn.z;
-//             temp_normals.push_back(vn);
-//         } else if (prefix == "f") {
-//             Face face;
-//             std::string vert;
-//             for (int i = 0; i < 3; ++i) {
-//                 ss >> vert;
-//                 std::replace(vert.begin(), vert.end(), '/', ' ');  // Replace / with space
-//                 std::istringstream vss(vert);
-//                 vss >> face.vIdx[i] >> face.tIdx[i] >> face.nIdx[i];
-
-//                 // Convert to 0-based index
-//                 face.vIdx[i]--;
-//                 face.tIdx[i]--;
-//                 face.nIdx[i]--;
-//             }
-//             out_faces.push_back(face);
-//         }
-//     }
-
-//     out_vertices = std::move(temp_vertices);
-//     out_texcoords = std::move(temp_texcoords);
-//     out_normals = std::move(temp_normals);
-
-//     return true;
-// }
-// "
 int main(){
-    return 1;
+    std::ifstream file("/home/saros/Cpp/Model/Wolf-Blender-2.82a.glb");
+    file.seekg(0, std::ios::end);
+    std::size_t size = file.tellg();
+    file.seekg(0, std::ios::beg);
+    char* data = new char[size];
+    file.read(data, size);
+    char magic[5];
+    for (int i = 0; i < 4; ++i) {
+        magic[i] = *(char*)(data + i);
+    }
+    magic[4] = '\0';
+    uint32_t version = *(uint32_t*)(data + 4);
+    uint32_t totalLength = *(uint32_t*)(data + 8);
+
+    uint32_t jsonLength = *(uint32_t*)(data + 12);
+    uint32_t jsonType = *(uint32_t*)(data + 16);
+    char* jsonStart = data + 20;
+
+    char* binHeader = data + 20 + jsonLength;
+    uint32_t binLength = *(uint32_t*)(binHeader);
+    uint32_t binType   = *(uint32_t*)(binHeader + 4);
+    char* binData      = binHeader + 8; // This is the binary buffer!
+
+    parseGLTFJson(jsonStart, jsonLength);
+
+    delete[] data;
+    file.close();
+    return 0;
 }

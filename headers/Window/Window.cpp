@@ -164,7 +164,7 @@ SceneNode* WindowSDL::ExtractNode(float x, float y) const {
 }
 
 void WindowSDL::Draw(){
-    selectedNode->Update();
+    if (selectedNode) selectedNode->Update();
     IInit();
     ITest();
     IRender();
