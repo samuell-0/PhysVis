@@ -9,6 +9,7 @@
 #include "Window/Window.h"
 #include "Camera/Camera.h"
 #include <fstream>
+#include "FileSystem/FileSystem.h"
 
 // Rearranged into 8 columns, with a space after every 6 rows
 float vertices[] = {
@@ -66,12 +67,9 @@ int main()
     cube->Pointer(3, GL_FLOAT);
     cube->Pointer(3, GL_FLOAT);
     cube->Pointer(2, GL_FLOAT);
-    // Mesh* jet = new Mesh("/home/saros/Cpp/Model/12140_Skull_v3_L2.obj");
-    Mesh* mesh = new Mesh("/home/saros/Cpp/Model/Wolf-Blender-2.82a.glb");
+    Mesh* mesh = LoadGLB("/home/saros/Cpp/Model/Wolf-Blender-2.82a.glb");
     SceneNode Node(mesh);
     win.selectedNode = &Node;
-    // Node.RecursiveScale(0.5f);
-
 
     bool quit = false;
     SDL_Event e;
@@ -96,6 +94,8 @@ int main()
         
         win.Draw();
     }
+    delete mesh;
+    delete cube;
     win.Close();
 }
 

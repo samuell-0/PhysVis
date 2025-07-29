@@ -23,7 +23,7 @@ void SceneNode::pDraw(glm::vec3 c) const{
         if (children[i]->mesh) {
         Shader::shaders[MAX_SHADER_COUNT-1]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->modalScale));
         Shader::shaders[MAX_SHADER_COUNT-1]-> setfloatv3("ObjColor", c);
-        children[i] -> mesh -> ArrDraw();
+        children[i] -> mesh -> Draw();
         }
         children[i]->pDraw(c);
     }
@@ -33,14 +33,14 @@ void SceneNode::pDraw() const{
         if (children[i]->mesh) {
         Shader::shaders[MAX_SHADER_COUNT-1]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->modalScale));
         Shader::shaders[MAX_SHADER_COUNT-1]-> setfloatv3("ObjColor", children[i]->GetEncodedColor());
-        children[i] -> mesh -> ArrDraw();
+        children[i] -> mesh -> Draw();
         }
         children[i]->pDraw(children[i]->GetEncodedColor());
     }
     if (mesh){
         Shader::shaders[MAX_SHADER_COUNT-1]-> setmat4("Model", glm::scale(worldTransform, modalScale));
         Shader::shaders[MAX_SHADER_COUNT-1]-> setfloatv3("ObjColor",  glm::vec3(1, 1, 1));
-        mesh -> ArrDraw();
+        mesh -> Draw();
     }
 }
 void SceneNode::_Draw(int shader_index){
@@ -48,7 +48,7 @@ void SceneNode::_Draw(int shader_index){
     Shader::shaders[shader_index ]-> setmat4("Model", glm::scale(worldTransform, modalScale));
     Shader::shaders[shader_index ]-> setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
     Shader::shaders[shader_index ]-> setfloatv3("ObjColor", color);
-    if (mesh) mesh                -> ElemDraw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class.
+    if (mesh) mesh                -> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class.
 }
 void SceneNode::Update(int index){
     if (parentNode) worldTransform = parentNode->GetWorldTransform() * model;

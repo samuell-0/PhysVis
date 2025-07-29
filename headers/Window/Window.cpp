@@ -157,7 +157,7 @@ SceneNode* WindowSDL::ExtractNode(float x, float y) const {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
     if (index > selectedNode->childrenCount){ // FIXME: Should be better than this. we should consider the background color also.
-        return selectedNode;                  // Also this have a limit of 255*3 = 765. btw this implmentation by scene graphs is better than plane objects by the object capacity.
+        return selectedNode;                  // Also this have a limit of 255*255*255 = 16 581 375 per parnt node. This implmentation by scene graphs is better than plane objects by the object capacity.
     }
     std::cout << "this: " << selectedNode->label << " which: " << selectedNode->children[index]->label << " color: " << static_cast<int>(pixel[0]) << static_cast<int>(pixel[1]) << static_cast<int>(pixel[2]) << std::endl;
     return selectedNode->children[index];
@@ -192,16 +192,11 @@ void WindowSDL::IRender() const{
 }
 
 void WindowSDL::ISceneInfo() const{
-    ImGui::BeginChild("info", ImVec2((width * RATIO), 80), 1);
-    ImGui::Text("Number of objects: "); ImGui::SameLine(150, 1); ImGui::Text("100");
-    ImGui::Text("Number of triangles: "); ImGui::SameLine(150, 1); ImGui::Text("100");
-    ImGui::Text("Number of vertices: "); ImGui::SameLine(150, 1); ImGui::Text("100");
-    ImGui::Text("FPS: "); ImGui::SameLine(150, 1); ImGui::Text("60");
-    ImGui::EndChild();
+    ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
+    ImGui::Text("Number of objects: %d", selectedNode->childrenCount);
 }
 
 void WindowSDL::ICameraOptions(){
-    ImGui::BeginChild("camera", ImVec2((width * RATIO), 120), 1);
     static int item_current = 0;
     const char* items[] = { "Camera 1", "Camera 2", "Camera 3" };
     ImGui::Combo("Select Camera", &item_current, items, IM_ARRAYSIZE(items));
@@ -216,7 +211,6 @@ void WindowSDL::ICameraOptions(){
     ImGui::Button("Delete", ImVec2(60, 25));
     ImGui::Button("Options", ImVec2(60, 25));
     ImGui::EndGroup();
-    ImGui::EndChild();
 }
 void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
     if (node->selected) flags |= flags;  
@@ -224,6 +218,15 @@ void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
     bool opened = ImGui::TreeNodeEx(node->label, flags);
     if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())node->_ChangeSelectedState(!node->selected);
     ImGui::SameLine();
+    if (ImGui::BeginPopupContextItem(node->label)) {
+        if (ImGui::MenuItem("Add Child")) {
+            // Add a new child node
+        }
+        if (ImGui::MenuItem("Delete")) {
+            // Delete the node
+        }
+        ImGui::EndPopup();
+    }
     if (node->selected)
         ImGui::TextColored(ImVec4(0.2f, 1.0f, 0.2f, 1.0f), "[*]");
     else
@@ -240,7 +243,6 @@ void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
 
 }
 void WindowSDL::MeshOptions(){
-    ImGui::BeginChild("mesh", ImVec2((width * RATIO), 100), 1);
     static int item_current = 0;
     const char* items[] = { "Mesh 1", "Mesh 2", "Mesh 3" };
     ImGui::Combo("Select Mesh", &item_current, items, IM_ARRAYSIZE(items));
@@ -255,37 +257,36 @@ void WindowSDL::MeshOptions(){
     ImGui::Button("Delete", ImVec2(60, 25));
     ImGui::Button("Options", ImVec2(60, 25));
     ImGui::EndGroup();
-    ImGui::EndChild();
 }
 void WindowSDL::INodeOptions(){
     ImGui::BeginChild("object", ImVec2((width * RATIO), 0), 1|ImGuiChildFlags_AutoResizeY);
     ImGui::EndChild();
 }
-void WindowSDL::ILog() const{
+void WindowSDL::ILog() const {
     ImGui::BeginChild("log", ImVec2(width * RATIO, 100), 1);
-    ImGui::Text("Here goes debug results: ");
+    static char logs[255];
+    // Example: logs.push_back("[" + timestamp + "] Info: Node selected");
+    ImGui::BeginListBox("##log");
+    for (const auto& log : logs) {
+        ImGui::Text("%s", logs);
+    }
+    ImGui::EndListBox();
     ImGui::EndChild();
 }
 void WindowSDL::IOpenglOptions() const{
-    ImGui::BeginChild("opengl", ImVec2((width * RATIO), 80), 1);
 
     ImGui::Button("option 1", ImVec2(60, 25)); ImGui::SameLine(70, 10);
     ImGui::Button("option 2", ImVec2(60, 25));
     ImGui::Button("option 3", ImVec2(60, 25)); ImGui::SameLine(70, 10);
     ImGui::Button("option 4", ImVec2(60, 25));
 
-    ImGui::EndChild();
 }
 void WindowSDL::IColorOptions(){
-    ImGui::BeginChild("colors", ImVec2((width * RATIO), 60), 1);
-
     static ImVec4 bg_color = ImVec4(0, 0, 0, 1);
     static ImVec4 light_color = ImVec4(0, 0, 0, 1);
 
     if (ImGui::ColorEdit3("BG color", (float*)&bg_color)) glClearColor(bg_color.x, bg_color.y, bg_color.z, bg_color.w);
     ImGui::ColorEdit3("Light color", (float*)&light_color);
-
-    ImGui::EndChild();
 }
 void WindowSDL::ISimulationOptions(){
     ImGui::BeginChild("simulation", ImVec2((width * RATIO), 100), 1);
@@ -306,10 +307,11 @@ void WindowSDL::ISimulationOptions(){
 }
 void WindowSDL::IGraph(){
     ImGui::BeginChild("graph", ImVec2((width * RATIO), 100), 1);
-    const float values[12] = {1.3f, 4.90f, 3.4f, 1.1f, 2.0f, 7.1f, 0.9f, 8.1f, 3.6f, 2.3f, 1.3f, 0.6f};
-    static int offset = 0;
-    ImGui::PlotLines("graph", values, 12, offset, NULL, FLT_MAX, FLT_MAX, ImVec2((width * RATIO), 60));
-    ImGui::SliderInt("offset", &offset, 0, 12);
+    static float frameTimes[100] = {0};
+    static int frameIndex = 0;
+    frameTimes[frameIndex % 100] = ImGui::GetIO().DeltaTime * 1000.0f; // ms
+    frameIndex++;
+    ImGui::PlotLines("Frame Time (ms)", frameTimes, 100, frameIndex % 100, NULL, 0.0f, 50.0f, ImVec2((width * RATIO), 60));
     ImGui::EndChild();
 }
 void WindowSDL::ITest(){
@@ -318,16 +320,32 @@ void WindowSDL::ITest(){
     ImGui::SetNextWindowSize(Size);
     ImGui::SetNextWindowPos(Pos);
     ImGui::Begin("Control Panel", (bool*)false, ImGuiWindowFlags_NoTitleBar);
+    if (ImGui::CollapsingHeader("INodeOptions")) INodeOptions();
+    if (ImGui::CollapsingHeader("ISimulationOptions")) ISimulationOptions();
+    if (ImGui::CollapsingHeader("Graphing")) IGraph();
+    if (ImGui::BeginTabBar("ControlPanelTabs")) {
+        if (ImGui::BeginTabItem("Scene")) {
+            ISceneInfo();
+            if(selectedNode) INodeTree(selectedNode);
+            IColorOptions();
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("Camera")) {
+            ICameraOptions();
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("File")) {
+            MeshOptions();
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("OpenGL")) {
+            IOpenglOptions();
+            ImGui::EndTabItem();
+        }
 
-    ISceneInfo();
-    ICameraOptions();
-    if(selectedNode) INodeTree(selectedNode);
-    INodeOptions();
-    IOpenglOptions();
-    IColorOptions();
-    ISimulationOptions();
-    IGraph();
-    MeshOptions();
+        ImGui::EndTabBar();
+    }
+    ILog();
     ImGui::End();
 }
 
