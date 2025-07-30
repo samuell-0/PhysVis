@@ -104,7 +104,7 @@ Mesh* LoadOBJ(const char* objPath){
     delete[] _Seen;
     Mesh* mesh = new Mesh(_pos, _normal, _indices, _posCount, _normalCount, _indexCount, GL_UNSIGNED_INT);
     delete[] indices  ;
-    delete[] _indices  ;
+    // delete[] _indices  ;
     delete[] _pos;
     delete[] _normal;
 

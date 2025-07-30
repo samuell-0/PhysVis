@@ -113,12 +113,11 @@ WindowSDL::WindowSDL(bool full_screen){
 void WindowSDL::PollEvents(bool& quit){
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-        ImGui_ImplSDL3_ProcessEvent(&event);
+        if(!MouseCaptured) ImGui_ImplSDL3_ProcessEvent(&event);
         if (event.type == SDL_EVENT_WINDOW_RESIZED) {
             SDL_GetWindowSize(window, &width, &height);
             glViewport(0, 0, width, height);
         }
-        if (event.type == SDL_EVENT_QUIT) quit = true;
 
         else if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_M) {
             MouseCaptured = !MouseCaptured;
@@ -134,7 +133,7 @@ void WindowSDL::PollEvents(bool& quit){
         }
         else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) Dragging = false;
 
-        else if (event.type == SDL_EVENT_MOUSE_MOTION | SDL_EVENT_MOUSE_WHEEL) camera->ProcessEvent(event);
+        else if (event.type == SDL_EVENT_MOUSE_MOTION || SDL_EVENT_MOUSE_WHEEL) camera->ProcessEvent(event);
     }
 }
 void WindowSDL::RenderFrameBuffer() const{
