@@ -2,7 +2,8 @@
 out vec4 FragColor;
 in vec3 Normal;
 in vec3 FragPos;
-in vec3 TexCoord;
+in vec2 TexCoord;
+uniform sampler2D utex;
 uniform vec3 ObjColor;
 uniform vec3 CamPos;
 
@@ -28,11 +29,10 @@ void main(){
     vec3 viewerRay = normalize(CamPos - FragPos);
     vec3 result = vec3(0.0, 0.0, 0.0);
 
-
     for (int i = 0; i < NR_POINT_LIGHTS; ++i){
         result += CalculatePointLighting(pointLights[i], norm, viewerRay, FragPos);
     }
-    FragColor = vec4(result, 1);
+    FragColor = vec4(result, 1) ;//+ texture(utex, TexCoord);
 }
 
 vec3 CalculatePointLighting(PointLight light, vec3 norm, vec3 viewerRay, vec3 fragPos){

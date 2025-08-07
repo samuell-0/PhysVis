@@ -107,6 +107,8 @@ WindowSDL::WindowSDL(bool full_screen){
     defaultShader->setfloat("pointLights[1].linear", 0.027f);
     defaultShader->setfloat("pointLights[1].quadratic", 0.0028f);
 
+    defaultShader->setint("utex", 0);
+
     SDL_ShowWindow(window);
 }
 

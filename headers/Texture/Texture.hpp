@@ -1,7 +1,7 @@
 #pragma once
 #include <glad/glad.h>
 #define STB_IMAGE_IMPLEMENTATION
-#include "Loader/stb_image.h"
+#include "Utility/stb_image.h"
 #include <iostream>
 
 
@@ -22,9 +22,9 @@ public:
         }
 
         GLenum format = GL_RGB;
-        if (nrChannels == 1) format = GL_RED;
-        else if (nrChannels == 3) format = GL_RGB;
-        else if (nrChannels == 4) format = GL_RGBA;
+        if (nrChannels == 1)        format = GL_RED;
+        else if (nrChannels == 3)   format = GL_RGB;
+        else if (nrChannels == 4)   format = GL_RGBA;
 
         glGenTextures(1, &tex);
         glBindTexture(GL_TEXTURE_2D, tex);

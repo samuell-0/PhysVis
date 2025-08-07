@@ -83,6 +83,9 @@ void Shader::setmat4(const char* name, glm::mat4 mat4) const {
 void Shader::setfloat(const char* name, float value) const {
     glUniform1f(glGetUniformLocation(program, name), value);
 }
+void Shader::setint(const char* name, int value) const {
+    glUniform1i(glGetUniformLocation(program, name), value);
+}
 void Shader::check_success(){
     glGetShaderiv(fragmentshader, GL_COMPILE_STATUS, &success);
     if (!success){

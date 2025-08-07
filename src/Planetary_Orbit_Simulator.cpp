@@ -10,6 +10,7 @@
 #include "Camera/Camera.h"
 #include <fstream>
 #include "FileSystem/FileSystem.h"
+#include "Texture/Texture.hpp"
 
 // Rearranged into 8 columns, with a space after every 6 rows
 float vertices[] = {
@@ -67,9 +68,11 @@ int main()
     cube->Pointer(3);
     cube->Pointer(2);
     Mesh* mesh = LoadOBJ("/home/saros/Cpp/Model/16013_Fighter_Jet-USA_v1.obj");
-    SceneNode Node(cube);
-    Node.RecursiveScale(0.1);
+
+    SceneNode Node(mesh);
+    Node.RecursiveScale(0.02);
     win.selectedNode = &Node;
+
 
     bool quit = false;
     SDL_Event e;
