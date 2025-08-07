@@ -26,7 +26,7 @@ public:
     glm::mat4 GetTransform() const;
     void UpdateMovement(const bool* state, float delta) ;
     void ProcessEvent(const SDL_Event& event);
-    
+
     glm::vec3 CamPos;
 private:
     void updateDirection();

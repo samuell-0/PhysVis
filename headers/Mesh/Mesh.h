@@ -25,10 +25,11 @@ private:
 public:
     static Mesh** meshes;
     Mesh(const float* vertices, const int* indices, int count_of_each_vertex_, int posCount, int count_triangles);
+    Mesh(const float* vertices, int count_of_each_vertex_, int posCount);
     template<typename IndexType>
     Mesh(const float* positions, const float* normals, const IndexType* indices, int posCount, int normCount, int idxCount, GLenum indexEnum);
     ~Mesh();
-    void Pointer(GLint size, GLenum type);
+    void Pointer(GLint size);
     void _ElemDraw();
     void _ArrDraw();
     void Draw();

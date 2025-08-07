@@ -58,17 +58,17 @@ float vertices[] = {
 
 int main()
 {
-    // getVertices("/home/saros/Cpp/Model/10716_JetFighter_v2.obj");
     WindowSDL win = WindowSDL();
 
     Camera Cam(glm::vec3(0, 0, 1), glm::vec3(0, 0, -1), glm::vec3(0, 1, 0), win.GetWinowPointer());
 
-    Mesh* cube = new Mesh(vertices, nullptr, 8, 36, 0);
-    cube->Pointer(3, GL_FLOAT);
-    cube->Pointer(3, GL_FLOAT);
-    cube->Pointer(2, GL_FLOAT);
-    Mesh* mesh = LoadGLB("/home/saros/Cpp/Model/Wolf-Blender-2.82a.glb");
-    SceneNode Node(mesh);
+    Mesh* cube = new Mesh(vertices, 8, 36);
+    cube->Pointer(3);
+    cube->Pointer(3);
+    cube->Pointer(2);
+    Mesh* mesh = LoadOBJ("/home/saros/Cpp/Model/16013_Fighter_Jet-USA_v1.obj");
+    SceneNode Node(cube);
+    Node.RecursiveScale(0.1);
     win.selectedNode = &Node;
 
     bool quit = false;

@@ -36,7 +36,6 @@ Mesh::Mesh(const float* positions, const float* normals, const IndexType* indice
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, idxCount * sizeof(IndexType), indices, GL_STATIC_DRAW);
     }
 }
-
 Mesh::Mesh(const float* vertices, const int* indices, int count_of_each_vertex_, 
            int posCount, int count_triangles)
     : index(0), place(0), positionsCount(posCount), indicesCount(count_triangles * 3), _indexEnum(GL_UNSIGNED_INT) {
@@ -46,16 +45,25 @@ Mesh::Mesh(const float* vertices, const int* indices, int count_of_each_vertex_,
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, stride * posCount, vertices, GL_STATIC_DRAW);
 
-    if (indices != nullptr && count_triangles > 0) {
-        glGenBuffers(1, &EBO);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) * count_triangles * 3, indices, GL_STATIC_DRAW);
-    }
+    glGenBuffers(1, &EBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) * count_triangles * 3, indices, GL_STATIC_DRAW);
 
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
 }
+Mesh::Mesh(const float* vertices, int count_of_each_vertex_, 
+           int posCount)
+    : index(0), place(0), positionsCount(posCount), _indexEnum(0) {
+    stride = count_of_each_vertex_ * sizeof(float);
 
+    glGenBuffers(1, &VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(GL_ARRAY_BUFFER, stride * posCount, vertices, GL_STATIC_DRAW);
+
+    glGenVertexArrays(1, &VAO);
+    glBindVertexArray(VAO);
+}
 void Mesh::_ArrDraw() {
     GLenum err;
     while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
@@ -79,11 +87,11 @@ void Mesh::Draw() {
     }
 }
 
-void Mesh::Pointer(GLint size, GLenum type) {
-    glVertexAttribPointer(index, size, type, GL_FALSE, stride, (void*)(uintptr_t)place);
+void Mesh::Pointer(GLint size) {
+    glVertexAttribPointer(index, size, GL_FLOAT, GL_FALSE, stride, (void*)(uintptr_t)place);
     glEnableVertexAttribArray(index);
     index++;
-    place += size * sizeof(type);
+    place += size * sizeof(float);
 }
 
 void Mesh::AddMesh(int index) {
