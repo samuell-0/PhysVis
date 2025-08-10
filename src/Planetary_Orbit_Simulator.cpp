@@ -80,16 +80,19 @@ int main()
     Uint64 last = SDL_GetTicks();
     while (!quit)
     {
-        win.PollEvents(quit);
+
 
         Uint64  now    = SDL_GetTicks();
         float   delta  = (now - last) / 1000.0f;
                 last   = now;
 
         const bool* keys = SDL_GetKeyboardState(nullptr);
+        // win.updateState();
+        win.state = keys;
 
-        Cam.UpdateMovement(keys, delta);
-
+        Cam.UpdateMovement(delta);// we have to talk about delta.
+        win.PollEvents(quit);
+        
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         Shader::shaders[0]->setmat4("transform", Cam.GetTransform());

@@ -9,29 +9,50 @@
 
 class EulerAngle;
 class Quaternion;
-// Class to represent a 3D vector
 class EulerAngle {
-public:
-    float heading;   // Rotation around the Y-axis
-        float pitch;    // Rotation around the X-axis
-            float bank;     // Rotation around the Z-axis
-    
-    EulerAngle(float heading, float pitch, float bank);
-    EulerAngle(glm::mat4 rotationMatrix);
-    EulerAngle(Quaternion quaternion);
+    public:
+        float heading;   // Rotation around the Y-axis
+            float pitch;    // Rotation around the X-axis
+                float bank;     // Rotation around the Z-axis
+        
+        EulerAngle(float heading, float pitch, float bank);
+        EulerAngle(glm::mat4 rotationMatrix);
+        EulerAngle(Quaternion quaternion);
 };
 
-// Class to represent a quaternion, which is used for 3D rotations
 class Quaternion {
-public:
-    float x;  // X component of the quaternion
-    float y;  // Y component of the quaternion
-    float z;  // Z component of the quaternion
-    float w;  // W component of the quaternion
+    public:
+        float x;
+        float y;
+        float z;
+        float w;
 
-    Quaternion(float x, float y, float z, float w);
-    Quaternion(EulerAngle eulerAngle);
-    Quaternion(glm::mat4 rotationMatrix);
+        Quaternion(float x, float y, float z, float w);
+        Quaternion(EulerAngle eulerAngle);
+        Quaternion(glm::mat4 rotationMatrix);
+        Quaternion(glm::vec3 vec);
+        
+        glm::mat3  ToMatrix() const;
+        
+        void       operator-() const;
+        Quaternion Inverse() const; // Inverse of the quaternion
+        Quaternion Exp() const; // Exponential of the quaternion
+        Quaternion Log() const; // Logarithm of the quaternion
+        Quaternion operator+(const Quaternion& other) const; // Quaternion addition
+        Quaternion operator*(const Quaternion& other) const; // Quaternion dot product
+        Quaternion operator*(const float scalar) const;      // Quaternion scalar multiplication
+        Quaternion operator&(const Quaternion& other) const; // Quaternion cross product
+        Quaternion operator-(const Quaternion& other) const; // Quaternion Difference
+        Quaternion Conjugate() const; // Conjugate of the quaternion
 
-    // Convertion staff
+        Quaternion Slerp(const Quaternion& other, float t) const; // Spherical linear interpolation
+        Quaternion Nlerp(const Quaternion& other, float t) const; // Normalized linear interpolation
+        Quaternion Lerp(const Quaternion& other, float t) const;  // Linear interpolation
+        glm::vec3  Rotate(const glm::vec3& vec) const; // Rotate a vector by the quaternion
+        glm::mat4  ToMat4() const; // Convert quaternion to a 4x4 matrix
+        EulerAngle ToEuler() const; // Convert quaternion to Euler angles
+        float      Length() const; // Calculate the length of the quaternion
+        Quaternion Normalize() const; // Normalize the quaternion
+
+
 };

@@ -2,7 +2,8 @@
 #include "Camera.h"
 
 Camera::Camera(const glm::vec3 &camPos, const glm::vec3 &target, const glm::vec3 &up, WindowSDL *win)
-    : CamPos(camPos), TarPos(glm::normalize(target)), Up(up), window(win)
+    : CamPos(camPos), TarPos(glm::normalize(target)), Up(up), window(win), 
+      orientation(Quaternion(1.0, 0.0, 0.0, 0.0))
 {
     aspect = win->GetWidth() / win->GetHeight();
     updateDirection();
@@ -12,6 +13,7 @@ Camera::Camera(const glm::vec3 &camPos, const glm::vec3 &target, const glm::vec3
 // Process SDL events for camera control
 void Camera::ProcessEvent(const SDL_Event &event)
 {
+    
     switch (event.type)
     {
     case SDL_EVENT_MOUSE_WHEEL:
@@ -25,32 +27,35 @@ void Camera::ProcessEvent(const SDL_Event &event)
             pitch -= event.motion.yrel * sensitivity;
             pitch = glm::clamp(pitch, -89.0f, 89.0f);
         }
-        updateDirection();
         break;
-
+    case SDL_EVENT_KEY_DOWN:
+        if (window->state[SDL_SCANCODE_A]){}
+        if (window->state[SDL_SCANCODE_D]){}
     default:
         break;
     }
+    updateDirection();
 }
 
 // Update camera movement using SDL3's keyboard state (bool array)
-void Camera::UpdateMovement(const bool *state, float delta)
+void Camera::UpdateMovement(float delta)
 {
+    bool const* state = window->state; // Get the current keyboard state
     glm::vec3 front = glm::normalize(TarPos);
     glm::vec3 right = glm::normalize(glm::cross(front, Up));
 
-    if (state[SDL_SCANCODE_A] || state[SDL_SCANCODE_LEFT])
+    if (state[SDL_SCANCODE_LEFT])
         CamPos -= right * CamSpeed * delta;
-    if (state[SDL_SCANCODE_D] || state[SDL_SCANCODE_RIGHT])
+    if (state[SDL_SCANCODE_RIGHT])
         CamPos += right * CamSpeed * delta;
-    if (state[SDL_SCANCODE_W])
-        CamPos += front * CamSpeed * delta;
-    if (state[SDL_SCANCODE_S])
-        CamPos -= front * CamSpeed * delta;
     if (state[SDL_SCANCODE_UP])
         CamPos = CamPos + CamSpeed * delta * Up;
     if (state[SDL_SCANCODE_DOWN])
         CamPos = CamPos - CamSpeed * delta * Up;
+    if (state[SDL_SCANCODE_W])
+        CamPos += front * CamSpeed * delta;
+    if (state[SDL_SCANCODE_S])
+        CamPos -= front * CamSpeed * delta;
     if (state[SDL_SCANCODE_ESCAPE] || state[SDL_SCANCODE_Q])
         exit(0);
 }
@@ -62,14 +67,10 @@ glm::mat4 Camera::GetTransform() const
 
 void Camera::updateDirection()
 {
+    TarPos = TarPos * orientation.ToMatrix();
+    Up = Up * orientation.ToMatrix();
 
-    TarPos.z = -cos(glm::radians(yaw)) * cos(glm::radians(pitch));
-    TarPos.y = -sin(glm::radians(pitch));
-    TarPos.x = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
-
-    // TarPos.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
-    // TarPos.y = sin(glm::radians(pitch));
-    // TarPos.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
     TarPos = glm::normalize(TarPos);
+    Up = glm::normalize(Up);
 }
 

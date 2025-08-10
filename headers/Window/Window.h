@@ -33,6 +33,7 @@ private:
 public:
     bool MouseCaptured = false;
     bool Dragging = false;
+    bool const* state = nullptr; // Pointer to the state of the keys, used for event handling
     SceneNode* selectedNode = nullptr;
 
     WindowSDL(bool full_screen = true);
@@ -47,6 +48,8 @@ public:
     float GetWidth() const{ return width; }
 
     float GetHeight()const{ return height; }
+
+    // void updateState();
 
     void IInit() const;
     void IRender() const;

@@ -112,32 +112,58 @@ WindowSDL::WindowSDL(bool full_screen){
     SDL_ShowWindow(window);
 }
 
-void WindowSDL::PollEvents(bool& quit){
+void WindowSDL::PollEvents(bool& quit) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-        if(!MouseCaptured) ImGui_ImplSDL3_ProcessEvent(&event);
-        if (event.type == SDL_EVENT_WINDOW_RESIZED) {
-            SDL_GetWindowSize(window, &width, &height);
-            glViewport(0, 0, width, height);
+        if (!MouseCaptured) ImGui_ImplSDL3_ProcessEvent(&event);
+
+        switch (event.type) {
+            case SDL_EVENT_WINDOW_RESIZED:
+                SDL_GetWindowSize(window, &width, &height);
+                glViewport(0, 0, width, height);
+                break;
+
+            case SDL_EVENT_KEY_DOWN:
+                if (state[SDL_SCANCODE_M]) {
+                    MouseCaptured = !MouseCaptured;
+                    SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), MouseCaptured);
+                }
+                if (state[SDL_SCANCODE_BACKSPACE] && selectedNode->parentNode) {
+                    selectedNode = selectedNode->parentNode;
+                }
+                break;
+
+            case SDL_EVENT_QUIT:
+                quit = true;
+                break;
+
+            case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                if (event.button.button == SDL_BUTTON_LEFT) {
+                    Dragging = true;
+                    if (event.button.clicks == 2) selectedNode = ExtractNode(event.button.x, event.button.y);
+                }
+                break;
+
+            case SDL_EVENT_MOUSE_BUTTON_UP:
+                if (event.button.button == SDL_BUTTON_LEFT) Dragging = false;
+                break;
+
+            // case SDL_EVENT_MOUSE_MOTION:
+            // case SDL_EVENT_MOUSE_WHEEL:
+            //     camera->ProcessEvent(event);
+            //     break;
+            default:
+                break;
         }
-
-        else if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_M) {
-            MouseCaptured = !MouseCaptured;
-            SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), MouseCaptured);
-        }
-        else if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_BACKSPACE && selectedNode->parentNode) selectedNode = selectedNode->parentNode;
-
-        else if(ImGui::IsMouseHoveringRect(ImVec2((1 - RATIO) * width, 0), ImVec2(width - 5, height-5), false)) break;
-
-        else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT){
-            Dragging = true;
-            if (event.button.clicks == 2) selectedNode = ExtractNode(event.button.x, event.button.y);
-        }
-        else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_LEFT) Dragging = false;
-
-        else if (event.type == SDL_EVENT_MOUSE_MOTION || SDL_EVENT_MOUSE_WHEEL) camera->ProcessEvent(event);
+        if (ImGui::IsMouseHoveringRect(ImVec2((1 - RATIO) * width, 0), ImVec2(width - 5, height-5), false))
+            break;
+        else camera->ProcessEvent(event);
+        if (ImGui::IsMouseHoveringRect(ImVec2(0, 0), ImVec2((1 - RATIO) * width, height-5), false))// no clue what this does
+            INodeTree(selectedNode, ImGuiTreeNodeFlags_SpanAvailWidth);
     }
+    camera->updateDirection();
 }
+
 void WindowSDL::RenderFrameBuffer() const{
     
     glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
@@ -350,3 +376,7 @@ void WindowSDL::ITest(){
     ImGui::End();
 }
 
+// void WindowSDL::updateState() {
+//     // Update the state pointer to the current keyboard state
+//     state = SDL_GetKeyboardState(nullptr);
+// }
