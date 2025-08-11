@@ -12,7 +12,7 @@
 #include "FileSystem/FileSystem.h"
 #include "Texture/Texture.hpp"
 
-// Rearranged into 8 columns, with a space after every 6 rows
+// Vertex data remains unchanged
 float vertices[] = {
     -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
      0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
@@ -57,28 +57,23 @@ float vertices[] = {
     -0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
 };
 
-int main()
-{
+int main() {
     WindowSDL win = WindowSDL();
+    // Initialize camera with position and default orientation looking along -Z
     Camera Cam(glm::vec3(0, 0, 1), &win);
     win.SetCamera(&Cam);
-    // Mesh* cube = new Mesh(vertices, 8, 36);
-    // cube->Pointer(3);
-    // cube->Pointer(3);
-    // cube->Pointer(2);
-    // Mesh* mesh = LoadOBJ("/home/saros/Cpp/Model/16013_Fighter_Jet-USA_v1.obj");
+    Mesh* cube = new Mesh(vertices, 8, 36);
+    cube->Pointer(3);
+    cube->Pointer(3);
+    cube->Pointer(2);
 
-    // SceneNode Node(mesh);
-    // Node.RecursiveScale(0.02);
+    SceneNode Node("sam", cube);
+    Node.RecursiveScale(0.2);
     // win.selectedNode = &Node;
 
-
     bool quit = false;
-    SDL_Event e;
     glClearColor(0.0f, 0.0f, 0.0f, 1.0);
-    Uint64 last = SDL_GetTicks();
-    while (!quit)
-    {
+    while (!quit) {
 
         win.PollEvents(quit);
 
@@ -86,11 +81,11 @@ int main()
 
         Shader::shaders[0]->setmat4("transform", Cam.GetTransform());
         Shader::shaders[0]->setfloatv3("CamPos", Cam.CamPos);
-        
+
         win.Draw();
     }
-    // delete mesh;
-    // delete cube;
-    win.Close();
-}
 
+    delete cube;
+    win.Close();
+    return 0;
+}

@@ -13,6 +13,7 @@
 #define RATIO 0.2
 class Camera;
 class SceneNode;
+
 class WindowSDL {
 private:
     unsigned int pickingFBO;
@@ -23,18 +24,17 @@ private:
     int width{}, height{};
     glm::vec3 backGroundColor = glm::vec3(0, 0, 0);
     Camera* camera = nullptr;
-    float mouse_x;
-    float mouse_y;
     Shader* pickerShader;
     void INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow |
                                                                 ImGuiTreeNodeFlags_OpenOnDoubleClick | 
                                                                 ImGuiTreeNodeFlags_SpanAvailWidth);
 
 public:
-    bool MouseCaptured = false;
-    bool Dragging = false;
-    bool const* state = nullptr; // Pointer to the state of the keys, used for event handling
-    SceneNode* selectedNode = nullptr;
+    float deltaTime;
+    bool MouseCaptured;
+    bool Dragging;
+    bool const* state; // Pointer to the state of the keys, used for event handling
+    SceneNode* selectedNode;;
 
     WindowSDL(bool full_screen = true);
     void PollEvents(bool& quit);

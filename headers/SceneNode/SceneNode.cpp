@@ -8,8 +8,12 @@ SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::v
     if(parentNode) parentNode->AddChild(this);
 }
 
-SceneNode::~SceneNode(){// why do we use void here tho?!
-    for (int i = 0; i < childrenCount; ++i) delete children[i];
+// SceneNode::~SceneNode(){// why do we use void here tho?!
+//     for (int i = 0; i < childrenCount; ++i) delete children[i];
+// }
+SceneNode* SceneNode::getRootNode() {
+    static SceneNode rootNode("Root Node", NULL, nullptr);
+    return &rootNode;
 }
 void SceneNode::pDraw(glm::vec3 c) const{
     for (int i = 0; i < childrenCount; ++i){
@@ -87,7 +91,6 @@ glm::vec3 SceneNode::GetEncodedColor() const{
         g = ((id >> 8) & 0xFF) / 255.0f;
         b = (id & 0xFF) / 255.0f;
     }
-    std::cout << "bbb" << r << g << b << std::endl;
     return glm::vec3(r, g, b);
 }
 int SceneNode::DecodeColor(int r, int g, int b){

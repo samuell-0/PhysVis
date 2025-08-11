@@ -90,16 +90,16 @@ void Shader::check_success(){
     glGetShaderiv(fragmentshader, GL_COMPILE_STATUS, &success);
     if (!success){
         glGetShaderInfoLog(fragmentshader, 512, NULL, InfoLog);
-        std::cout << "fragment complation failed: \n" << InfoLog << std::endl;
+        std::cout << "\nfragment complation failed: \n" << InfoLog << std::endl;
     }
     glGetShaderiv(vertexshader, GL_COMPILE_STATUS, &success);
     if (!success){
         glGetShaderInfoLog(vertexshader, 512, NULL, InfoLog);
-        std::cout << "vertex complation failed: \n" << InfoLog << std::endl;
+        std::cout << "\nvertex complation failed: \n" << InfoLog << std::endl;
     }
     glGetProgramiv(program, GL_LINK_STATUS, &success);
     if (!success){
         glGetProgramInfoLog(program, 512, NULL, InfoLog);
-        std::cout << "program linking failed: \n" << InfoLog << std::endl;
+        std::cout << "\nprogram linking failed: \n" << InfoLog << std::endl;
     }
 }

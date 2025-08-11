@@ -1,7 +1,7 @@
 
 #include "Window/Window.h"
 
-WindowSDL::WindowSDL(bool full_screen){
+WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), Dragging(false), state(nullptr){
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
     {
         printf("Error: SDL_Init(): %s\n", SDL_GetError());
@@ -109,6 +109,11 @@ WindowSDL::WindowSDL(bool full_screen){
 }
 
 void WindowSDL::PollEvents(bool& quit) {
+    static Uint64 last = SDL_GetTicks(); // Static to persist between calls
+    Uint64 now = SDL_GetTicks();
+    deltaTime = (now - last) / 1000.0f; // Convert to seconds for consistency
+    last = now;
+    
     state = SDL_GetKeyboardState(nullptr);
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -140,7 +145,7 @@ void WindowSDL::PollEvents(bool& quit) {
             case SDL_EVENT_MOUSE_BUTTON_DOWN:
                 if (event.button.button == SDL_BUTTON_LEFT) {
                     Dragging = true;
-                    if (event.button.clicks == 2) selectedNode = ExtractNode(event.button.x, event.button.y);
+                    // if (event.button.clicks == 2) selectedNode = ExtractNode(event.button.x, event.button.y);
                 }
                 break;
 
@@ -152,7 +157,8 @@ void WindowSDL::PollEvents(bool& quit) {
                 break;
         }
         if (ImGui::IsMouseHoveringRect(ImVec2((1 - RATIO) * width, 0), ImVec2(width - 5, height-5), false)) break;
-        else if(camera) camera->ProcessEvent(event);
+        // else if(camera) camera->ProcessEvent(event);
+        camera->ProcessEvent(event);
         // if (ImGui::IsMouseHoveringRect(ImVec2(0, 0), ImVec2((1 - RATIO) * width, height-5), false)) INodeTree(selectedNode, ImGuiTreeNodeFlags_SpanAvailWidth);
     } // FIXME: there should be a function "updateDirection" in Camera class to update TarPos and Up based on the orientation PERFRAME.
 }
@@ -192,6 +198,11 @@ void WindowSDL::Draw(){
 }
 
 void WindowSDL::Close() {
+    if (pickerShader) delete pickerShader;
+    if (Shader::shaders[0]) delete Shader::shaders[0];
+    glDeleteFramebuffers(1, &pickingFBO);
+    glDeleteTextures(1, &pickingTexture);
+    glDeleteRenderbuffers(1, &depthRBO);
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
@@ -199,7 +210,6 @@ void WindowSDL::Close() {
     if (window) SDL_DestroyWindow(window);
     SDL_Quit();
 }
-
 void WindowSDL::IInit() const{
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
