@@ -6,11 +6,12 @@
 #include "Shader/Shader.h"
 #define MAX_CHILDREN_COUNT 10
 class SceneNode{
+
     protected:
         glm::mat4 model; //a private matrix used to trasform in local space
         glm::mat4 worldTransform; // the matrix the same as the parent node
         glm::vec3 color;
-        glm::vec3 modalScale;        
+        glm::vec3 modalScale;
     public:
         int id;
         bool selected;
@@ -20,8 +21,13 @@ class SceneNode{
         int childrenCount;
         const char* label;
 
-        SceneNode(Mesh* mesh_ = NULL, glm::vec3 color_ = glm::vec4(1, 1, 1, 1), const char* label_ = "name me");
+        SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, SceneNode* parent_ = getRootNode(), glm::vec3 color_ = glm::vec4(1, 1, 1, 1));
         ~SceneNode();
+        static SceneNode* getRootNode() {
+            std::cout << "\nhere";
+            static SceneNode rootNode("Root Node", NULL, nullptr);
+            return &rootNode;
+        }
         void Update(int index = 0);
         void _Draw(int shader_index = 0);
         void pDraw(glm::vec3 c) const;

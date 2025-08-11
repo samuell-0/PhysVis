@@ -89,12 +89,6 @@ WindowSDL::WindowSDL(bool full_screen){
     Shader* defaultShader = new Shader("/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     Shader::shaders[0] = defaultShader;
     Shader::Use(0);
-    glm::vec3 pointLightPositions[4] = {
-    glm::vec3( 0.7f, 0.2f, 2.0f),
-    glm::vec3( 2.3f, -3.3f, -4.0f),
-    glm::vec3(-4.0f, 2.0f, -12.0f),
-    glm::vec3( 0.0f, 0.0f, -3.0f)
-    };
     defaultShader->setfloatv3("pointLights[0].lightPos", 0.7f, 0.2f, 2.0f);
     defaultShader->setfloatv3("pointLights[0].lightColor", 1, 1, 1);
     defaultShader->setfloat("pointLights[0].constant", 1.0f);
@@ -109,10 +103,13 @@ WindowSDL::WindowSDL(bool full_screen){
 
     defaultShader->setint("utex", 0);
 
+    selectedNode = SceneNode::getRootNode();// parent of all
+
     SDL_ShowWindow(window);
 }
 
 void WindowSDL::PollEvents(bool& quit) {
+    state = SDL_GetKeyboardState(nullptr);
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         if (!MouseCaptured) ImGui_ImplSDL3_ProcessEvent(&event);
@@ -131,6 +128,9 @@ void WindowSDL::PollEvents(bool& quit) {
                 if (state[SDL_SCANCODE_BACKSPACE] && selectedNode->parentNode) {
                     selectedNode = selectedNode->parentNode;
                 }
+                if (state[SDL_SCANCODE_ESCAPE]) {
+                    quit = true;
+                }
                 break;
 
             case SDL_EVENT_QUIT:
@@ -148,20 +148,13 @@ void WindowSDL::PollEvents(bool& quit) {
                 if (event.button.button == SDL_BUTTON_LEFT) Dragging = false;
                 break;
 
-            // case SDL_EVENT_MOUSE_MOTION:
-            // case SDL_EVENT_MOUSE_WHEEL:
-            //     camera->ProcessEvent(event);
-            //     break;
             default:
                 break;
         }
-        if (ImGui::IsMouseHoveringRect(ImVec2((1 - RATIO) * width, 0), ImVec2(width - 5, height-5), false))
-            break;
-        else camera->ProcessEvent(event);
-        if (ImGui::IsMouseHoveringRect(ImVec2(0, 0), ImVec2((1 - RATIO) * width, height-5), false))// no clue what this does
-            INodeTree(selectedNode, ImGuiTreeNodeFlags_SpanAvailWidth);
-    }
-    camera->updateDirection();
+        if (ImGui::IsMouseHoveringRect(ImVec2((1 - RATIO) * width, 0), ImVec2(width - 5, height-5), false)) break;
+        else if(camera) camera->ProcessEvent(event);
+        // if (ImGui::IsMouseHoveringRect(ImVec2(0, 0), ImVec2((1 - RATIO) * width, height-5), false)) INodeTree(selectedNode, ImGuiTreeNodeFlags_SpanAvailWidth);
+    } // FIXME: there should be a function "updateDirection" in Camera class to update TarPos and Up based on the orientation PERFRAME.
 }
 
 void WindowSDL::RenderFrameBuffer() const{
@@ -169,7 +162,7 @@ void WindowSDL::RenderFrameBuffer() const{
     glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
     glViewport(0, 0, width, height);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    Shader::Use(MAX_SHADER_COUNT-1);
+    Shader::Use(MAX_SHADER_COUNT - 1);
     pickerShader->setmat4("transform", camera->GetTransform());
     selectedNode->pDraw();
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -186,8 +179,8 @@ SceneNode* WindowSDL::ExtractNode(float x, float y) const {
     if (index > selectedNode->childrenCount){ // FIXME: Should be better than this. we should consider the background color also.
         return selectedNode;                  // Also this have a limit of 255*255*255 = 16 581 375 per parnt node. This implmentation by scene graphs is better than plane objects by the object capacity.
     }
-    std::cout << "this: " << selectedNode->label << " which: " << selectedNode->children[index]->label << " color: " << static_cast<int>(pixel[0]) << static_cast<int>(pixel[1]) << static_cast<int>(pixel[2]) << std::endl;
-    return selectedNode->children[index];
+    // std::cout << "this: " << selectedNode->label << " which: " << selectedNode->children[index]->label << " color: " << static_cast<int>(pixel[0]) << static_cast<int>(pixel[1]) << static_cast<int>(pixel[2]) << std::endl;
+    return selectedNode;//selectedNode->children[index];
 }
 
 void WindowSDL::Draw(){
@@ -220,7 +213,7 @@ void WindowSDL::IRender() const{
 
 void WindowSDL::ISceneInfo() const{
     ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
-    ImGui::Text("Number of objects: %d", selectedNode->childrenCount);
+    if (selectedNode) ImGui::Text("Number of objects: %d", selectedNode->childrenCount);
 }
 
 void WindowSDL::ICameraOptions(){
@@ -375,8 +368,3 @@ void WindowSDL::ITest(){
     ILog();
     ImGui::End();
 }
-
-// void WindowSDL::updateState() {
-//     // Update the state pointer to the current keyboard state
-//     state = SDL_GetKeyboardState(nullptr);
-// }

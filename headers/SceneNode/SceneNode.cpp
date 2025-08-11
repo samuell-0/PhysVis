@@ -1,20 +1,13 @@
 #include "SceneNode.h"
 #include <iostream>
 #include <functional>
-SceneNode::SceneNode(Mesh* mesh_, glm::vec3 color_, const char* label_){
-    mesh            = mesh_;
-    color           = color_;
-    parentNode      = nullptr;
-    label           = label_;
-    modalScale      = glm::vec3(1, 1, 1);
-    worldTransform  = glm::mat4(1);
-    model           = glm::mat4(1);
-    childrenCount   = 0;
-    selected   = true;
+SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::vec3 color_): mesh(mesh_), color(color_), parentNode(parent_), label(label_), childrenCount(0), modalScale(glm::vec3(1, 1, 1)), worldTransform(glm::mat4(1)), model(glm::mat4(1)), selected(true) {
     for (int i = 0; i < MAX_CHILDREN_COUNT; ++i){
         children[i] = nullptr;
     }
+    if(parentNode) parentNode->AddChild(this);
 }
+
 SceneNode::~SceneNode(){// why do we use void here tho?!
     for (int i = 0; i < childrenCount; ++i) delete children[i];
 }

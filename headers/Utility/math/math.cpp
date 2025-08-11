@@ -5,8 +5,7 @@ EulerAngle::EulerAngle(float heading, float pitch, float bank)
 EulerAngle::EulerAngle(glm::mat4 rotationMatrix){}
 EulerAngle::EulerAngle(Quaternion quaternion) {}
 
-Quaternion::Quaternion(float x, float y, float z, float w)
-    : x(x), y(y), z(z), w(w) {}
+Quaternion::Quaternion(float x, float y, float z, float w){}
 Quaternion::Quaternion(EulerAngle eulerAngle) {}
 Quaternion::Quaternion(glm::mat4 rotationMatrix) {}
 Quaternion::Quaternion(glm::vec3 vec){}

@@ -42,7 +42,7 @@ public:
     SceneNode* ExtractNode(float x, float y) const;
     void SetCamera(Camera* cam){camera = cam;}
     void Draw();
-    WindowSDL* GetWinowPointer() {return this;}
+    WindowSDL* GetWindowPointer() {return this;}
     SDL_Window* GetNativeWindow() const { return window; }
 
     float GetWidth() const{ return width; }
@@ -65,7 +65,4 @@ public:
     void ILog() const;
     void ITest();
     void Close();
-
-    // std::function<void(const SDL_Event&, bool&)> userEventHandler;
-
 };

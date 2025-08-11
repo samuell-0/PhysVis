@@ -22,12 +22,11 @@ class EulerAngle {
 
 class Quaternion {
     public:
-        float x;
-        float y;
-        float z;
+        glm::vec3 v;
         float w;
 
         Quaternion(float x, float y, float z, float w);
+        Quaternion(glm::vec3 _v, float w);
         Quaternion(EulerAngle eulerAngle);
         Quaternion(glm::mat4 rotationMatrix);
         Quaternion(glm::vec3 vec);
