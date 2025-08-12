@@ -37,7 +37,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     auto& io = ImGui::GetIO(); (void)io;
-    // io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
     ImGui::StyleColorsDark();
 
@@ -154,11 +154,8 @@ void WindowSDL::PollEvents(bool& quit) {
             default:
                 break;
         }
-        if (ImGui::IsMouseHoveringRect(ImVec2((1 - RATIO) * width, 0), ImVec2(width - 5, height-5), false)) break;
-        // else if(camera) camera->ProcessEvent(event);
-        camera->ProcessEvent(event);
-        // if (ImGui::IsMouseHoveringRect(ImVec2(0, 0), ImVec2((1 - RATIO) * width, height-5), false)) INodeTree(selectedNode, ImGuiTreeNodeFlags_SpanAvailWidth);
-    } // FIXME: there should be a function "updateDirection" in Camera class to update TarPos and Up based on the orientation PERFRAME.
+        if (!ImGui::GetIO().WantCaptureKeyboard) camera->ProcessEvent(event);
+    }
 }
 
 void WindowSDL::RenderFrameBuffer() const{
@@ -222,15 +219,14 @@ void WindowSDL::IRender() const{
 }
 
 void WindowSDL::ISceneInfo() const {
-    // Scene Overview
     if (ImGui::CollapsingHeader("Scene Overview", ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::Text("FPS: %.1f (Frame Time: %.2f ms)", ImGui::GetIO().Framerate, 1000.0f / ImGui::GetIO().Framerate);
         ImGui::Text("Selected Node: %s", selectedNode ? selectedNode->label : "None");
 
-        // Scene stats
         int totalNodes = 0;
         int totalMeshes = 0;
-        auto countNodes = [](SceneNode* node, int& nodes, int& meshes, auto& countNodesRef) -> void {
+        //so this is a recursive lambda function....
+        auto countNodes = [](SceneNode* node, int& nodes, int& meshes, auto& countNodesRef) -> void {// what kind of wizardery is this!!
             if (!node) return;
             nodes++;
             if (node->mesh) meshes++;
@@ -241,15 +237,6 @@ void WindowSDL::ISceneInfo() const {
         countNodes(SceneNode::getRootNode(), totalNodes, totalMeshes, countNodes);
         ImGui::Text("N Nodes: %d", totalNodes);
         ImGui::Text("N Meshes: %d", totalMeshes);
-
-        // Prototype: Toggle wireframe mode
-        static bool wireframe = false;
-        if (ImGui::Checkbox("Wireframe Mode", &wireframe)) {
-            glPolygonMode(GL_FRONT_AND_BACK, wireframe ? GL_LINE : GL_FILL);
-        }
-        if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Toggles wireframe rendering for all meshes.");
-        }
     }
 
     // Scene Hierarchy
@@ -262,6 +249,7 @@ void WindowSDL::ISceneInfo() const {
 
             bool open = ImGui::TreeNodeEx(node->label, flags);
             if (ImGui::IsItemClicked()) {
+                // node->selected = !node->selected;
                 // selectedNode = node; // Update selected node
             }
             // Prototype: Drag-and-drop to reparent
@@ -274,16 +262,17 @@ void WindowSDL::ISceneInfo() const {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SceneNode")) {
                     SceneNode* draggedNode = *(SceneNode**)payload->Data;
                     if (draggedNode != node && draggedNode->parentNode != node) {
-                        // Remove from old parent
                         if (draggedNode->parentNode) {
+                            // Remove from old parent and rearrange
                             for (int i = 0; i < draggedNode->parentNode->childrenCount; ++i) {
                                 if (draggedNode->parentNode->children[i] == draggedNode) {
                                     draggedNode->parentNode->children[i] = nullptr;
-                                    draggedNode->parentNode->childrenCount--;
-                                    for (int j = i; j < draggedNode->parentNode->childrenCount; ++j) {
-                                        draggedNode->parentNode->children[j] = draggedNode->parentNode->children[j + 1];
-                                        draggedNode->parentNode->children[j]->id = j;
-                                    }
+                                    // TAKEANOTE: and that, ladies and gentlemen, is how you compact an array!
+                                    int insertPos = 0;
+                                    for (int i = 0; i < draggedNode->parentNode->childrenCount; ++i) 
+                                        if (draggedNode->parentNode->children[i] != nullptr)
+                                            draggedNode->parentNode->children[insertPos] = draggedNode->parentNode->children[i];
+                                    draggedNode->parentNode->children[insertPos + 1] = nullptr;
                                     break;
                                 }
                             }
@@ -341,8 +330,7 @@ void WindowSDL::ICameraOptions() {
     // Camera Selection
     static int item_current = 0;
     const char* items[] = { "Camera 1 (Default)", "Camera 2 (Overhead)", "Camera 3 (Side View)" };
-    if (ImGui::Combo("Select Camera Preset", &item_current, items, IM_ARRAYSIZE(items))) {
-        // Prototype: Switch camera presets based on selection
+    if (ImGui::Combo("Select Camera", &item_current, items, IM_ARRAYSIZE(items))) {
         switch (item_current) {
         case 0:
             camera->CamPos = glm::vec3(0.0f, 0.0f, 5.0f);
@@ -385,12 +373,12 @@ void WindowSDL::ICameraOptions() {
         // Prototype: Euler angles for orientation (converted to quaternion)
         static glm::vec3 eulerAngles(0.0f); // yaw, pitch, roll
         ImGui::DragFloat3("Euler Angles (Yaw/Pitch/Roll)", glm::value_ptr(eulerAngles), 1.0f, -180.0f, 180.0f);
-        if (ImGui::Button("Apply Euler Angles")) {
+        if (ImGui::Button("Apply Euler Angles", ImVec2(40, 20))) {
             camera->orientation = glm::quat(glm::radians(eulerAngles));
             camera->UpdateOrientationVectors();
         }
         ImGui::SameLine();
-        if (ImGui::Button("Reset Orientation")) {
+        if (ImGui::Button("Reset Orientation", ImVec2(40, 20))) {
             eulerAngles = glm::vec3(0.0f);
             camera->orientation = glm::quatLookAt(glm::vec3(0, 0, -1), glm::vec3(0, 1, 0));
             camera->UpdateOrientationVectors();
@@ -428,7 +416,7 @@ void WindowSDL::ICameraOptions() {
     }
 
     // Utility Buttons
-    if (ImGui::Button("Reset All to Defaults")) {
+    if (ImGui::Button("Reset All to Defaults", ImVec2(40, 20))) {
         camera->sensitivity = 0.5f;
         camera->fov = 45.0f;
         camera->clampFov = true;
@@ -441,7 +429,7 @@ void WindowSDL::ICameraOptions() {
     }
 
     ImGui::SameLine();
-    if (ImGui::Button("Randomize Position (Fun Prototype)")) {
+    if (ImGui::Button("Randomize Position (Fun Prototype)", ImVec2(40, 20))) {
         camera->CamPos = glm::vec3(rand() % 20 - 10, rand() % 20 - 10, rand() % 20 - 10);
     }
 
@@ -450,50 +438,50 @@ void WindowSDL::ICameraOptions() {
         ImGui::SetTooltip("Randomly moves the camera for testing!");
     }
 }
-void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
-    if (node->selected) flags |= flags;  
+// void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
+//     if (node->selected) flags |= flags;  
 
-    bool opened = ImGui::TreeNodeEx(node->label, flags);
-    if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())node->_ChangeSelectedState(!node->selected);
-    ImGui::SameLine();
-    if (ImGui::BeginPopupContextItem(node->label)) {
-        if (ImGui::MenuItem("Add Child")) {
-            // Add a new child node
-        }
-        if (ImGui::MenuItem("Delete")) {
-            // Delete the node
-        }
-        ImGui::EndPopup();
-    }
-    if (node->selected)
-        ImGui::TextColored(ImVec4(0.2f, 1.0f, 0.2f, 1.0f), "[*]");
-    else
-        ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 0.7f), "[ ]");
+//     bool opened = ImGui::TreeNodeEx(node->label, flags);
+//     if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())node->_ChangeSelectedState(!node->selected);
+//     ImGui::SameLine();
+//     if (ImGui::BeginPopupContextItem(node->label)) {
+//         if (ImGui::MenuItem("Add Child")) {
+//             // Add a new child node
+//         }
+//         if (ImGui::MenuItem("Delete")) {
+//             // Delete the node
+//         }
+//         ImGui::EndPopup();
+//     }
+//     if (node->selected)
+//         ImGui::TextColored(ImVec4(0.2f, 1.0f, 0.2f, 1.0f), "[*]");
+//     else
+//         ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 0.7f), "[ ]");
 
-    if (opened){
-        for (int i = 0; i < node->childrenCount; ++i){
-            SceneNode* child = node->children[i];
-            if (child->childrenCount != 0) INodeTree(child);
-            else ImGui::Checkbox(child->label, &child->selected);
-        }
-        ImGui::TreePop();
-    }
+//     if (opened){
+//         for (int i = 0; i < node->childrenCount; ++i){
+//             SceneNode* child = node->children[i];
+//             if (child->childrenCount != 0) INodeTree(child);
+//             else ImGui::Checkbox(child->label, &child->selected);
+//         }
+//         ImGui::TreePop();
+//     }
 
-}
+// }
 void WindowSDL::MeshOptions(){
     static int item_current = 0;
     const char* items[] = { "Mesh 1", "Mesh 2", "Mesh 3" };
     ImGui::Combo("Select Mesh", &item_current, items, IM_ARRAYSIZE(items));
 
-    ImGui::BeginChild("mesh info", ImVec2((width * RATIO) - 100, 65));
+    ImGui::BeginChild("mesh info", ImVec2((width * RATIO) - 100, 65), ImGuiChildFlags_AutoResizeX);
     ImGui::Text("Here goes mesh info: ");
     ImGui::EndChild();
 
-    ImGui::SameLine((width * RATIO) - 90, 1);
+    ImGui::SameLine();
     ImGui::BeginGroup();
-    ImGui::Button("Use", ImVec2(60, 25));
-    ImGui::Button("Delete", ImVec2(60, 25));
-    ImGui::Button("Options", ImVec2(60, 25));
+    ImGui::Button("Use", ImVec2(40, 20));
+    ImGui::Button("Delete", ImVec2(40, 20));
+    ImGui::Button("Options", ImVec2(40, 20));
     ImGui::EndGroup();
 }
 // void WindowSDL::MeshOptions() {
@@ -535,13 +523,13 @@ void WindowSDL::MeshOptions(){
 
     // Mesh Actions
     // ImGui::BeginGroup();
-    // if (ImGui::Button("Assign to Selected Node", ImVec2(120, 25)) && selectedNode) {
+    // if (ImGui::Button("Assign to Selected Node", ImVec2(40, 20)) && selectedNode) {
     //     selectedNode->mesh = selectedMesh;
     // }
     // if (ImGui::IsItemHovered()) {
     //     ImGui::SetTooltip("Assigns this mesh to the selected scene node.");
     // }
-    // if (ImGui::Button("Delete Mesh", ImVec2(120, 25))) {
+    // if (ImGui::Button("Delete Mesh", ImVec2(40, 20))) {
     //     // Prototype: Mark mesh for deletion
     //     delete Mesh::meshes[selectedMeshIdx];
     //     Mesh::meshes[selectedMeshIdx] = nullptr;
@@ -550,7 +538,7 @@ void WindowSDL::MeshOptions(){
     // if (ImGui::IsItemHovered()) {
     //     ImGui::SetTooltip("Deletes the mesh and removes it from the list.");
     // }
-    // if (ImGui::Button("Duplicate Mesh", ImVec2(120, 25))) {
+    // if (ImGui::Button("Duplicate Mesh", ImVec2(40, 20))) {
     //     // Prototype: Create a new mesh with the same data
     //     for (int i = 0; i < 20; ++i) {
     //         if (!Mesh::meshes[i]) {
@@ -574,7 +562,7 @@ void WindowSDL::MeshOptions(){
     //     ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.1f, 0.1f, 10.0f);
     //     ImGui::DragFloat3("Translate", glm::value_ptr(translation), 0.1f);
     //     ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(rotation), 1.0f, -180.0f, 180.0f);
-    //     if (ImGui::Button("Apply to Nodes")) {
+    //     if (ImGui::Button("Apply to Nodes", ImVec2(40, 20))) {
     //         // Apply transform to all nodes using this mesh
     //         auto applyTransform = [selectedMesh, scale, translation, rotation](SceneNode* node, auto& applyTransformRef) -> void {
     //             if (node->mesh == selectedMesh) {
@@ -599,7 +587,7 @@ void WindowSDL::MeshOptions(){
     // if (ImGui::CollapsingHeader("Mesh Import (Prototype)")) {
     //     static char meshFile[128] = "";
     //     ImGui::InputText("Mesh File Path", meshFile, IM_ARRAYSIZE(meshFile));
-    //     if (ImGui::Button("Import Mesh")) {
+    //     if (ImGui::Button("Import Mesh", ImVec2(40, 20))) {
     //         ImGui::OpenPopup("Import Status");
     //         // Placeholder: Actual import requires file I/O and mesh parsing
     //     }
@@ -614,20 +602,20 @@ void WindowSDL::MeshOptions(){
 
 
 void WindowSDL::ILog() const {
-    ImGui::BeginChild("log", ImVec2(width * RATIO, 100), 1);
-    static char logs[255];
-    // Example: logs.push_back("[" + timestamp + "] Info: Node selected");
-    ImGui::BeginListBox("##log");
-    for (const auto& log : logs) {
-        ImGui::Text("%s", logs);
-    }
-    ImGui::EndListBox();
+    ImGui::BeginChild("log", ImVec2(width * RATIO, 100), 1, ImGuiChildFlags_AutoResizeX);
+    // static char logs[255];
+    // // Example: logs.push_back("[" + timestamp + "] Info: Node selected");
+    // ImGui::BeginListBox("##log");
+    // for (const auto& log : logs) {
+    //     ImGui::Text("%s", logs);
+    // }
+    // ImGui::EndListBox();
     ImGui::EndChild();
 }
 
 void WindowSDL::INodeOptions() {
     // Use dynamic sizing based on ImGui window width
-    ImGui::BeginChild("object", ImVec2((width * RATIO), 0), 1|ImGuiChildFlags_AutoResizeY);
+    ImGui::BeginChild("object", ImVec2((width * RATIO), 0), ImGuiChildFlags_AutoResizeY);
     
     if (!selectedNode) {
         ImGui::Text("No node selected.");
@@ -665,7 +653,7 @@ void WindowSDL::INodeOptions() {
             selectedNode->Rotate(rotation.y, glm::vec3(1, 0, 0)); // Pitch
             selectedNode->Rotate(rotation.z, glm::vec3(0, 0, 1)); // Roll
         }
-        if (ImGui::Button("Reset Transform")) {
+        if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
             selectedNode->modalScale = glm::vec3(1.0f);
             selectedNode->model = glm::mat4(1.0f);
         }
@@ -710,14 +698,14 @@ void WindowSDL::INodeOptions() {
     if (ImGui::CollapsingHeader("Node Management")) {
         static char childLabel[128] = "New Child";
         ImGui::InputText("Child Name", childLabel, IM_ARRAYSIZE(childLabel));
-        if (ImGui::Button("Add Child Node") && (selectedNode->childrenCount < MAX_CHILDREN_COUNT)) {
+        if (ImGui::Button("Add Child Node", ImVec2(40, 20)) && (selectedNode->childrenCount < MAX_CHILDREN_COUNT)) {
             SceneNode* child = new SceneNode(childLabel, nullptr, selectedNode, glm::vec3(1.0f));
             strcpy(childLabel, "New Child"); // Reset input
         }
         if (ImGui::IsItemHovered()) {
             ImGui::SetTooltip("Adds a new child node to the selected node.");
         }
-        if (ImGui::Button("Delete Node") && selectedNode != SceneNode::getRootNode()) {
+        if (ImGui::Button("Delete Node", ImVec2(40, 20)) && selectedNode != SceneNode::getRootNode()) {
             // Remove from parent's children
             if (selectedNode->parentNode) {
                 for (int i = 0; i < selectedNode->parentNode->childrenCount; ++i) {
@@ -813,7 +801,7 @@ void WindowSDL::IOpenglOptions() const {
         if (ImGui::BeginCombo("Select Shader", comboPreview)) {
             for (int i = 0; i < MAX_SHADER_COUNT; ++i) {
                 bool isSelected = (Shader::inUse == i);
-                if (!Shader::shaders[i] && ImGui::Selectable(shaderNames[i], isSelected)) {
+                if (!Shader::shaders[i] && ImGui::Selectable(shaderNames[i], isSelected, ImGuiSelectableFlags_None, ImVec2(40, 20))) {
                     shaderIdx = i;
                     Shader::Use(shaderIdx);
                 }
@@ -848,7 +836,7 @@ void WindowSDL::IOpenglOptions() const {
         ImGui::Text("OpenGL Version: %s", glGetString(GL_VERSION));
         ImGui::Text("Vendor: %s", glGetString(GL_VENDOR));
         ImGui::Text("Renderer: %s", glGetString(GL_RENDERER));
-        if (ImGui::Button("Check GL Errors")) {
+        if (ImGui::Button("Check GL Errors", ImVec2(40, 20))) {
             GLenum err;
             bool hasError = false;
             while ((err = glGetError()) != GL_NO_ERROR) {
@@ -875,24 +863,24 @@ void WindowSDL::IColorOptions(){
     ImGui::ColorEdit3("Light color", (float*)&light_color);
 }
 void WindowSDL::ISimulationOptions(){
-    ImGui::BeginChild("simulation", ImVec2((width * RATIO), 100), 1);
+    ImGui::BeginChild("simulation", ImVec2((width * RATIO), 100), 1, ImGuiChildFlags_AutoResizeX);
     static bool on = false;
     static float dt = 1;
     static const char* mes = "Play";
 
     ImGui::SliderFloat("dt", &dt, 0.0f, 1.0f); 
     
-    if (ImGui::Button(mes, ImVec2((width * RATIO), 30))){
+    if (ImGui::Button(mes, ImVec2(40, 20))){
         on = !on;
         if (on) mes = "Stop";
         else mes = "Play";
         }
-    ImGui::Button("Load", ImVec2(((width * RATIO)-30)/2, 30)); ImGui::SameLine(((width * RATIO)+30)/2, 1);
-    ImGui::Button("Save", ImVec2(((width * RATIO)-30)/2, 30));
+    ImGui::Button("Load", ImVec2(40, 20)); ImGui::SameLine(((width * RATIO)+30)/2, 1);
+    ImGui::Button("Save", ImVec2(40, 20));
     ImGui::EndChild();
 }
 void WindowSDL::IGraph(){
-    ImGui::BeginChild("graph", ImVec2((width * RATIO), 100), 1);
+    ImGui::BeginChild("graph", ImVec2((width * RATIO), 100), 1, ImGuiChildFlags_AutoResizeX);
     static float frameTimes[100] = {0};
     static int frameIndex = 0;
     frameTimes[frameIndex % 100] = ImGui::GetIO().DeltaTime * 1000.0f; // ms
@@ -900,73 +888,10 @@ void WindowSDL::IGraph(){
     ImGui::PlotLines("Frame Time (ms)", frameTimes, 100, frameIndex % 100, NULL, 0.0f, 50.0f, ImVec2((width * RATIO), 60));
     ImGui::EndChild();
 }
-// void WindowSDL::ITest(){
-//     // Define ratios and dimensions
-//     const float panel_ratio = RATIO * 0.833f; // Each panel takes ~83.3% of RATIO to fit within control area
-//     const float log_height = 120.0f; // Fixed height for log window
-//     const float panel_width = width * panel_ratio; // Width for left and right panels
-//     const float panel_height = height - log_height - 10; // Height for panels, leaving space for log
-
-//     // Left Panel: Scene and Node Properties
-//     ImGui::SetNextWindowSize(ImVec2(panel_width, panel_height));
-//     ImGui::SetNextWindowPos(ImVec2((1 - RATIO) * width, 0));
-//     ImGui::Begin("Scene & Node", nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
-//     if (ImGui::CollapsingHeader("Scene Overview", ImGuiTreeNodeFlags_DefaultOpen)) {
-//         ISceneInfo();
-//     }
-//     if (selectedNode && ImGui::CollapsingHeader("Node Hierarchy", ImGuiTreeNodeFlags_DefaultOpen)) {
-//         ImGui::Separator();
-//         INodeTree(selectedNode, ImGuiTreeNodeFlags_SpanAvailWidth);
-//     }
-//     if (ImGui::CollapsingHeader("Node Properties", ImGuiTreeNodeFlags_DefaultOpen)) {
-//         INodeOptions();
-//     }
-//     ImGui::End();
-
-//     // Right Panel: Camera, OpenGL, Simulation, Graph, Mesh, and Colors
-//     ImGui::SetNextWindowSize(ImVec2(panel_width, panel_height));
-//     ImGui::SetNextWindowPos(ImVec2((1 - RATIO) * width + panel_width + 5, 0));
-//     ImGui::Begin("Settings", nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
-//     if (ImGui::BeginTabBar("SettingsTabs", ImGuiTabBarFlags_FittingPolicyScroll)) {
-//         if (ImGui::BeginTabItem("Camera")) {
-//             ICameraOptions();
-//             ImGui::EndTabItem();
-//         }
-//         if (ImGui::BeginTabItem("OpenGL")) {
-//             IOpenglOptions();
-//             ImGui::EndTabItem();
-//         }
-//         if (ImGui::BeginTabItem("Simulation")) {
-//             ISimulationOptions();
-//             ImGui::EndTabItem();
-//         }
-//         if (ImGui::BeginTabItem("Graph")) {
-//             IGraph();
-//             ImGui::EndTabItem();
-//         }
-//         if (ImGui::BeginTabItem("Mesh")) {
-//             MeshOptions();
-//             ImGui::EndTabItem();
-//         }
-//         if (ImGui::BeginTabItem("Colors")) {
-//             IColorOptions();
-//             ImGui::EndTabItem();
-//         }
-//         ImGui::EndTabBar();
-//     }
-//     ImGui::End();
-
-//     // Bottom Panel: Log
-//     ImGui::SetNextWindowSize(ImVec2(panel_width * 2 + 5, log_height));
-//     ImGui::SetNextWindowPos(ImVec2((1 - RATIO) * width, height - log_height));
-//     ImGui::Begin("Log", nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_HorizontalScrollbar);
-//     ILog();
-//     ImGui::End();
-// }
 void WindowSDL::ITest(){
-    // Calculate dynamic size based on content
-    ImVec2 Size = ImVec2((width * RATIO) + 10, height - 10);
-    ImVec2 Pos = ImVec2((1 - RATIO) * width - 10, 5);
+    // Calculate initial window size
+    ImVec2 Size = ImVec2((width * RATIO) + 20, height - 20);
+    ImVec2 Pos = ImVec2(0, 0);
     
     // Set window with auto-resize flags
     ImGui::SetNextWindowSize(Size, ImGuiCond_FirstUseEver);
@@ -974,109 +899,77 @@ void WindowSDL::ITest(){
     ImGui::Begin("Control Panel", nullptr, 
         ImGuiWindowFlags_NoTitleBar | 
         ImGuiWindowFlags_AlwaysAutoResize | 
-        ImGuiWindowFlags_NoScrollbar);
+        ImGuiWindowFlags_NoScrollbar|
+        ImGuiWindowFlags_NoMove|ImGuiWindowFlags_AlwaysVerticalScrollbar
+    );
 
-    // Main container with dynamic sizing
-    ImGui::BeginChild("NavAndContent", ImVec2(0, -200), 
-        ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
-
-    // Left navigation panel with fixed width
-    const float nav_width = 100.0f;
-    ImGui::BeginChild("Navigation", ImVec2(nav_width, 0), 
-        ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
+    // Navigation panel (fixed width)
+    const float nav_width = 120.0f;
+    ImGui::BeginGroup();
+    ImGui::BeginChild("Navigation", ImVec2(nav_width, -150), ImGuiChildFlags_Border);
     static int current_section = 0;
     const char* sections[] = {"Scene", "Node", "Camera", "Mesh", "Simulation", "OpenGL"};
     int num_sections = IM_ARRAYSIZE(sections);
     
-    // Calculate navigation height based on content
-    float nav_height = num_sections * (ImGui::GetTextLineHeightWithSpacing() + 2.0f);
-    ImGui::BeginChild("NavItems", ImVec2(nav_width, nav_height));
     for (int i = 0; i < num_sections; ++i) {
         ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign, ImVec2(0.0f, 0.5f));
-        if (ImGui::Selectable(sections[i], current_section == i, 
-            ImGuiSelectableFlags_SpanAllColumns)) {
+        if (ImGui::Selectable(sections[i], (current_section == i), ImGuiSelectableFlags_SpanAllColumns)) {
             current_section = i;
         }
         ImGui::PopStyleVar();
     }
     ImGui::EndChild();
-    ImGui::EndChild();
+    ImGui::EndGroup();
 
     ImGui::SameLine();
+    // ImGui::SeparatorEx(ImGuiSeparatorFlags_Vertical);
+    // ImGui::SameLine();
 
-    // Content panel with dynamic sizing
-    ImGui::BeginChild("Content", ImVec2(0, 0), 
-        ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
+    // Content panel (dynamic width)
+    ImGui::BeginGroup();
+    ImGui::BeginChild("Content", ImVec2(0, -200), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeX);
     
-    // Store content size for dynamic adjustment
     ImVec2 content_size = ImGui::GetContentRegionAvail();
-    
+    std::cout << "Content size: " << ImGui::GetWindowSize().x << ", " << ImGui::GetWindowSize().y << std::endl;
+
     switch (current_section) {
         case 0: // Scene
-            ImGui::BeginChild("SceneContent", ImVec2(content_size.x - 10, 0), 
-                ImGuiChildFlags_AutoResizeY);
             ISceneInfo();
-            if (selectedNode) {
-                ImGui::Spacing();
-                ImGui::Separator();
-                ImGui::Text("Node Hierarchy");
-                INodeTree(selectedNode, ImGuiTreeNodeFlags_SpanAvailWidth);
-            }
             ImGui::Spacing();
             IColorOptions();
-            ImGui::EndChild();
             break;
         case 1: // Node
-            ImGui::BeginChild("NodeContent", ImVec2(content_size.x - 10, 0), 
-                ImGuiChildFlags_AutoResizeY);
             INodeOptions();
-            ImGui::EndChild();
             break;
         case 2: // Camera
-            ImGui::BeginChild("CameraContent", ImVec2(content_size.x - 10, 0), 
-                ImGuiChildFlags_AutoResizeY);
             ICameraOptions();
-            ImGui::EndChild();
             break;
         case 3: // Mesh
-            ImGui::BeginChild("MeshContent", ImVec2(content_size.x - 10, 0), 
-                ImGuiChildFlags_AutoResizeY);
             MeshOptions();
-            ImGui::EndChild();
             break;
         case 4: // Simulation
-            ImGui::BeginChild("SimulationContent", ImVec2(content_size.x - 10, 0), 
-                ImGuiChildFlags_AutoResizeY);
             ISimulationOptions();
-            ImGui::EndChild();
             break;
         case 5: // OpenGL
-            ImGui::BeginChild("OpenGLContent", ImVec2(content_size.x - 10, 0), 
-                ImGuiChildFlags_AutoResizeY);
             IOpenglOptions();
-            ImGui::EndChild();
             break;
         default:
             break;
     }
     ImGui::EndChild();
+    ImGui::EndGroup();
 
-    ImGui::EndChild();
-
-    // Separator and bottom panels
     ImGui::Separator();
 
-    // Graph area with fixed height
-    ImGui::BeginChild("GraphArea", ImVec2(0, 150), 
-        ImGuiChildFlags_AutoResizeX);
+    // Graph area (fixed height)
+    ImGui::BeginChild("GraphArea", ImVec2(0, 100), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeX);
     IGraph();
     ImGui::EndChild();
 
     ImGui::Separator();
 
-    // Log area with fixed height
-    ImGui::BeginChild("LogArea", ImVec2(0, 50), 
-        ImGuiChildFlags_AutoResizeX);
+    // Log area (fixed height)
+    ImGui::BeginChild("LogArea", ImVec2(0, 80), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeX);
     ImGui::Text("Log");
     ILog();
     ImGui::EndChild();
