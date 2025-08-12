@@ -40,10 +40,10 @@ Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentP
     shaderCount ++;
 }
 Shader::~Shader() {
-            glDeleteProgram(program);
-            glDeleteShader(vertexshader);
-            glDeleteShader(fragmentshader);
-        };
+    glDeleteProgram(program);
+    glDeleteShader(vertexshader);
+    glDeleteShader(fragmentshader);
+};
 void Shader::_use() const{
     glUseProgram(program);
 

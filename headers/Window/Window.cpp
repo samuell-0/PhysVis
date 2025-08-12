@@ -196,6 +196,10 @@ WindowSDL::~WindowSDL() {
     glDeleteFramebuffers(1, &pickingFBO);
     glDeleteTextures(1, &pickingTexture);
     glDeleteRenderbuffers(1, &depthRBO);
+    delete Shader::shaders[0];
+    Shader::shaders[0] = nullptr;
+    delete Shader::shaders[1];
+    Shader::shaders[1] = nullptr;
     ImPlot::DestroyContext();
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplSDL3_Shutdown();

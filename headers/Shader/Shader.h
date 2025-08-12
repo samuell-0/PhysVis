@@ -2,7 +2,7 @@
 #include <string>
 #include <glm/glm.hpp>
 #define MAX_SHADER_COUNT 5
-
+//should always be created by new
 class Mesh;
 
 class Shader
