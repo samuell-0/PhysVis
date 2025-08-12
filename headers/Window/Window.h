@@ -28,9 +28,6 @@ private:
     glm::vec3 backGroundColor = glm::vec3(0, 0, 0);
     Camera* camera = nullptr;
     Shader* pickerShader;
-    void INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow |
-                                                                ImGuiTreeNodeFlags_OpenOnDoubleClick | 
-                                                                ImGuiTreeNodeFlags_SpanAvailWidth);
 
 public:
     float deltaTime;

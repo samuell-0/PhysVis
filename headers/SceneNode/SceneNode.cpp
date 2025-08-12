@@ -52,8 +52,8 @@ void SceneNode::pDraw() const{
 }
 void SceneNode::_Draw(int shader_index){
     if (Shader::inUse != shader_index) Shader::Use(shader_index);
-    Shader::shaders[shader_index ]-> setmat4("Model", glm::scale(worldTransform, modalScale));
-    Shader::shaders[shader_index ]-> setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
+    Shader::shaders[shader_index ]-> setmat4("model", glm::scale(worldTransform, modalScale));
+    Shader::shaders[shader_index ]-> setmat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
     Shader::shaders[shader_index ]-> setfloatv3("ObjColor", color);
     if (mesh) mesh                -> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class. UPDATE: I think this is done now.
 }

@@ -7,7 +7,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
         printf("Error: SDL_Init(): %s\n", SDL_GetError());
         std::exit(-1);
     }
-    Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
+    Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_BORDERLESS; //SDL_WINDOW_RESIZABLE;
     if (full_screen) flags |= SDL_WINDOW_FULLSCREEN;
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
@@ -100,7 +100,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     defaultShader->setfloat("pointLights[1].linear", 0.027f);
     defaultShader->setfloat("pointLights[1].quadratic", 0.0028f);
 
-    defaultShader->setint("utex", 0);
+    // defaultShader->setint("utex", 0);
 
     selectedNode = SceneNode::getRootNode();// parent of all
 
@@ -196,7 +196,7 @@ WindowSDL::~WindowSDL() {
     glDeleteFramebuffers(1, &pickingFBO);
     glDeleteTextures(1, &pickingTexture);
     glDeleteRenderbuffers(1, &depthRBO);
-    delete Shader::shaders[0];
+    delete pickerShader;
     Shader::shaders[0] = nullptr;
     delete Shader::shaders[1];
     Shader::shaders[1] = nullptr;

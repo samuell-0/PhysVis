@@ -60,12 +60,12 @@ int main() {
     WindowSDL win = WindowSDL();
     Camera Cam(glm::vec3(0, 0, 1), &win);
     win.SetCamera(&Cam);
-    Mesh* cube = new Mesh("sam", vertices, 8, 36);
+    Mesh* cube = new Mesh("cube", vertices, 8, 36);
     cube->Pointer(3);
     cube->Pointer(3);
     cube->Pointer(2);
 
-    SceneNode* Node = new SceneNode("sam", cube, SceneNode::getRootNode(), glm::vec3(1, 0, 0));
+    SceneNode* Node = new SceneNode("cube", cube, SceneNode::getRootNode(), glm::vec3(1, 0, 0));
     Node->RecursiveScale(0.2);
 
     bool quit = false;

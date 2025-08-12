@@ -19,7 +19,7 @@ class SceneNode{
         bool selected;
         Mesh* mesh;
         glm::vec3 modalScale;
-        glm::mat4 model; //a private matrix used to trasform in local space
+        glm::mat4 model;
         glm::vec3 color;
         SceneNode* parentNode;
         SceneNode* children[MAX_CHILDREN_COUNT];

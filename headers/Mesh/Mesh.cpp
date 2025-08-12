@@ -83,6 +83,7 @@ void Mesh::_ElemDraw() {
 
 void Mesh::Draw() {
     if (_indexEnum == GL_UNSIGNED_INT || _indexEnum == GL_UNSIGNED_SHORT) {
+        std::cout << "Drawing mesh: " << meshName << " with array draw." << std::endl;
         _ElemDraw();
     } else {
         _ArrDraw();
