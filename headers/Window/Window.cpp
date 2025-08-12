@@ -36,6 +36,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
+    ImPlot::CreateContext();
     auto& io = ImGui::GetIO(); (void)io;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
@@ -202,6 +203,7 @@ void WindowSDL::Close() {
     glDeleteRenderbuffers(1, &depthRBO);
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplSDL3_Shutdown();
+    ImPlot::DestroyContext();
     ImGui::DestroyContext();
     if (context) SDL_GL_DestroyContext(context);
     if (window) SDL_DestroyWindow(window);
@@ -220,7 +222,6 @@ void WindowSDL::IRender() const{
 
 void WindowSDL::ISceneInfo() const {
     if (ImGui::CollapsingHeader("Scene Overview", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::Text("FPS: %.1f (Frame Time: %.2f ms)", ImGui::GetIO().Framerate, 1000.0f / ImGui::GetIO().Framerate);
         ImGui::Text("Selected Node: %s", selectedNode ? selectedNode->label : "None");
 
         int totalNodes = 0;
@@ -239,59 +240,59 @@ void WindowSDL::ISceneInfo() const {
         ImGui::Text("N Meshes: %d", totalMeshes);
     }
 
-    // Scene Hierarchy
-    if (ImGui::CollapsingHeader("Scene Hierarchy")) {
-        auto drawNode = [this](SceneNode* node, auto& drawNodeRef) -> void {
-            if (!node) return;
-            ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
-            if (node == selectedNode) flags |= ImGuiTreeNodeFlags_Selected;
-            if (node->childrenCount == 0) flags |= ImGuiTreeNodeFlags_Leaf;
+    // // Scene Hierarchy
+    // if (ImGui::CollapsingHeader("Scene Hierarchy")) {
+    //     auto drawNode = [this](SceneNode* node, auto& drawNodeRef) -> void {
+    //         if (!node) return;
+    //         ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
+    //         if (node == selectedNode) flags |= ImGuiTreeNodeFlags_Selected;
+    //         if (node->childrenCount == 0) flags |= ImGuiTreeNodeFlags_Leaf;
 
-            bool open = ImGui::TreeNodeEx(node->label, flags);
-            if (ImGui::IsItemClicked()) {
-                // node->selected = !node->selected;
-                // selectedNode = node; // Update selected node
-            }
-            // Prototype: Drag-and-drop to reparent
-            if (ImGui::BeginDragDropSource()) {
-                ImGui::SetDragDropPayload("SceneNode", &node, sizeof(SceneNode*));
-                ImGui::Text("Reparent node: %s", node->label);
-                ImGui::EndDragDropSource();
-            }
-            if (ImGui::BeginDragDropTarget()) {
-                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SceneNode")) {
-                    SceneNode* draggedNode = *(SceneNode**)payload->Data;
-                    if (draggedNode != node && draggedNode->parentNode != node) {
-                        if (draggedNode->parentNode) {
-                            // Remove from old parent and rearrange
-                            for (int i = 0; i < draggedNode->parentNode->childrenCount; ++i) {
-                                if (draggedNode->parentNode->children[i] == draggedNode) {
-                                    draggedNode->parentNode->children[i] = nullptr;
-                                    // TAKEANOTE: and that, ladies and gentlemen, is how you compact an array!
-                                    int insertPos = 0;
-                                    for (int i = 0; i < draggedNode->parentNode->childrenCount; ++i) 
-                                        if (draggedNode->parentNode->children[i] != nullptr)
-                                            draggedNode->parentNode->children[insertPos] = draggedNode->parentNode->children[i];
-                                    draggedNode->parentNode->children[insertPos + 1] = nullptr;
-                                    break;
-                                }
-                            }
-                        }
-                        // Add to new parent
-                        node->AddChild(draggedNode);
-                    }
-                }
-                ImGui::EndDragDropTarget();
-            }
-            if (open) {
-                for (int i = 0; i < node->childrenCount; ++i) {
-                    drawNodeRef(node->children[i], drawNodeRef);
-                }
-                ImGui::TreePop();
-            }
-        };
-        drawNode(SceneNode::getRootNode(), drawNode);
-    }
+    //         bool open = ImGui::TreeNodeEx(node->label, flags);
+    //         if (ImGui::IsItemClicked()) {
+    //             // node->selected = !node->selected;
+    //             // selectedNode = node; // Update selected node
+    //         }
+    //         // Prototype: Drag-and-drop to reparent
+    //         if (ImGui::BeginDragDropSource()) {
+    //             ImGui::SetDragDropPayload("SceneNode", &node, sizeof(SceneNode*));
+    //             ImGui::Text("Reparent node: %s", node->label);
+    //             ImGui::EndDragDropSource();
+    //         }
+    //         if (ImGui::BeginDragDropTarget()) {
+    //             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SceneNode")) {
+    //                 SceneNode* draggedNode = *(SceneNode**)payload->Data;
+    //                 if (draggedNode != node && draggedNode->parentNode != node) {
+    //                     if (draggedNode->parentNode) {
+    //                         // Remove from old parent and rearrange
+    //                         for (int i = 0; i < draggedNode->parentNode->childrenCount; ++i) {
+    //                             if (draggedNode->parentNode->children[i] == draggedNode) {
+    //                                 draggedNode->parentNode->children[i] = nullptr;
+    //                                 // TAKEANOTE: and that, ladies and gentlemen, is how you compact an array!
+    //                                 int insertPos = 0;
+    //                                 for (int i = 0; i < draggedNode->parentNode->childrenCount; ++i) 
+    //                                     if (draggedNode->parentNode->children[i] != nullptr)
+    //                                         draggedNode->parentNode->children[insertPos] = draggedNode->parentNode->children[i];
+    //                                 draggedNode->parentNode->children[insertPos + 1] = nullptr;
+    //                                 break;
+    //                             }
+    //                         }
+    //                     }
+    //                     // Add to new parent
+    //                     node->AddChild(draggedNode);
+    //                 }
+    //             }
+    //             ImGui::EndDragDropTarget();
+    //         }
+    //         if (open) {
+    //             for (int i = 0; i < node->childrenCount; ++i) {
+    //                 drawNodeRef(node->children[i], drawNodeRef);
+    //             }
+    //             ImGui::TreePop();
+    //         }
+    //     };
+    //     drawNode(SceneNode::getRootNode(), drawNode);
+    // }
 
     // Selected Node Properties
     if (selectedNode && ImGui::CollapsingHeader("Selected Node Properties")) {
@@ -879,16 +880,213 @@ void WindowSDL::ISimulationOptions(){
     ImGui::Button("Save", ImVec2(40, 20));
     ImGui::EndChild();
 }
-void WindowSDL::IGraph(){
-    ImGui::BeginChild("graph", ImVec2((width * RATIO), 100), 1, ImGuiChildFlags_AutoResizeX);
+// void WindowSDL::IGraph(){
+//     ImGui::BeginChild("graph", ImVec2(0, 100), ImGuiChildFlags_AutoResizeX);
+//     static float frameTimes[100] = {0};
+//     static int frameIndex = 0;
+//     frameTimes[frameIndex % 100] = ImGui::GetIO().DeltaTime * 1000.0f; // ms
+//     frameIndex++;
+//     ImGui::PlotLines("Frame Time (ms)", frameTimes, 100, frameIndex % 100, NULL, 0.0f, 50.0f, ImVec2((width * RATIO), 60));
+//     ImGui::Text("FPS: %.1f (Frame Time: %.2f ms)", ImGui::GetIO().Framerate, 1000.0f / ImGui::GetIO().Framerate);
+//     ImGui::EndChild();
+// }
+
+void WindowSDL::IGraph() {
+    ImGui::BeginChild("Performance Graphs", ImVec2(0, 0), ImGuiChildFlags_Border | ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
+
+    // Configuration
+    const int BUFFER_SIZE = 100; // Fixed buffer size
     static float frameTimes[100] = {0};
+    static float drawCalls[100] = {0};
+    static float vertexCounts[100] = {0};
+    static float camPosX[100] = {0};
+    static float camPosY[100] = {0};
+    static float camPosZ[100] = {0};
+    static float timeStamps[100] = {0}; // Changed to float to match data arrays
     static int frameIndex = 0;
-    frameTimes[frameIndex % 100] = ImGui::GetIO().DeltaTime * 1000.0f; // ms
-    frameIndex++;
-    ImGui::PlotLines("Frame Time (ms)", frameTimes, 100, frameIndex % 100, NULL, 0.0f, 50.0f, ImVec2((width * RATIO), 60));
+    static float currentTime = 0.0f;
+    static float timeWindow = 10.0f; // Seconds of history
+    static bool showFrameTime = true;
+    static bool showDrawCalls = true;
+    static bool showVertexCount = true;
+    static bool showCameraPos = false;
+    static bool alertHighFrameTime = false;
+    static bool pausePlot = false; // Prototype: Pause data collection
+    static bool showCameraSpeed = false; // Prototype: Track camera movement speed
+
+    // Update data (unless paused)
+    if (!pausePlot) {
+        frameTimes[frameIndex % BUFFER_SIZE] = ImGui::GetIO().DeltaTime * 1000.0f; // ms
+        timeStamps[frameIndex % BUFFER_SIZE] = currentTime;
+        currentTime += ImGui::GetIO().DeltaTime;
+
+        // Count draw calls and vertices
+        int drawCallCount = 0;
+        int vertexCount = 0;
+        auto countDraws = [&drawCallCount, &vertexCount](SceneNode* node, auto& countDrawsRef) -> void {
+            if (!node) return;
+            if (node->selected && node->mesh) {
+                drawCallCount++;
+                vertexCount += node->mesh->positionsCount;
+            }
+            for (int i = 0; i < node->childrenCount; ++i) {
+                countDrawsRef(node->children[i], countDrawsRef);
+            }
+        };
+        // countDraws(SceneNode::getRootNode(), countDraws);
+        // drawCalls[frameIndex % BUFFER_SIZE] = static_cast<float>(drawCallCount);
+        // vertexCounts[frameIndex % BUFFER_SIZE] = static_cast<float>(vertexCount);
+
+        // Camera position and speed
+        // static float lastCamPosX = 0.0f, lastCamPosY = 0.0f, lastCamPosZ = 0.0f;
+        // static float camSpeed[100] = {0};
+        // if (camera) {
+        //     camPosX[frameIndex % BUFFER_SIZE] = camera->CamPos.x;
+        //     camPosY[frameIndex % BUFFER_SIZE] = camera->CamPos.y;
+        //     camPosZ[frameIndex % BUFFER_SIZE] = camera->CamPos.z;
+        //     // Calculate speed (distance per second)
+        //     float dx = camera->CamPos.x - lastCamPosX;
+        //     float dy = camera->CamPos.y - lastCamPosY;
+        //     float dz = camera->CamPos.z - lastCamPosZ;
+        //     camSpeed[frameIndex % BUFFER_SIZE] = sqrt(dx * dx + dy * dy + dz * dz) / ImGui::GetIO().DeltaTime;
+        //     lastCamPosX = camera->CamPos.x;
+        //     lastCamPosY = camera->CamPos.y;
+        //     lastCamPosZ = camera->CamPos.z;
+        // }
+
+        // frameIndex++;
+    }
+
+    // Performance alert
+    if (alertHighFrameTime && frameTimes[(frameIndex - 1) % BUFFER_SIZE] > 33.3f) {
+        ImGui::OpenPopup("Performance Alert");
+    }
+    if (ImGui::BeginPopup("Performance Alert")) {
+        ImGui::Text("High frame time: %.2f ms (%.1f FPS)", frameTimes[(frameIndex - 1) % BUFFER_SIZE], 1000.0f / frameTimes[(frameIndex - 1) % BUFFER_SIZE]);
+        ImGui::EndPopup();
+    }
+
+    // Plot Settings
+    if (ImGui::CollapsingHeader("Plot Settings")) {
+        ImGui::SliderFloat("Time Window (s)", &timeWindow, 1.0f, 60.0f, "%.1f");
+        ImGui::Checkbox("Show Frame Time", &showFrameTime);
+        // ImGui::Checkbox("Show Draw Calls", &showDrawCalls);
+        ImGui::Checkbox("Show Vertex Count", &showVertexCount);
+        // ImGui::Checkbox("Show Camera Position", &showCameraPos);
+        // ImGui::Checkbox("Show Camera Speed", &showCameraSpeed);
+        ImGui::Checkbox("Alert High Frame Time", &alertHighFrameTime);
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("Shows a popup if frame time exceeds 33.3 ms (~30 FPS).");
+        }
+        ImGui::Checkbox("Pause Plot", &pausePlot);
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("Pauses data collection for the plots.");
+        }
+        if (ImGui::Button("Reset Data")) {
+            currentTime = 0.0f;
+            frameIndex = 0;
+            std::memset(frameTimes, 0, sizeof(frameTimes));
+            std::memset(drawCalls, 0, sizeof(drawCalls));
+            std::memset(vertexCounts, 0, sizeof(vertexCounts));
+            std::memset(camPosX, 0, sizeof(camPosX));
+            std::memset(camPosY, 0, sizeof(camPosY));
+            std::memset(camPosZ, 0, sizeof(camPosZ));
+            std::memset(timeStamps, 0, sizeof(timeStamps));
+        }
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("Resets all plot data and time to zero.");
+        }
+    }
+
+    // Performance Plot
+    if (ImGui::CollapsingHeader("Performance Metrics", ImGuiTreeNodeFlags_DefaultOpen)) {
+        if (ImPlot::BeginPlot("Performance Metrics Plot", ImVec2(-1, 200))) {
+            ImPlot::SetupAxes("Time (s)", "Value", ImPlotAxisFlags_AutoFit, ImPlotAxisFlags_AutoFit);
+            ImPlot::SetupAxisLimits(ImAxis_X1, currentTime - timeWindow, currentTime, ImGuiCond_Always);
+            if (showFrameTime) {
+                ImPlot::SetNextLineStyle(ImVec4(0.0f, 0.8f, 0.0f, 1.0f)); // Green
+                ImPlot::PlotLine("Frame Time (ms)", timeStamps, frameTimes, BUFFER_SIZE, frameIndex % BUFFER_SIZE, 0, sizeof(float));
+            }
+            // if (showDrawCalls) {
+            //     ImPlot::SetNextLineStyle(ImVec4(0.8f, 0.0f, 0.0f, 1.0f)); // Red
+            //     ImPlot::PlotLine("Draw Calls", timeStamps, drawCalls, BUFFER_SIZE, frameIndex % BUFFER_SIZE, 0, sizeof(float));
+            // }
+            if (showVertexCount) {
+                ImPlot::SetNextLineStyle(ImVec4(0.0f, 0.0f, 0.8f, 1.0f)); // Blue
+                ImPlot::PlotLine("Vertex Count", timeStamps, vertexCounts, BUFFER_SIZE, frameIndex % BUFFER_SIZE, 0, sizeof(float));
+            }
+            // if (showCameraSpeed) {
+            //     ImPlot::SetNextLineStyle(ImVec4(1.0f, 0.5f, 0.0f, 1.0f)); // Orange
+            //     ImPlot::PlotLine("Camera Speed (units/s)", timeStamps, camSpeed, BUFFER_SIZE, frameIndex % BUFFER_SIZE, 0, sizeof(float));
+            // }
+            ImPlot::EndPlot();
+        }
+        // Prototype: Frame Time Heatmap
+        if (ImPlot::BeginPlot("Frame Time Heatmap", ImVec2(-1, 100))) {
+            ImPlot::SetupAxes("Time (s)", "Frame", ImPlotAxisFlags_AutoFit, ImPlotAxisFlags_Lock);
+            ImPlot::SetupAxisLimits(ImAxis_X1, currentTime - timeWindow, currentTime, ImGuiCond_Always);
+            ImPlot::SetupAxisLimits(ImAxis_Y1, 0, 1);
+            ImPlot::PlotHeatmap("Heatmap", frameTimes, 1, BUFFER_SIZE, 0.0, 50.0, nullptr, ImPlotPoint(currentTime - timeWindow, 0), ImPlotPoint(currentTime, 1));
+            ImPlot::EndPlot();
+        }
+    }
+
+    // Camera Position Plot
+    if (showCameraPos && ImGui::CollapsingHeader("Camera Position")) {
+        if (ImPlot::BeginPlot("Camera Position (3D)", ImVec2(-1, 200))) {
+            ImPlot::SetupAxes("Time (s)", "Position", ImPlotAxisFlags_AutoFit, ImPlotAxisFlags_AutoFit);
+            ImPlot::SetupAxisLimits(ImAxis_X1, currentTime - timeWindow, currentTime, ImGuiCond_Always);
+            ImPlot::SetNextLineStyle(ImVec4(1.0f, 0.0f, 0.0f, 1.0f)); // Red
+            ImPlot::PlotLine("X", timeStamps, camPosX, BUFFER_SIZE, frameIndex % BUFFER_SIZE, 0, sizeof(float));
+            ImPlot::SetNextLineStyle(ImVec4(0.0f, 1.0f, 0.0f, 1.0f)); // Green
+            ImPlot::PlotLine("Y", timeStamps, camPosY, BUFFER_SIZE, frameIndex % BUFFER_SIZE, 0, sizeof(float));
+            ImPlot::SetNextLineStyle(ImVec4(0.0f, 0.0f, 1.0f, 1.0f)); // Blue
+            ImPlot::PlotLine("Z", timeStamps, camPosZ, BUFFER_SIZE, frameIndex % BUFFER_SIZE, 0, sizeof(float));
+            ImPlot::EndPlot();
+        }
+        // Prototype: 2D Camera Path (XY projection)
+        if (ImPlot::BeginPlot("Camera Path (XY)", ImVec2(-1, 200))) {
+            ImPlot::SetupAxes("X", "Y", ImPlotAxisFlags_AutoFit, ImPlotAxisFlags_AutoFit);
+            ImPlot::SetNextLineStyle(ImVec4(1.0f, 1.0f, 0.0f, 1.0f)); // Yellow
+            ImPlot::PlotLine("Path", camPosX, camPosY, BUFFER_SIZE, frameIndex % BUFFER_SIZE, 0, sizeof(float));
+            ImPlot::EndPlot();
+        }
+    }
+
+    // // Prototype: Export Data to CSV
+    // if (ImGui::CollapsingHeader("Data Export (Prototype)")) {
+    //     static char filename[128] = "performance_data.csv";
+    //     ImGui::InputText("CSV Filename", filename, sizeof(filename));
+    //     if (ImGui::Button("Export Data")) {
+    //         std::ofstream file(filename);
+    //         file << "Time (s),Frame Time (ms),Draw Calls,Vertex Count,Camera X,Camera Y,Camera Z,Camera Speed\n";
+    //         for (int i = 0; i < BUFFER_SIZE; ++i) {
+    //             int idx = (frameIndex + i) % BUFFER_SIZE;
+    //             file << timeStamps[idx] << "," << frameTimes[idx] << "," << drawCalls[idx] << ","
+    //                  << vertexCounts[idx] << "," << camPosX[idx] << "," << camPosY[idx] << "," << camPosZ[idx] << ","
+    //                  << camSpeed[idx] << "\n";
+    //         }
+    //         file.close();
+    //         ImGui::OpenPopup("Export Status");
+    //     }
+    //     if (ImGui::BeginPopup("Export Status")) {
+    //         ImGui::Text("Data exported to %s", filename);
+    //         ImGui::EndPopup();
+    //     }
+    // }
+
+    // Text Summary
+    ImGui::Text("FPS: %.1f (Frame Time: %.2f ms)", ImGui::GetIO().Framerate, 1000.0f / ImGui::GetIO().Framerate);
+    // ImGui::Text("Draw Calls: %d", drawCallCount);
+    // ImGui::Text("Vertex Count: %d", vertexCount);
+    // if (camera) {
+    //     ImGui::Text("Camera Pos: (%.2f, %.2f, %.2f)", camera->CamPos.x, camera->CamPos.y, camera->CamPos.z);
+    //     ImGui::Text("Camera Speed: %.2f units/s", camSpeed[(frameIndex - 1) % BUFFER_SIZE]);
+    // }
+
     ImGui::EndChild();
 }
-void WindowSDL::ITest(){
+void WindowSDL::ITest() {
     // Calculate initial window size
     ImVec2 Size = ImVec2((width * RATIO) + 20, height - 20);
     ImVec2 Pos = ImVec2(0, 0);
@@ -899,14 +1097,26 @@ void WindowSDL::ITest(){
     ImGui::Begin("Control Panel", nullptr, 
         ImGuiWindowFlags_NoTitleBar | 
         ImGuiWindowFlags_AlwaysAutoResize | 
-        ImGuiWindowFlags_NoScrollbar|
-        ImGuiWindowFlags_NoMove|ImGuiWindowFlags_AlwaysVerticalScrollbar
+        // ImGuiWindowFlags_NoScrollbar |
+        ImGuiWindowFlags_NoMove |
+        ImGuiWindowFlags_AlwaysVerticalScrollbar
     );
+    
+    // Graph at the top (fixed height, adjust as needed)
+    // ImGui::BeginChild("GraphArea", ImVec2(0, 200), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeX);
+    IGraph();
+    // ImGui::EndChild();
+    
+    ImGui::Separator(); // Visual separation between graph and panels
 
-    // Navigation panel (fixed width)
-    const float nav_width = 120.0f;
+    // Calculate available height for navigation and content panels
+    float available_height = ImGui::GetContentRegionAvail().y - 80 - 10; // Subtract log height and separator
+    if (available_height < 100) available_height = 100; // Ensure minimum height to avoid squishing
+
+    // Navigation panel (fixed width, dynamic height)
+    const float nav_width = 80.0f;
     ImGui::BeginGroup();
-    ImGui::BeginChild("Navigation", ImVec2(nav_width, -150), ImGuiChildFlags_Border);
+    ImGui::BeginChild("Navigation", ImVec2(nav_width, 0), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Border);
     static int current_section = 0;
     const char* sections[] = {"Scene", "Node", "Camera", "Mesh", "Simulation", "OpenGL"};
     int num_sections = IM_ARRAYSIZE(sections);
@@ -922,15 +1132,12 @@ void WindowSDL::ITest(){
     ImGui::EndGroup();
 
     ImGui::SameLine();
-    // ImGui::SeparatorEx(ImGuiSeparatorFlags_Vertical);
-    // ImGui::SameLine();
 
-    // Content panel (dynamic width)
+    // Content panel (dynamic width, dynamic height)
     ImGui::BeginGroup();
-    ImGui::BeginChild("Content", ImVec2(0, -200), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeX);
+    ImGui::BeginChild("Content", ImVec2(0, 0), ImGuiChildFlags_Border | ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX);
     
-    ImVec2 content_size = ImGui::GetContentRegionAvail();
-    std::cout << "Content size: " << ImGui::GetWindowSize().x << ", " << ImGui::GetWindowSize().y << std::endl;
+    // ImVec2 content_size = ImGui::GetContentRegionAvail();
 
     switch (current_section) {
         case 0: // Scene
@@ -959,14 +1166,7 @@ void WindowSDL::ITest(){
     ImGui::EndChild();
     ImGui::EndGroup();
 
-    ImGui::Separator();
-
-    // Graph area (fixed height)
-    ImGui::BeginChild("GraphArea", ImVec2(0, 100), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeX);
-    IGraph();
-    ImGui::EndChild();
-
-    ImGui::Separator();
+    ImGui::Separator(); // Visual separation between panels and log
 
     // Log area (fixed height)
     ImGui::BeginChild("LogArea", ImVec2(0, 80), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeX);

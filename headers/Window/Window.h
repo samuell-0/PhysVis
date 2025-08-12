@@ -11,6 +11,8 @@
 #include <iostream>
 #include "SceneNode/SceneNode.h"
 #include <glm/gtc/type_ptr.hpp>
+#include "ImGui/implot.h"
+
 #define RATIO 0.23
 class Camera;
 class SceneNode;
