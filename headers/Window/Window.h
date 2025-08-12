@@ -10,7 +10,8 @@
 #include "imgui_impl_opengl3.h"
 #include <iostream>
 #include "SceneNode/SceneNode.h"
-#define RATIO 0.2
+#include <glm/gtc/type_ptr.hpp>
+#define RATIO 0.23
 class Camera;
 class SceneNode;
 
@@ -34,7 +35,7 @@ public:
     bool MouseCaptured;
     bool Dragging;
     bool const* state; // Pointer to the state of the keys, used for event handling
-    SceneNode* selectedNode;;
+    SceneNode* selectedNode;
 
     WindowSDL(bool full_screen = true);
     void PollEvents(bool& quit);

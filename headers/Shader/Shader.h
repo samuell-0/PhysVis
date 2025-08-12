@@ -19,7 +19,7 @@ class Shader
         void _use() const;
     public:
 
-        static Shader** shaders;
+        static Shader* shaders[MAX_SHADER_COUNT];
         static int shaderCount;
         static int inUse;
         int index;
@@ -37,5 +37,5 @@ class Shader
         void setfloat(const char* name, float value) const;
         void setint(const char* name, int value) const;
         void check_success();
-        static Shader* GetShader(int shader_index){return shaders[shader_index];}
+        ~Shader();
 };

@@ -1,11 +1,18 @@
 #include <fstream>
 #include <iostream>
 
+class Base {
+public:
+    void virtual foo() = 0;
+};
+
+class Derived : public Base {
+public:
+    void foo() { std::cout << "Derived foo\n"; }
+};
+
 int main(){
-    std::fstream s;
-    s.open("/home/saros/Cpp/notes", std::ios::in);
-    char data[100];
-    s.getline(data, 200);
-    std::cout << data << std::endl;
+    Base* ptr = new Derived();
+    ptr->foo();
     return 1;
 }

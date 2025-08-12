@@ -18,8 +18,8 @@ SceneNode* SceneNode::getRootNode() {
 void SceneNode::pDraw(glm::vec3 c) const{
     for (int i = 0; i < childrenCount; ++i){
         if (children[i]->mesh) {
-        Shader::shaders[MAX_SHADER_COUNT-1]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->modalScale));
-        Shader::shaders[MAX_SHADER_COUNT-1]-> setfloatv3("ObjColor", c);
+        Shader::shaders[0]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->modalScale));
+        Shader::shaders[0]-> setfloatv3("ObjColor", c);
         children[i] -> mesh -> Draw();
         }
         children[i]->pDraw(c);
@@ -28,15 +28,15 @@ void SceneNode::pDraw(glm::vec3 c) const{
 void SceneNode::pDraw() const{
     for (int i = 0; i < childrenCount; ++i){
         if (children[i]->mesh) {
-        Shader::shaders[MAX_SHADER_COUNT-1]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->modalScale));
-        Shader::shaders[MAX_SHADER_COUNT-1]-> setfloatv3("ObjColor", children[i]->GetEncodedColor());
+        Shader::shaders[0]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->modalScale));
+        Shader::shaders[0]-> setfloatv3("ObjColor", children[i]->GetEncodedColor());
         children[i] -> mesh -> Draw();
         }
         children[i]->pDraw(children[i]->GetEncodedColor());
     }
     if (mesh){
-        Shader::shaders[MAX_SHADER_COUNT-1]-> setmat4("Model", glm::scale(worldTransform, modalScale));
-        Shader::shaders[MAX_SHADER_COUNT-1]-> setfloatv3("ObjColor",  glm::vec3(1, 1, 1));
+        Shader::shaders[0]-> setmat4("Model", glm::scale(worldTransform, modalScale));
+        Shader::shaders[0]-> setfloatv3("ObjColor",  glm::vec3(1, 1, 1));
         mesh -> Draw();
     }
 }

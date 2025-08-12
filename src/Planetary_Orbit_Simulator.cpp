@@ -9,7 +9,6 @@
 #include "Window/Window.h"
 #include "Camera/Camera.h"
 #include <fstream>
-#include "FileSystem/FileSystem.h"
 #include "Texture/Texture.hpp"
 
 // Vertex data remains unchanged
@@ -58,11 +57,11 @@ float vertices[] = {
 };
 
 int main() {
-    WindowSDL win = WindowSDL();
+    WindowSDL win = WindowSDL(false);
     // Initialize camera with position and default orientation looking along -Z
     Camera Cam(glm::vec3(0, 0, 1), &win);
     win.SetCamera(&Cam);
-    Mesh* cube = new Mesh(vertices, 8, 36);
+    Mesh* cube = new Mesh("sam", vertices, 8, 36);
     cube->Pointer(3);
     cube->Pointer(3);
     cube->Pointer(2);
@@ -79,8 +78,8 @@ int main() {
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        Shader::shaders[0]->setmat4("transform", Cam.GetTransform());
-        Shader::shaders[0]->setfloatv3("CamPos", Cam.CamPos);
+        Shader::shaders[1]->setmat4("transform", Cam.GetTransform());
+        Shader::shaders[1]->setfloatv3("CamPos", Cam.CamPos);
 
         win.Draw();
     }

@@ -8,9 +8,9 @@ Mesh::~Mesh() {
 }
 
 template<typename IndexType>
-Mesh::Mesh(const float* positions, const float* normals, const IndexType* indices, 
+Mesh::Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, 
            int posCount, int normCount, int idxCount, GLenum indexEnum)
-    : index(0), place(0), positionsCount(posCount), indicesCount(idxCount), _indexEnum(indexEnum) {
+    : meshName(name), index(0), place(0), positionsCount(posCount), indicesCount(idxCount), _indexEnum(indexEnum) {
     
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
@@ -36,9 +36,9 @@ Mesh::Mesh(const float* positions, const float* normals, const IndexType* indice
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, idxCount * sizeof(IndexType), indices, GL_STATIC_DRAW);
     }
 }
-Mesh::Mesh(const float* vertices, const int* indices, int count_of_each_vertex_, 
+Mesh::Mesh(const char* name, const float* vertices, const int* indices, int count_of_each_vertex_, 
            int posCount, int count_triangles)
-    : index(0), place(0), positionsCount(posCount), indicesCount(count_triangles * 3), _indexEnum(GL_UNSIGNED_INT) {
+    : meshName(name), index(0), place(0), positionsCount(posCount), indicesCount(count_triangles * 3), _indexEnum(GL_UNSIGNED_INT) {
     stride = count_of_each_vertex_ * sizeof(float);
 
     glGenBuffers(1, &VBO);
@@ -52,9 +52,9 @@ Mesh::Mesh(const float* vertices, const int* indices, int count_of_each_vertex_,
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
 }
-Mesh::Mesh(const float* vertices, int count_of_each_vertex_, 
+Mesh::Mesh(const char* name, const float* vertices, int count_of_each_vertex_, 
            int posCount)
-    : index(0), place(0), positionsCount(posCount), _indexEnum(0) {
+    : meshName(name), index(0), place(0), positionsCount(posCount), _indexEnum(0) {
     stride = count_of_each_vertex_ * sizeof(float);
 
     glGenBuffers(1, &VBO);
@@ -101,6 +101,6 @@ void Mesh::AddMesh(int index) {
 Mesh** Mesh::meshes = new Mesh*[20];
 
 // Explicit template instantiations
-template Mesh::Mesh(const float*, const float*, const uint16_t*, int, int, int, GLenum);
-template Mesh::Mesh(const float*, const float*, const uint32_t*, int, int, int, GLenum);
-template Mesh::Mesh(const float*, const float*, const int*, int, int, int, GLenum);
+template Mesh::Mesh(const char* name, const float*, const float*, const uint16_t*, int, int, int, GLenum);
+template Mesh::Mesh(const char* name, const float*, const float*, const uint32_t*, int, int, int, GLenum);
+template Mesh::Mesh(const char* name, const float*, const float*, const int*, int, int, int, GLenum);

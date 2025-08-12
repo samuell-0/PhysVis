@@ -8,8 +8,8 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "Mesh/Mesh.h"
 
-Shader** Shader::shaders = new Shader*[MAX_SHADER_COUNT];// A max of MAX_SHADER_COUNT shaders
-int Shader::inUse = 0;
+Shader* Shader::shaders[MAX_SHADER_COUNT] = {nullptr};//{nullptr} sets all elements to nullptr
+int Shader::inUse = 1;
 int Shader::shaderCount = 0;
 
 Shader::Shader(const char* vertexPath, const char* fragmentPath){
@@ -39,7 +39,11 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath){
     shaders[shaderCount] = this;
     shaderCount ++;
 }
-
+Shader::~Shader() {
+            glDeleteProgram(program);
+            glDeleteShader(vertexshader);
+            glDeleteShader(fragmentshader);
+        };
 void Shader::_use() const{
     glUseProgram(program);
 

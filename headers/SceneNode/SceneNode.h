@@ -8,14 +8,17 @@
 class SceneNode{
 
     protected:
-        glm::mat4 model; //a private matrix used to trasform in local space
+        
         glm::mat4 worldTransform; // the matrix the same as the parent node
-        glm::vec3 color;
-        glm::vec3 modalScale;
+        
+        
     public:
         int id;
         bool selected;
         Mesh* mesh;
+        glm::vec3 modalScale;
+        glm::mat4 model; //a private matrix used to trasform in local space
+        glm::vec3 color;
         SceneNode* parentNode;
         SceneNode* children[MAX_CHILDREN_COUNT];
         int childrenCount;

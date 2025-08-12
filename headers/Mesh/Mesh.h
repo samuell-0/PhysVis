@@ -15,19 +15,22 @@ private:
     unsigned int stride;
     unsigned int place;
     unsigned int index;
-    unsigned int positionsCount;
-    unsigned int indicesCount;
+
     unsigned int VAO;
     unsigned int VBO;
     unsigned int EBO;
     unsigned int normVBO; // Added for normals
     GLenum _indexEnum; // Removed -1 initialization
 public:
+    unsigned int positionsCount;
+    unsigned int indicesCount;
     static Mesh** meshes;
-    Mesh(const float* vertices, const int* indices, int count_of_each_vertex_, int posCount, int count_triangles);
-    Mesh(const float* vertices, int count_of_each_vertex_, int posCount);
+    const char* meshName;
+    const char** meshNames;
+    Mesh(const char* name, const float* vertices, const int* indices, int count_of_each_vertex_, int posCount, int count_triangles);
+    Mesh(const char* name, const float* vertices, int count_of_each_vertex_, int posCount);
     template<typename IndexType>
-    Mesh(const float* positions, const float* normals, const IndexType* indices, int posCount, int normCount, int idxCount, GLenum indexEnum);
+    Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, int posCount, int normCount, int idxCount, GLenum indexEnum);
     ~Mesh();
     void Pointer(GLint size);
     void _ElemDraw();
