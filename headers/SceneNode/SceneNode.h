@@ -5,6 +5,8 @@
 #include "Camera/Camera.h"
 #include "Shader/Shader.h"
 #define MAX_CHILDREN_COUNT 10
+//should always be created by new
+
 class SceneNode{
 
     protected:
@@ -25,10 +27,10 @@ class SceneNode{
         const char* label;
 
         SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, SceneNode* parent_ = getRootNode(), glm::vec3 color_ = glm::vec4(1, 1, 1, 1));
-        // ~SceneNode();
+        ~SceneNode();
         static SceneNode* getRootNode();
-        void Update(int index = 0);
-        void _Draw(int shader_index = 0);
+        void Update(int index = 1);
+        void _Draw(int shader_index = 1);
         void pDraw(glm::vec3 c) const;
         void pDraw() const;
         void AddChild(SceneNode* child);

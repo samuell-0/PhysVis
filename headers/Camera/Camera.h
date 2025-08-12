@@ -9,13 +9,8 @@
 class WindowSDL;
 class Camera {
     private:
-        
         WindowSDL* const window;
-
-
         glm::mat3 rotationMatrix;
-
-        
     public:
         float minFov;
         float maxFov;
@@ -30,6 +25,7 @@ class Camera {
         Camera(glm::vec3 _CamPos, WindowSDL* _window);
         Camera(glm::quat _orientation, glm::vec3 _CamPos, WindowSDL* _window);
         // Camera(glm::vec3 _TarPos, glm::vec3 _Up, glm::vec3 _CamPos, WindowSDL* _window);
+        ~Camera();
         void UpdateOrientationVectors();
         void ProcessEvent(const SDL_Event& event);
         glm::mat4 GetTransform();

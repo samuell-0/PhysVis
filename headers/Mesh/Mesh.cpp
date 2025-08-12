@@ -5,6 +5,8 @@ Mesh::~Mesh() {
     glDeleteBuffers(1, &normVBO);
     glDeleteBuffers(1, &EBO);
     glDeleteVertexArrays(1, &VAO);
+    meshes[index] = nullptr; // Clear the mesh from the static array
+
 }
 
 template<typename IndexType>
@@ -98,7 +100,7 @@ void Mesh::AddMesh(int index) {
     meshes[index] = this;
 }
 
-Mesh** Mesh::meshes = new Mesh*[20];
+Mesh* Mesh::meshes[MAX_MESH_COUNT] = { nullptr };
 
 // Explicit template instantiations
 template Mesh::Mesh(const char* name, const float*, const float*, const uint16_t*, int, int, int, GLenum);

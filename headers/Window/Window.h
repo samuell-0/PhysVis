@@ -40,6 +40,8 @@ public:
     SceneNode* selectedNode;
 
     WindowSDL(bool full_screen = true);
+    WindowSDL(const WindowSDL&) = delete; // Disable copy constructor
+    ~WindowSDL(); // Destructor to clean up resources
     void PollEvents(bool& quit);
     void RenderFrameBuffer() const;
     SceneNode* ExtractNode(float x, float y) const;
@@ -67,5 +69,4 @@ public:
     void PopNodeOptions() const;
     void ILog() const;
     void ITest();
-    void Close();
 };

@@ -9,7 +9,8 @@
 #include <memory.h>
 #include <unordered_map>
 #include "Utility/rapidjson/document.h"
-
+#define MAX_MESH_COUNT 50
+//should always be created by new
 class Mesh {
 private:
     unsigned int stride;
@@ -24,9 +25,8 @@ private:
 public:
     unsigned int positionsCount;
     unsigned int indicesCount;
-    static Mesh** meshes;
+    static Mesh* meshes[MAX_MESH_COUNT];
     const char* meshName;
-    const char** meshNames;
     Mesh(const char* name, const float* vertices, const int* indices, int count_of_each_vertex_, int posCount, int count_triangles);
     Mesh(const char* name, const float* vertices, int count_of_each_vertex_, int posCount);
     template<typename IndexType>

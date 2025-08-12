@@ -7,10 +7,20 @@ SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::v
     }
     if(parentNode) parentNode->AddChild(this);
 }
-
-// SceneNode::~SceneNode(){// why do we use void here tho?!
-//     for (int i = 0; i < childrenCount; ++i) delete children[i];
-// }
+SceneNode::~SceneNode() {
+    // Clean up children
+    for (int i = 0; i < childrenCount; ++i) {
+        if (children[i]) {
+            delete children[i];
+            children[i] = nullptr;
+        }
+    }
+    // note: might be used in the future
+    // if (mesh) {
+    //     delete mesh;
+    //     mesh = nullptr;
+    // }
+}
 SceneNode* SceneNode::getRootNode() {
     static SceneNode rootNode("Root Node", NULL, nullptr);
     return &rootNode;
@@ -45,7 +55,7 @@ void SceneNode::_Draw(int shader_index){
     Shader::shaders[shader_index ]-> setmat4("Model", glm::scale(worldTransform, modalScale));
     Shader::shaders[shader_index ]-> setmat3("NormalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
     Shader::shaders[shader_index ]-> setfloatv3("ObjColor", color);
-    if (mesh) mesh                -> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class.
+    if (mesh) mesh                -> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class. UPDATE: I think this is done now.
 }
 void SceneNode::Update(int index){
     if (parentNode) worldTransform = parentNode->GetWorldTransform() * model;

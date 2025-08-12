@@ -17,7 +17,9 @@ Camera::Camera(WindowSDL* _window)
 {
     UpdateOrientationVectors();
 }
-
+Camera::~Camera() {
+    // No dynamic memory to free, but if you had allocated resources, clean them up here
+}
 void Camera::UpdateOrientationVectors() {
     // Convert quaternion to rotation matrix once
     rotationMatrix = glm::mat3_cast(orientation);

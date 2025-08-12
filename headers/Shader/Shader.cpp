@@ -12,7 +12,7 @@ Shader* Shader::shaders[MAX_SHADER_COUNT] = {nullptr};//{nullptr} sets all eleme
 int Shader::inUse = 1;
 int Shader::shaderCount = 0;
 
-Shader::Shader(const char* vertexPath, const char* fragmentPath){
+Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentPath):index(shaderCount), label(_label) {
     vertexshader = glCreateShader(GL_VERTEX_SHADER);
     fragmentshader = glCreateShader(GL_FRAGMENT_SHADER);
 
@@ -49,6 +49,11 @@ void Shader::_use() const{
 
 }
 void Shader::Use(int index){
+    if (index < 0 || index >= MAX_SHADER_COUNT || shaders[index] == nullptr) {
+        std::cerr << "Shader index out of bounds or shader not initialized." << std::endl;
+        return;
+    }
+    if (inUse == index) return; // If the shader is already in use,
     shaders[index]->_use();
     inUse = index;
 }

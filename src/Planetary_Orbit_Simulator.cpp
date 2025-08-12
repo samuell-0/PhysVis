@@ -57,8 +57,7 @@ float vertices[] = {
 };
 
 int main() {
-    WindowSDL win = WindowSDL(false);
-    // Initialize camera with position and default orientation looking along -Z
+    WindowSDL win = WindowSDL();
     Camera Cam(glm::vec3(0, 0, 1), &win);
     win.SetCamera(&Cam);
     Mesh* cube = new Mesh("sam", vertices, 8, 36);
@@ -66,9 +65,8 @@ int main() {
     cube->Pointer(3);
     cube->Pointer(2);
 
-    SceneNode Node("sam", cube);
-    Node.RecursiveScale(0.2);
-    // win.selectedNode = &Node;
+    SceneNode* Node = new SceneNode("sam", cube, SceneNode::getRootNode(), glm::vec3(1, 0, 0));
+    Node->RecursiveScale(0.2);
 
     bool quit = false;
     glClearColor(0.0f, 0.0f, 0.0f, 1.0);
@@ -85,6 +83,5 @@ int main() {
     }
 
     delete cube;
-    win.Close();
     return 0;
 }

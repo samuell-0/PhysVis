@@ -23,8 +23,10 @@ class Shader
         static int shaderCount;
         static int inUse;
         int index;
+        const char* label;
 
-        Shader(const char* vertexPath, const char* fragmentPath);
+        Shader(const char* _label, const char* vertexPath, const char* fragmentPath);
+        ~Shader();
         std::string LoadShader(const char* path);
 
         static void Use(int index = 0); // I made this defult argument in thought we should always have a simple shader initialized at the start of the program
@@ -37,5 +39,4 @@ class Shader
         void setfloat(const char* name, float value) const;
         void setint(const char* name, int value) const;
         void check_success();
-        ~Shader();
 };
