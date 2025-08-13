@@ -19,9 +19,6 @@ class SceneNode;
 
 class WindowSDL {
 private:
-    unsigned int pickingFBO;
-    unsigned int pickingTexture;
-    unsigned int depthRBO;
     SDL_Window*   window{};
     SDL_GLContext context{};
     int width{}, height{};
@@ -34,9 +31,8 @@ public:
     bool MouseCaptured;
     bool Dragging;
     bool const* state; // Pointer to the state of the keys, used for event handling
-    SceneNode* selectedNode;
 
-    WindowSDL(bool full_screen = true);
+    WindowSDL(bool full_screen = true);// MOTO: window should be for general purpose not only for Scene
     WindowSDL(const WindowSDL&) = delete; // Disable copy constructor
     ~WindowSDL(); // Destructor to clean up resources
     void PollEvents(bool& quit);
@@ -44,6 +40,7 @@ public:
     SceneNode* ExtractNode(float x, float y) const;
     void SetCamera(Camera* cam){camera = cam;}
     void Draw();
+    void StartScene(SceneNode* root);
     WindowSDL* GetWindowPointer() {return this;}
     SDL_Window* GetNativeWindow() const { return window; }
 

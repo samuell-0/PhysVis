@@ -8,12 +8,8 @@
 //should always be created by new
 
 class SceneNode{
-
-    protected:
-        
+    protected:        
         glm::mat4 worldTransform; // the matrix the same as the parent node
-        
-        
     public:
         int id;
         bool selected;
@@ -25,12 +21,17 @@ class SceneNode{
         SceneNode* children[MAX_CHILDREN_COUNT];
         int childrenCount;
         const char* label;
+        static unsigned int pickingFBO;
+        static unsigned int pickingTexture;
+        static unsigned int depthRBO;
+        static SceneNode* root;
+        static SceneNode* selectedNode;
+        static SceneNode* CreateRootNode(int width, int height);
 
-        SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, SceneNode* parent_ = getRootNode(), glm::vec3 color_ = glm::vec4(1, 1, 1, 1));
+        SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, glm::vec3 color_ = glm::vec4(1, 1, 1, 1), SceneNode* parent_ = selectedNode);
         ~SceneNode();
-        static SceneNode* getRootNode();
-        void Update(int index = 1);
-        void _Draw(int shader_index = 1);
+        void Update(int index = -1);
+        void _Draw(int shader_index);
         void pDraw(glm::vec3 c) const;
         void pDraw() const;
         void AddChild(SceneNode* child);
@@ -48,4 +49,7 @@ class SceneNode{
         glm::vec3   GetEncodedColor() const;
         static int  DecodeColor(int r, int g, int b);
         void _ChangeSelectedState(bool _selected);
+
+        static Shader* pickerShader;
+        static void Close();
 };

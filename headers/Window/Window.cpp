@@ -45,64 +45,8 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     ImGui_ImplSDL3_InitForOpenGL(window, context);
     ImGui_ImplOpenGL3_Init("#version 330 core");
 
-    {
-    // Generate and bind a framebuffer Mesh for color picking
-    glGenFramebuffers(1, &pickingFBO);
-    glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
-
-    // Generate and bind a texture to store the color picking results
-    glGenTextures(1, &pickingTexture);
-    glBindTexture(GL_TEXTURE_2D, pickingTexture);
-
-    // Generate and bind a renderbuffer for depth testing in the picking pass
-    glGenRenderbuffers(1, &depthRBO);
-    glBindRenderbuffer(GL_RENDERBUFFER, depthRBO);
-
-    // Allocate storage for the picking texture (RGB8, no initial data)
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
-    // Set texture filtering to nearest for accurate color picking
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    // Attach the texture to the framebuffer as the color attachment
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, pickingTexture, 0);
-    GLenum buffers[] = { GL_COLOR_ATTACHMENT0 };
-    glDrawBuffers(1, buffers);
-
-    // Allocate storage for the depth renderbuffer
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
-    // Attach the renderbuffer to the framebuffer as the depth attachment
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthRBO);
-    
-    // Check if the framebuffer is complete and ready for rendering
-    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-        std::cerr << "Picking FBO not complete!\n";
-    }
-    // Unbind the framebuffer to avoid accidental rendering to it
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-    }
-    glEnable(GL_MULTISAMPLE);
-    glEnable(GL_DEPTH_TEST);
-
-    pickerShader = new Shader("Picker Shader", "/home/saros/Cpp/GLSL/Picking/Pickingvert.glsl", "/home/saros/Cpp/GLSL/Picking/Pickingfrag.glsl");
-
-    Shader* defaultShader = new Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
-    Shader::Use(1);
-    defaultShader->setfloatv3("pointLights[0].lightPos", 0.7f, 0.2f, 2.0f);
-    defaultShader->setfloatv3("pointLights[0].lightColor", 1, 1, 1);
-    defaultShader->setfloat("pointLights[0].constant", 1.0f);
-    defaultShader->setfloat("pointLights[0].linear", 0.027f);
-    defaultShader->setfloat("pointLights[0].quadratic", 0.0028f);
-
-    defaultShader->setfloatv3("pointLights[1].lightPos", 2.3f, -3.3f, -4.0f);
-    defaultShader->setfloatv3("pointLights[1].lightColor", 1, 1, 1);
-    defaultShader->setfloat("pointLights[1].constant", 1.0f);
-    defaultShader->setfloat("pointLights[1].linear", 0.027f);
-    defaultShader->setfloat("pointLights[1].quadratic", 0.0028f);
-
-    // defaultShader->setint("utex", 0);
-
-    selectedNode = SceneNode::getRootNode();// parent of all
+    glEnable(GL_MULTISAMPLE);// Smoothing of edges in rendered geometry
+    glEnable(GL_DEPTH_TEST);// Visibility of overlapping 3D objects
 
     SDL_ShowWindow(window);
 }
@@ -128,8 +72,8 @@ void WindowSDL::PollEvents(bool& quit) {
                     MouseCaptured = !MouseCaptured;
                     SDL_SetWindowRelativeMouseMode(this->GetNativeWindow(), MouseCaptured);
                 }
-                if (state[SDL_SCANCODE_BACKSPACE] && selectedNode->parentNode) {
-                    selectedNode = selectedNode->parentNode;
+                if (state[SDL_SCANCODE_BACKSPACE] && SceneNode::selectedNode->parentNode) {
+                    SceneNode::selectedNode = SceneNode::selectedNode->parentNode;
                 }
                 if (state[SDL_SCANCODE_ESCAPE]) {
                     quit = true;
@@ -143,7 +87,7 @@ void WindowSDL::PollEvents(bool& quit) {
             case SDL_EVENT_MOUSE_BUTTON_DOWN:
                 if (event.button.button == SDL_BUTTON_LEFT) {
                     Dragging = true;
-                    // if (event.button.clicks == 2) selectedNode = ExtractNode(event.button.x, event.button.y);
+                    // if (event.button.clicks == 2) SceneNode::selectedNode = ExtractNode(event.button.x, event.button.y);
                 }
                 break;
 
@@ -160,32 +104,31 @@ void WindowSDL::PollEvents(bool& quit) {
 
 void WindowSDL::RenderFrameBuffer() const{
     
-    glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, SceneNode::pickingFBO);
     glViewport(0, 0, width, height);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     Shader::Use(MAX_SHADER_COUNT - 1);
-    pickerShader->setmat4("transform", camera->GetTransform());
-    selectedNode->pDraw();
+    SceneNode::pickerShader->setmat4("transform", Camera::transform);
+    SceneNode::selectedNode->pDraw();
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
 SceneNode* WindowSDL::ExtractNode(float x, float y) const {
     RenderFrameBuffer();
-    glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, SceneNode::pickingFBO);
     unsigned char pixel[3];
     glReadPixels(x, height - y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
     int index = SceneNode::DecodeColor(static_cast<int>(pixel[0]), static_cast<int>(pixel[1]), static_cast<int>(pixel[2]));
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-    if (index > selectedNode->childrenCount){ // FIXME: Should be better than this. we should consider the background color also.
-        return selectedNode;                  // Also this have a limit of 255*255*255 = 16 581 375 per parnt node. This implmentation by scene graphs is better than plane objects by the object capacity.
+    if (index > SceneNode::selectedNode->childrenCount){ // FIXME: Should be better than this. we should consider the background color also.
+        return SceneNode::selectedNode;                  // Also this have a limit of 255*255*255 = 16 581 375 per parnt node. This implmentation by scene graphs is better than plane objects by the object capacity.
     }
-    // std::cout << "this: " << selectedNode->label << " which: " << selectedNode->children[index]->label << " color: " << static_cast<int>(pixel[0]) << static_cast<int>(pixel[1]) << static_cast<int>(pixel[2]) << std::endl;
-    return selectedNode;//selectedNode->children[index];
+    // std::cout << "this: " << SceneNode::selectedNode->label << " which: " << SceneNode::selectedNode->children[index]->label << " color: " << static_cast<int>(pixel[0]) << static_cast<int>(pixel[1]) << static_cast<int>(pixel[2]) << std::endl;
+    return SceneNode::selectedNode;//SceneNode::selectedNode->children[index];
 }
-
 void WindowSDL::Draw(){
-    if (selectedNode) selectedNode->Update();
+    if (SceneNode::selectedNode) SceneNode::selectedNode->Update();
     IInit();
     ITest();
     IRender();
@@ -193,13 +136,9 @@ void WindowSDL::Draw(){
 }
 
 WindowSDL::~WindowSDL() {
-    glDeleteFramebuffers(1, &pickingFBO);
-    glDeleteTextures(1, &pickingTexture);
-    glDeleteRenderbuffers(1, &depthRBO);
-    delete pickerShader;
-    Shader::shaders[0] = nullptr;
-    delete Shader::shaders[1];
-    Shader::shaders[1] = nullptr;
+    Camera::Close();
+    if (SceneNode::root) SceneNode::Close();
+    Shader::Close();
     ImPlot::DestroyContext();
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplSDL3_Shutdown();
@@ -221,7 +160,7 @@ void WindowSDL::IRender() const{
 
 void WindowSDL::ISceneInfo() const {
     if (ImGui::CollapsingHeader("Scene Overview", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::Text("Selected Node: %s", selectedNode ? selectedNode->label : "None");
+        ImGui::Text("Selected Node: %s", SceneNode::selectedNode ? SceneNode::selectedNode->label : "None");
 
         int totalNodes = 0;
         int totalMeshes = 0;
@@ -234,7 +173,7 @@ void WindowSDL::ISceneInfo() const {
                 countNodesRef(node->children[i], nodes, meshes, countNodesRef);
             }
         };
-        countNodes(SceneNode::getRootNode(), totalNodes, totalMeshes, countNodes);
+        countNodes(SceneNode::root, totalNodes, totalMeshes, countNodes);
         ImGui::Text("N Nodes: %d", totalNodes);
         ImGui::Text("N Meshes: %d", totalMeshes);
     }
@@ -244,13 +183,13 @@ void WindowSDL::ISceneInfo() const {
     //     auto drawNode = [this](SceneNode* node, auto& drawNodeRef) -> void {
     //         if (!node) return;
     //         ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
-    //         if (node == selectedNode) flags |= ImGuiTreeNodeFlags_Selected;
+    //         if (node == SceneNode::selectedNode) flags |= ImGuiTreeNodeFlags_Selected;
     //         if (node->childrenCount == 0) flags |= ImGuiTreeNodeFlags_Leaf;
 
     //         bool open = ImGui::TreeNodeEx(node->label, flags);
     //         if (ImGui::IsItemClicked()) {
     //             // node->selected = !node->selected;
-    //             // selectedNode = node; // Update selected node
+    //             // SceneNode::selectedNode = node; // Update selected node
     //         }
     //         // Prototype: Drag-and-drop to reparent
     //         if (ImGui::BeginDragDropSource()) {
@@ -294,36 +233,36 @@ void WindowSDL::ISceneInfo() const {
     // }
 
     // Selected Node Properties
-    if (selectedNode && ImGui::CollapsingHeader("Selected Node Properties")) {
-        ImGui::Text("Label: %s", selectedNode->label);
-        ImGui::Text("Children: %d", selectedNode->childrenCount);
-        ImGui::Text("Has Mesh: %s", selectedNode->mesh ? "Yes" : "No");
-        if (selectedNode->mesh) {
-            ImGui::Text("Mesh Vertices: %d", selectedNode->mesh->positionsCount);
-            ImGui::Text("Mesh Indices: %d", selectedNode->mesh->indicesCount);
+    if (SceneNode::selectedNode && ImGui::CollapsingHeader("Selected Node Properties")) {
+        ImGui::Text("Label: %s", SceneNode::selectedNode->label);
+        ImGui::Text("Children: %d", SceneNode::selectedNode->childrenCount);
+        ImGui::Text("Has Mesh: %s", SceneNode::selectedNode->mesh ? "Yes" : "No");
+        if (SceneNode::selectedNode->mesh) {
+            ImGui::Text("Mesh Vertices: %d", SceneNode::selectedNode->mesh->positionsCount);
+            ImGui::Text("Mesh Indices: %d", SceneNode::selectedNode->mesh->indicesCount);
         }
         // Transform controls
-        glm::vec3 scale = selectedNode->modalScale;
+        glm::vec3 scale = SceneNode::selectedNode->modalScale;
         if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.1f, 0.1f, 10.0f)) {
-            selectedNode->Scale(scale / selectedNode->modalScale); // Relative scaling
+            SceneNode::selectedNode->Scale(scale / SceneNode::selectedNode->modalScale); // Relative scaling
         }
         glm::vec3 translation(0.0f);
         if (ImGui::DragFloat3("Translate", glm::value_ptr(translation), 0.1f)) {
-            selectedNode->Translate(translation);
+            SceneNode::selectedNode->Translate(translation);
         }
         glm::vec3 rotation(0.0f);
         if (ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(rotation), 1.0f, -180.0f, 180.0f)) {
-            selectedNode->Rotate(rotation.x, glm::vec3(0, 1, 0)); // Yaw
-            selectedNode->Rotate(rotation.y, glm::vec3(1, 0, 0)); // Pitch
-            selectedNode->Rotate(rotation.z, glm::vec3(0, 0, 1)); // Roll
+            SceneNode::selectedNode->Rotate(rotation.x, glm::vec3(0, 1, 0)); // Yaw
+            SceneNode::selectedNode->Rotate(rotation.y, glm::vec3(1, 0, 0)); // Pitch
+            SceneNode::selectedNode->Rotate(rotation.z, glm::vec3(0, 0, 1)); // Roll
         }
         // Color
-        glm::vec3 color = selectedNode->color;
+        glm::vec3 color = SceneNode::selectedNode->color;
         if (ImGui::ColorEdit3("Color", glm::value_ptr(color))) {
-            selectedNode->SetColor(color);
+            SceneNode::selectedNode->SetColor(color);
         }
         // Selection toggle
-        ImGui::Checkbox("Selected", &selectedNode->selected);
+        ImGui::Checkbox("Selected", &SceneNode::selectedNode->selected);
     }
 }
 void WindowSDL::ICameraOptions() {
@@ -516,8 +455,8 @@ void WindowSDL::MeshOptions(){
 
     // Mesh Actions
     // ImGui::BeginGroup();
-    // if (ImGui::Button("Assign to Selected Node", ImVec2(40, 20)) && selectedNode) {
-    //     selectedNode->mesh = selectedMesh;
+    // if (ImGui::Button("Assign to Selected Node", ImVec2(40, 20)) && SceneNode::selectedNode) {
+    //     SceneNode::selectedNode->mesh = selectedMesh;
     // }
     // if (ImGui::IsItemHovered()) {
     //     ImGui::SetTooltip("Assigns this mesh to the selected scene node.");
@@ -610,7 +549,7 @@ void WindowSDL::INodeOptions() {
     // Use dynamic sizing based on ImGui window width
     ImGui::BeginChild("object", ImVec2((width * RATIO), 0), ImGuiChildFlags_AutoResizeY);
     
-    if (!selectedNode) {
+    if (!SceneNode::selectedNode) {
         ImGui::Text("No node selected.");
         ImGui::EndChild();
         return;
@@ -618,37 +557,37 @@ void WindowSDL::INodeOptions() {
 
     // Node Info
     if (ImGui::CollapsingHeader("Node Info", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::Text("Label: %s", selectedNode->label);
-        ImGui::Text("ID: %d", selectedNode->id);
-        ImGui::Text("Children: %d", selectedNode->childrenCount);
-        ImGui::Text("Has Mesh: %s", selectedNode->mesh ? "Yes" : "No");
-        if (selectedNode->mesh) {
-            ImGui::Text("Mesh Vertices: %d", selectedNode->mesh->positionsCount);
-            ImGui::Text("Mesh Indices: %d", selectedNode->mesh->indicesCount);
+        ImGui::Text("Label: %s", SceneNode::selectedNode->label);
+        ImGui::Text("ID: %d", SceneNode::selectedNode->id);
+        ImGui::Text("Children: %d", SceneNode::selectedNode->childrenCount);
+        ImGui::Text("Has Mesh: %s", SceneNode::selectedNode->mesh ? "Yes" : "No");
+        if (SceneNode::selectedNode->mesh) {
+            ImGui::Text("Mesh Vertices: %d", SceneNode::selectedNode->mesh->positionsCount);
+            ImGui::Text("Mesh Indices: %d", SceneNode::selectedNode->mesh->indicesCount);
         }
-        ImGui::Text("Parent: %s", selectedNode->parentNode ? selectedNode->parentNode->label : "None");
-        ImGui::Checkbox("Selected (Render)", &selectedNode->selected);
+        ImGui::Text("Parent: %s", SceneNode::selectedNode->parentNode ? SceneNode::selectedNode->parentNode->label : "None");
+        ImGui::Checkbox("Selected (Render)", &SceneNode::selectedNode->selected);
     }
 
     // Transform Controls
     if (ImGui::CollapsingHeader("Transform")) {
-        glm::vec3 scale = selectedNode->modalScale;
+        glm::vec3 scale = SceneNode::selectedNode->modalScale;
         if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.1f, 0.1f, 10.0f, "%.2f", ImGuiSliderFlags_Logarithmic)) {
-            selectedNode->Scale(scale / selectedNode->modalScale); // Relative scaling
+            SceneNode::selectedNode->Scale(scale / SceneNode::selectedNode->modalScale); // Relative scaling
         }
         glm::vec3 translation(0.0f);
         if (ImGui::DragFloat3("Translate", glm::value_ptr(translation), 0.1f)) {
-            selectedNode->Translate(translation);
+            SceneNode::selectedNode->Translate(translation);
         }
         glm::vec3 rotation(0.0f);
         if (ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(rotation), 1.0f, -180.0f, 180.0f)) {
-            selectedNode->Rotate(rotation.x, glm::vec3(0, 1, 0)); // Yaw
-            selectedNode->Rotate(rotation.y, glm::vec3(1, 0, 0)); // Pitch
-            selectedNode->Rotate(rotation.z, glm::vec3(0, 0, 1)); // Roll
+            SceneNode::selectedNode->Rotate(rotation.x, glm::vec3(0, 1, 0)); // Yaw
+            SceneNode::selectedNode->Rotate(rotation.y, glm::vec3(1, 0, 0)); // Pitch
+            SceneNode::selectedNode->Rotate(rotation.z, glm::vec3(0, 0, 1)); // Roll
         }
         if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
-            selectedNode->modalScale = glm::vec3(1.0f);
-            selectedNode->model = glm::mat4(1.0f);
+            SceneNode::selectedNode->modalScale = glm::vec3(1.0f);
+            SceneNode::selectedNode->model = glm::mat4(1.0f);
         }
         if (ImGui::IsItemHovered()) {
             ImGui::SetTooltip("Resets scale and transform to identity.");
@@ -657,9 +596,9 @@ void WindowSDL::INodeOptions() {
 
     // // Appearance
     // if (ImGui::CollapsingHeader("Appearance")) {
-    //     glm::vec3 color = selectedNode->color;
+    //     glm::vec3 color = SceneNode::selectedNode->color;
     //     if (ImGui::ColorEdit3("Color", glm::value_ptr(color))) {
-    //         selectedNode->SetColor(color);
+    //         SceneNode::selectedNode->SetColor(color);
     //     }
     //     // Mesh Assignment
     //     static int selectedMeshIdx = 0;
@@ -673,13 +612,13 @@ void WindowSDL::INodeOptions() {
     //             validMeshes.push_back(Mesh::meshes[i]);
     //         }
     //     }
-    //     const char* comboPreview = selectedNode->mesh ? ("Mesh " + std::to_string(std::distance(Mesh::meshes, std::find(Mesh::meshes, Mesh::meshes + 20, selectedNode->mesh))) + " (" + std::to_string(selectedNode->mesh->positionsCount) + " verts)").c_str() : "None";
+    //     const char* comboPreview = SceneNode::selectedNode->mesh ? ("Mesh " + std::to_string(std::distance(Mesh::meshes, std::find(Mesh::meshes, Mesh::meshes + 20, SceneNode::selectedNode->mesh))) + " (" + std::to_string(SceneNode::selectedNode->mesh->positionsCount) + " verts)").c_str() : "None";
     //     if (ImGui::BeginCombo("Assign Mesh", comboPreview)) {
     //         for (int i = 0; i < meshNames.size(); ++i) {
     //             bool isSelected = (selectedMeshIdx == i);
     //             if (ImGui::Selectable(meshNames[i].c_str(), isSelected)) {
     //                 selectedMeshIdx = i;
-    //                 selectedNode->mesh = validMeshes[i];
+    //                 SceneNode::selectedNode->mesh = validMeshes[i];
     //             }
     //             if (isSelected) ImGui::SetItemDefaultFocus();
     //         }
@@ -691,29 +630,29 @@ void WindowSDL::INodeOptions() {
     if (ImGui::CollapsingHeader("Node Management")) {
         static char childLabel[128] = "New Child";
         ImGui::InputText("Child Name", childLabel, IM_ARRAYSIZE(childLabel));
-        if (ImGui::Button("Add Child Node", ImVec2(40, 20)) && (selectedNode->childrenCount < MAX_CHILDREN_COUNT)) {
-            SceneNode* child = new SceneNode(childLabel, nullptr, selectedNode, glm::vec3(1.0f));
+        if (ImGui::Button("Add Child Node", ImVec2(40, 20)) && (SceneNode::selectedNode->childrenCount < MAX_CHILDREN_COUNT)) {
+            SceneNode* child = new SceneNode(childLabel, nullptr, glm::vec3(1.0f));
             strcpy(childLabel, "New Child"); // Reset input
         }
         if (ImGui::IsItemHovered()) {
             ImGui::SetTooltip("Adds a new child node to the selected node.");
         }
-        if (ImGui::Button("Delete Node", ImVec2(40, 20)) && selectedNode != SceneNode::getRootNode()) {
+        if (ImGui::Button("Delete Node", ImVec2(40, 20)) && SceneNode::selectedNode != SceneNode::root) {
             // Remove from parent's children
-            if (selectedNode->parentNode) {
-                for (int i = 0; i < selectedNode->parentNode->childrenCount; ++i) {
-                    if (selectedNode->parentNode->children[i] == selectedNode) {
-                        selectedNode->parentNode->children[i] = nullptr;
-                        selectedNode->parentNode->childrenCount--;
-                        for (int j = i; j < selectedNode->parentNode->childrenCount; ++j) {
-                            selectedNode->parentNode->children[j] = selectedNode->parentNode->children[j + 1];
-                            selectedNode->parentNode->children[j]->id = j;
+            if (SceneNode::selectedNode->parentNode) {
+                for (int i = 0; i < SceneNode::selectedNode->parentNode->childrenCount; ++i) {
+                    if (SceneNode::selectedNode->parentNode->children[i] == SceneNode::selectedNode) {
+                        SceneNode::selectedNode->parentNode->children[i] = nullptr;
+                        SceneNode::selectedNode->parentNode->childrenCount--;
+                        for (int j = i; j < SceneNode::selectedNode->parentNode->childrenCount; ++j) {
+                            SceneNode::selectedNode->parentNode->children[j] = SceneNode::selectedNode->parentNode->children[j + 1];
+                            SceneNode::selectedNode->parentNode->children[j]->id = j;
                         }
                         break;
                     }
                 }
-                delete selectedNode;
-                selectedNode = nullptr;
+                delete SceneNode::selectedNode;
+                SceneNode::selectedNode = nullptr;
             }
         }
         if (ImGui::IsItemHovered()) {
@@ -730,7 +669,7 @@ void WindowSDL::INodeOptions() {
     //     ImGui::SliderFloat("Animation Speed", &animSpeed, 0.1f, 5.0f, "%.2f");
     //     ImGui::SliderFloat("Animation Amplitude", &animAmplitude, 0.1f, 5.0f, "%.2f");
     //     // Note: Requires update in SceneNode or WindowSDL to apply:
-    //     selectedNode->Translate(glm::vec3(0, sin(0.001f * SDL_GetTicks() * animSpeed) * animAmplitude, 0));
+    //     SceneNode::selectedNode->Translate(glm::vec3(0, sin(0.001f * SDL_GetTicks() * animSpeed) * animAmplitude, 0));
     // }
 
     ImGui::EndChild();

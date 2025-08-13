@@ -45,7 +45,6 @@ Shader::~Shader() {
     glDeleteShader(fragmentshader);
 };
 void Shader::_use() const{
-    // std::cout << label << std::endl;
     glUseProgram(program);
 
 }
@@ -112,4 +111,11 @@ void Shader::check_success(){
         glGetProgramInfoLog(program, 512, NULL, InfoLog);
         std::cout << "\nprogram linking failed: \n" << InfoLog << std::endl;
     }
+}
+void Shader::Close(){
+    // // TOFIX: 0 and 1 might not be the right index
+    // Shader::shaders[0] = nullptr;
+    // delete Shader::shaders[1];
+    // Shader::shaders[1] = nullptr;
+    for (int i = 0; i < MAX_SHADER_COUNT; ++i) if (shaders[i]) delete shaders[i];
 }

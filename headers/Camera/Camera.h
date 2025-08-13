@@ -5,7 +5,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include "Window/Window.h"
 #include <glm/gtc/quaternion.hpp>
-
+#define MAX_CAMERA_COUNT 5
 class WindowSDL;
 class Camera {
     private:
@@ -28,5 +28,11 @@ class Camera {
         ~Camera();
         void UpdateOrientationVectors();
         void ProcessEvent(const SDL_Event& event);
-        glm::mat4 GetTransform();
+        void _updateTransform();
+        
+        static glm::mat4 transform;
+        static Camera* cameras[MAX_CAMERA_COUNT];
+        static int inUse;
+        static int camCount;
+        static void Close();
 };

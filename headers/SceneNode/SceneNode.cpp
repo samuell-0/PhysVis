@@ -1,11 +1,22 @@
 #include "SceneNode.h"
 #include <iostream>
 #include <functional>
-SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::vec3 color_): mesh(mesh_), color(color_), parentNode(parent_), label(label_), childrenCount(0), modalScale(glm::vec3(1, 1, 1)), worldTransform(glm::mat4(1)), model(glm::mat4(1)), selected(true) {
+
+// Define static members
+GLuint SceneNode::pickingFBO = 0;
+GLuint SceneNode::pickingTexture = 0;
+GLuint SceneNode::depthRBO = 0;
+Shader* SceneNode::pickerShader = nullptr;
+SceneNode* SceneNode::root = nullptr;
+SceneNode* SceneNode::selectedNode = nullptr;
+
+SceneNode::SceneNode(const char* label_, Mesh* mesh_, glm::vec3 color_, SceneNode* parent): mesh(mesh_), parentNode(parent), color(color_), label(label_), childrenCount(0), modalScale(glm::vec3(1, 1, 1)), worldTransform(glm::mat4(1)), model(glm::mat4(1)), selected(true) {
     for (int i = 0; i < MAX_CHILDREN_COUNT; ++i){
         children[i] = nullptr;
     }
     if(parentNode) parentNode->AddChild(this);
+
+    // else std::cerr << "Error: Root Node not set" << label_ << std::endl; // We can also instead do 'CreateRootNode' to set the root node
 }
 SceneNode::~SceneNode() {
     // Clean up children
@@ -15,15 +26,78 @@ SceneNode::~SceneNode() {
             children[i] = nullptr;
         }
     }
-    // note: might be used in the future
-    // if (mesh) {
+}
+
+void SceneNode::Close(){
+
+    glDeleteFramebuffers(1, &pickingFBO);
+    glDeleteTextures(1, &pickingTexture);
+    glDeleteRenderbuffers(1, &depthRBO);
+
+    delete root;// delete the scene all together
+    // if (mesh) {// note: we might reuse the mesh, so we don't delete it here
     //     delete mesh;
     //     mesh = nullptr;
     // }
 }
-SceneNode* SceneNode::getRootNode() {
-    static SceneNode rootNode("Root Node", NULL, nullptr);
-    return &rootNode;
+
+SceneNode* SceneNode::CreateRootNode(int width, int height) {// NOTE: any typical shader becomes relevent only if we have Scences, 
+    // Generate and bind a framebuffer Mesh for color picking
+    glGenFramebuffers(1, &pickingFBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
+
+    // Generate and bind a texture to store the color picking results
+    glGenTextures(1, &pickingTexture);
+    glBindTexture(GL_TEXTURE_2D, pickingTexture);
+
+    // Generate and bind a renderbuffer for depth testing in the picking pass
+    glGenRenderbuffers(1, &depthRBO);
+    glBindRenderbuffer(GL_RENDERBUFFER, depthRBO);
+
+    // Allocate storage for the picking texture (RGB8, no initial data)
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
+    // Set texture filtering to nearest for accurate color picking
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    // Attach the texture to the framebuffer as the color attachment
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, pickingTexture, 0);
+    GLenum buffers[] = { GL_COLOR_ATTACHMENT0 };
+    glDrawBuffers(1, buffers);
+
+    // Allocate storage for the depth renderbuffer
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
+    // Attach the renderbuffer to the framebuffer as the depth attachment
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthRBO);
+
+    // Check if the framebuffer is complete and ready for rendering
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        std::cerr << "Picking FBO not complete!\n";
+        return nullptr;
+    }
+
+    // Unbind the framebuffer to avoid accidental rendering to it
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    // pickin setup done
+    pickerShader = new Shader("Picker Shader", "/home/saros/Cpp/GLSL/Picking/Pickingvert.glsl", "/home/saros/Cpp/GLSL/Picking/Pickingfrag.glsl");
+
+    Shader* defaultShader = new Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
+    Shader::Use(1);
+    defaultShader->setfloatv3("pointLights[0].lightPos", 0.7f, 0.2f, 2.0f);
+    defaultShader->setfloatv3("pointLights[0].lightColor", 1, 1, 1);
+    defaultShader->setfloat("pointLights[0].constant", 1.0f);
+    defaultShader->setfloat("pointLights[0].linear", 0.027f);
+    defaultShader->setfloat("pointLights[0].quadratic", 0.0028f);
+
+    defaultShader->setfloatv3("pointLights[1].lightPos", 2.3f, -3.3f, -4.0f);
+    defaultShader->setfloatv3("pointLights[1].lightColor", 1, 1, 1);
+    defaultShader->setfloat("pointLights[1].constant", 1.0f);
+    defaultShader->setfloat("pointLights[1].linear", 0.027f);
+    defaultShader->setfloat("pointLights[1].quadratic", 0.0028f);
+
+    root = new SceneNode("root", nullptr, glm::vec3(1, 1, 1), nullptr);
+    selectedNode = root;
+    return selectedNode;
 }
 void SceneNode::pDraw(glm::vec3 c) const{
     for (int i = 0; i < childrenCount; ++i){
@@ -51,10 +125,11 @@ void SceneNode::pDraw() const{
     }
 }
 void SceneNode::_Draw(int shader_index){
-    if (Shader::inUse != shader_index) Shader::Use(shader_index);
-    Shader::shaders[shader_index ]-> setmat4("model", glm::scale(worldTransform, modalScale));
-    Shader::shaders[shader_index ]-> setmat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
-    Shader::shaders[shader_index ]-> setfloatv3("ObjColor", color);
+    if (shader_index >= 0 && Shader::inUse != shader_index) Shader::Use(shader_index);
+    Shader::shaders[Shader::inUse]->setmat4("transform", Camera::transform);
+    Shader::shaders[Shader::inUse]-> setmat4("model", glm::scale(worldTransform, modalScale));
+    Shader::shaders[Shader::inUse]-> setmat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
+    Shader::shaders[Shader::inUse]-> setfloatv3("ObjColor", color);
     if (mesh) mesh                -> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class. UPDATE: I think this is done now.
 }
 void SceneNode::Update(int index){

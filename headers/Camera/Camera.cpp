@@ -1,24 +1,47 @@
 #include "Camera.h"
+glm::mat4 Camera::transform = glm::mat4(1.0f);
+Camera* Camera::cameras[MAX_CAMERA_COUNT] = { nullptr };
+int Camera::inUse(0);
+int Camera::camCount(0);
 
 Camera::Camera(glm::vec3 _CamPos, WindowSDL* _window)
-    : Camera(glm::quatLookAt(glm::vec3(0, 0, -1), glm::vec3(0, 1, 0)), _CamPos, _window)
+    :Camera(
+        glm::quatLookAt(glm::vec3(0, 0, -1), glm::vec3(0, 1, 0)), 
+        _CamPos, 
+        _window
+    )
 {}
 
 Camera::Camera(glm::quat _orientation, glm::vec3 _CamPos, WindowSDL* _window)
-    : orientation(_orientation), CamPos(_CamPos), window(_window), sensitivity(0.5f), fov(45.0f), aspect(_window->GetWidth() / static_cast<float>(_window->GetHeight()))
-    , clampFov(true), minFov(10.0f), maxFov(90.0f)
+
+    : orientation(glm::normalize(_orientation)), 
+    CamPos(_CamPos), window(_window), 
+    sensitivity(0.5f), fov(45.0f), 
+    aspect(_window->GetWidth() / static_cast<float>(_window->GetHeight())), 
+    clampFov(true), minFov(10.0f), maxFov(90.0f)
+
 {
+    cameras[camCount] = this;
+    inUse = camCount;
+    camCount++;
     UpdateOrientationVectors();
 }
 
 Camera::Camera(WindowSDL* _window)
-    : window(_window), sensitivity(0.5f), fov(45.0f), aspect(_window->GetWidth() / static_cast<float>(_window->GetHeight())),
-      CamPos(glm::vec3(0, 0, 1)), orientation(glm::quatLookAt(glm::vec3(0, 0, -1), glm::vec3(0, 1, 0))), clampFov(true), minFov(10.0f), maxFov(90.0f)
+    :Camera(
+        glm::quatLookAt(glm::vec3(0, 0, -1), glm::vec3(0, 1, 0)), 
+        glm::vec3(0, 0, 1), 
+        _window
+    )
 {
-    UpdateOrientationVectors();
+    // UpdateOrientationVectors();
 }
+
 Camera::~Camera() {
     // No dynamic memory to free, but if you had allocated resources, clean them up here
+}
+void Camera::Close(){
+    for (int i = 0; i < MAX_CAMERA_COUNT; ++i) if (cameras[i]) delete cameras[i];
 }
 void Camera::UpdateOrientationVectors() {
     // Convert quaternion to rotation matrix once
@@ -83,8 +106,8 @@ void Camera::ProcessEvent(const SDL_Event& event) {
     }
 }
 
-glm::mat4 Camera::GetTransform() {
+void Camera::_updateTransform() {
     glm::vec3 target = CamPos + front; // Use cached front vector
-    return glm::perspective(glm::radians(fov), aspect, 0.1f, 1000.0f) *
+    transform = glm::perspective(glm::radians(fov), aspect, 0.1f, 1000.0f) *
            glm::lookAt(CamPos, target, up); // Use cached up vector
 }

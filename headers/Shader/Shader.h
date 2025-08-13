@@ -30,6 +30,7 @@ class Shader
         std::string LoadShader(const char* path);
 
         static void Use(int index = 0); // I made this defult argument in thought we should always have a simple shader initialized at the start of the program
+        static void Close();
         void setfloatv3(const char* name, float v0, float v1, float v2) const;
         void setfloatv4(const char* name, float v0, float v1, float v2, float v3) const;
         void setfloatv3(const char* name, glm::vec3 vec3) const;

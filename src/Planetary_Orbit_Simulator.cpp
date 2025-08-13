@@ -58,15 +58,16 @@ float vertices[] = {
 
 int main() {
     WindowSDL win = WindowSDL();
-    Camera Cam(glm::vec3(0, 0, 1), &win);
-    win.SetCamera(&Cam);
     Mesh* cube = new Mesh("cube", vertices, 8, 36);
     cube->Pointer(3);
     cube->Pointer(3);
     cube->Pointer(2);
 
-    SceneNode* Node = new SceneNode("cube", cube, SceneNode::getRootNode(), glm::vec3(1, 0, 0));
+    SceneNode* root = SceneNode::CreateRootNode(win.GetWidth(), win.GetHeight());
+    SceneNode* Node = new SceneNode("cube", cube, glm::vec3(1, 0, 0));
     Node->RecursiveScale(0.2);
+    Camera* camera = new Camera(&win);
+    win.SetCamera(camera);
 
     bool quit = false;
     glClearColor(0.0f, 0.0f, 0.0f, 1.0);
@@ -75,9 +76,9 @@ int main() {
         win.PollEvents(quit);
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-        Shader::shaders[1]->setmat4("transform", Cam.GetTransform());
-        Shader::shaders[1]->setfloatv3("CamPos", Cam.CamPos);
+        Camera::cameras[Camera::inUse]->_updateTransform();
+        // camera->_updateTransform();
+        Shader::shaders[Shader::inUse]->setfloatv3("CamPos", Camera::cameras[Camera::inUse]->CamPos);
 
         win.Draw();
     }
