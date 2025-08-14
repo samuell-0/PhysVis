@@ -308,7 +308,7 @@ void WindowSDL::ICameraOptions() {
         if (ImGui::DragFloat3("Position", glm::value_ptr(pos), 0.1f, -100.0f, 100.0f)); // glm::value_ptr is from #include <glm/gtc/type_ptr.hpp>
 
         glm::vec3 angles = glm::degrees(QuaternionToEuler(camera->orientation));
-        if (ImGui::DragFloat3("Euler Angles (Yaw/Pitch/Roll)", glm::value_ptr(angles), 1.0f, -360, 3360, "%.2f degrees", ImGuiSliderFlags_Logarithmic))
+        if (ImGui::DragFloat3("Euler Angles (Yaw/Pitch/Roll)", glm::value_ptr(angles), 1.0f, -360.0f, 336.0f, "%.2f°", ImGuiSliderFlags_Logarithmic))
             camera->orientation = glm::quat(glm::radians(angles));
         ImGui::SameLine();
 
@@ -572,7 +572,7 @@ void WindowSDL::INodeOptions() {
         // FIXME: if I can avoid gimbal lock in this opration it would be nice, after all that's what Quaternion is right? ~_~
         // NOTE: the eratic behavior of the pitch might also be from the utility function QuaternionToEuler 
         // ATTENTION: we might observe Gimbal lock here! 
-        if (ImGui::DragFloat3("Euler Angles (Yaw/Pitch/Roll)", glm::value_ptr(angles), 1.0f, -360, 3360, "%.2f degrees", ImGuiSliderFlags_Logarithmic))
+        if (ImGui::DragFloat3("Euler Angles (Yaw/Pitch/Roll)", glm::value_ptr(angles), 1.0f, -360.0f, 336.0f, "%.2f°"))
             SceneNode::selectedNode->modalOrientation = glm::quat(glm::radians(angles));
         if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
             SceneNode::selectedNode->modalScale = glm::vec3(1.0f);
