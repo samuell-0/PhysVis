@@ -2,6 +2,7 @@
 #include "Mesh/Mesh.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "Camera/Camera.h"
 #include "Shader/Shader.h"
 #define MAX_CHILDREN_COUNT 10
@@ -15,7 +16,8 @@ class SceneNode{
         bool selected;
         Mesh* mesh;
         glm::vec3 modalScale;
-        glm::mat4 model;
+        glm::quat modalOrientation;
+        glm::vec3 modalPos;
         glm::vec3 color;
         SceneNode* parentNode;
         SceneNode* children[MAX_CHILDREN_COUNT];
@@ -44,7 +46,7 @@ class SceneNode{
         void Rotate(float angle, glm::vec3 axis);
         glm::mat4   GetWorldTransform(){return worldTransform;}
         void        SetColor(glm::vec3 new_color);
-        glm::mat4   GetTransform() const {return model;}
+        glm::mat4   GetTransform() const;
         int*        GetChildrenCount() {return &childrenCount;}
         glm::vec3   GetEncodedColor() const;
         static int  DecodeColor(int r, int g, int b);

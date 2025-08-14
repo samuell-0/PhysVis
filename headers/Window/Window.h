@@ -40,7 +40,6 @@ public:
     SceneNode* ExtractNode(float x, float y) const;
     void SetCamera(Camera* cam){camera = cam;}
     void Draw();
-    void StartScene(SceneNode* root);
     WindowSDL* GetWindowPointer() {return this;}
     SDL_Window* GetNativeWindow() const { return window; }
 

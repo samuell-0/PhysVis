@@ -561,6 +561,10 @@ void WindowSDL::INodeOptions() {
         ImGui::Text("ID: %d", SceneNode::selectedNode->id);
         ImGui::Text("Children: %d", SceneNode::selectedNode->childrenCount);
         ImGui::Text("Has Mesh: %s", SceneNode::selectedNode->mesh ? "Yes" : "No");
+        // ImGui::Text("Scale: %.2f, %.2f, %.2f", 
+        //             SceneNode::selectedNode->modalScale.x, 
+        //             SceneNode::selectedNode->modalScale.y, 
+        //             SceneNode::selectedNode->modalScale.z);
         if (SceneNode::selectedNode->mesh) {
             ImGui::Text("Mesh Vertices: %d", SceneNode::selectedNode->mesh->positionsCount);
             ImGui::Text("Mesh Indices: %d", SceneNode::selectedNode->mesh->indicesCount);
@@ -570,29 +574,28 @@ void WindowSDL::INodeOptions() {
     }
 
     // Transform Controls
-    if (ImGui::CollapsingHeader("Transform")) {
-        glm::vec3 scale = SceneNode::selectedNode->modalScale;
-        if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.1f, 0.1f, 10.0f, "%.2f", ImGuiSliderFlags_Logarithmic)) {
-            SceneNode::selectedNode->Scale(scale / SceneNode::selectedNode->modalScale); // Relative scaling
-        }
-        glm::vec3 translation(0.0f);
-        if (ImGui::DragFloat3("Translate", glm::value_ptr(translation), 0.1f)) {
-            SceneNode::selectedNode->Translate(translation);
-        }
-        glm::vec3 rotation(0.0f);
-        if (ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(rotation), 1.0f, -180.0f, 180.0f)) {
-            SceneNode::selectedNode->Rotate(rotation.x, glm::vec3(0, 1, 0)); // Yaw
-            SceneNode::selectedNode->Rotate(rotation.y, glm::vec3(1, 0, 0)); // Pitch
-            SceneNode::selectedNode->Rotate(rotation.z, glm::vec3(0, 0, 1)); // Roll
-        }
-        if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
-            SceneNode::selectedNode->modalScale = glm::vec3(1.0f);
-            SceneNode::selectedNode->model = glm::mat4(1.0f);
-        }
-        if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Resets scale and transform to identity.");
-        }
-    }
+    // if (ImGui::CollapsingHeader("Transform")) {
+    //     glm::vec3 scale = SceneNode::selectedNode->modalScale;
+    //     if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.1f, 0.1f, FLT_MAX, "%.2f")) {
+    //         // SceneNode::selectedNode->Scale(scale / SceneNode::selectedNode->modalScale); // Relative scaling
+    //         SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->modalScale);
+    //     }
+    //     glm::vec3 translation = glm::vec3(0.0f);
+    //     if (ImGui::DragFloat3("Translation", glm::value_ptr(translation), 0.1f)) {
+    //         SceneNode::selectedNode->Translate(translation);
+    //     }
+    //     glm::vec3 angels = glm::vec3(0.0f);
+    //     if (ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(angels), 1.0f, -180.0f, 180.0f)) {
+    //         SceneNode::selectedNode->modalOrientation = glm::quat(angels) * SceneNode::selectedNode->modalOrientation;
+    //     }
+    //     if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
+    //         SceneNode::selectedNode->modalScale = glm::vec3(1.0f);
+    //         SceneNode::selectedNode->modalOrientation = glm::quat();
+    //     }
+    //     if (ImGui::IsItemHovered()) {
+    //         ImGui::SetTooltip("Resets scale and transform to identity.");
+    //     }
+    // }
 
     // // Appearance
     // if (ImGui::CollapsingHeader("Appearance")) {
@@ -711,7 +714,9 @@ void WindowSDL::IOpenglOptions() const {
         if (ImGui::Checkbox("Blending", &blend)) {
             if (blend) {
                 glEnable(GL_BLEND);
-                glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+                glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);//blending with the background
+                // glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // Alternative for additive blending
+                // glBlendFunc(GL_SRC_ALPHA, GL_ONE); // Alternative for premultiplied
             } else {
                 glDisable(GL_BLEND);
             }
