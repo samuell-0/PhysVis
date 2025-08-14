@@ -100,7 +100,14 @@ void Mesh::Pointer(GLint size) {
 void Mesh::AddMesh(int index) {
     meshes[index] = this;
 }
-
+    void Mesh::Close() {
+        for (int i = 0; i < MAX_MESH_COUNT; ++i) {
+            if (meshes[i]) {
+                delete meshes[i];
+                meshes[i] = nullptr;
+            }
+        }
+    }
 Mesh* Mesh::meshes[MAX_MESH_COUNT] = { nullptr };
 
 // Explicit template instantiations

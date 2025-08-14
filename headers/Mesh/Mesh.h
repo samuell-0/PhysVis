@@ -37,4 +37,7 @@ public:
     void _ArrDraw();
     void Draw();
     void AddMesh(int index);
+
+    static void Close();
+
 };
