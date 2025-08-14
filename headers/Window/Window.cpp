@@ -574,28 +574,22 @@ void WindowSDL::INodeOptions() {
     }
 
     // Transform Controls
-    // if (ImGui::CollapsingHeader("Transform")) {
-    //     glm::vec3 scale = SceneNode::selectedNode->modalScale;
-    //     if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.1f, 0.1f, FLT_MAX, "%.2f")) {
-    //         // SceneNode::selectedNode->Scale(scale / SceneNode::selectedNode->modalScale); // Relative scaling
-    //         SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->modalScale);
-    //     }
-    //     glm::vec3 translation = glm::vec3(0.0f);
-    //     if (ImGui::DragFloat3("Translation", glm::value_ptr(translation), 0.1f)) {
-    //         SceneNode::selectedNode->Translate(translation);
-    //     }
-    //     glm::vec3 angels = glm::vec3(0.0f);
-    //     if (ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(angels), 1.0f, -180.0f, 180.0f)) {
-    //         SceneNode::selectedNode->modalOrientation = glm::quat(angels) * SceneNode::selectedNode->modalOrientation;
-    //     }
-    //     if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
-    //         SceneNode::selectedNode->modalScale = glm::vec3(1.0f);
-    //         SceneNode::selectedNode->modalOrientation = glm::quat();
-    //     }
-    //     if (ImGui::IsItemHovered()) {
-    //         ImGui::SetTooltip("Resets scale and transform to identity.");
-    //     }
-    // }
+    if (ImGui::CollapsingHeader("Transform")) {
+        if (ImGui::DragFloat3("Translation", glm::value_ptr(SceneNode::selectedNode->modalPos), 0.1f));
+        glm::vec3 scale = SceneNode::selectedNode->modalScale;
+        if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.1f, 0.1f, FLT_MAX, "%.2f"))
+            SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->modalScale);
+        glm::vec3 angels = QuaternionToEuler(SceneNode::selectedNode->modalOrientation);
+        if (ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(angels), 3.14f / 180.0f , -3.14f, 3.14f, "%.2f rad", ImGuiSliderFlags_Logarithmic ))// ATTENTION: we might observe Gimbal lock here! 
+            // FIXME: if I can avoid gimbal lock in this opration it would be nice, after all that's what Quaternion is right? ~_~
+            SceneNode::selectedNode->modalOrientation = glm::quat(angels);
+        if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
+            SceneNode::selectedNode->modalScale = glm::vec3(1.0f);
+            SceneNode::selectedNode->modalOrientation = glm::quat();
+        }
+        if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("Resets scale and transform to identity.");
+    }
 
     // // Appearance
     // if (ImGui::CollapsingHeader("Appearance")) {

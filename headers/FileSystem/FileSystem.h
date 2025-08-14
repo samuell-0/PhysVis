@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <glad/glad.h>
 #include "Mesh/Mesh.h"
-#include "Utility/rapidjson/document.h"
+#include "External/rapidjson/document.h"
 #include "SceneNode/SceneNode.h"
 #include <unordered_map>
 

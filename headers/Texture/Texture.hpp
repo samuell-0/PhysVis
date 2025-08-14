@@ -1,7 +1,7 @@
 #pragma once
 #include <glad/glad.h>
 #define STB_IMAGE_IMPLEMENTATION
-#include "Utility/stb_image.h"
+#include "External/stb_image.h"
 #include <iostream>
 
 

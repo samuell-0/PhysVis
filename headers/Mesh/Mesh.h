@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <memory.h>
 #include <unordered_map>
-#include "Utility/rapidjson/document.h"
+#include "External/rapidjson/document.h"
 #define MAX_MESH_COUNT 50
 //should always be created by new
 class Mesh {
