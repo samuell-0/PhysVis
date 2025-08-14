@@ -83,6 +83,5 @@ int main() {
         win.Draw();
     }
 
-    delete cube;
     return 0;
 }

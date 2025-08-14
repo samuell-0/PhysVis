@@ -41,7 +41,11 @@ Camera::~Camera() {
     // No dynamic memory to free, but if you had allocated resources, clean them up here
 }
 void Camera::Close(){
-    for (int i = 0; i < MAX_CAMERA_COUNT; ++i) if (cameras[i]) delete cameras[i];
+    for (int i = 0; i < MAX_CAMERA_COUNT; ++i) 
+    if (cameras[i]) {
+        delete cameras[i];
+        cameras[i] = nullptr;
+    }
 }
 void Camera::UpdateOrientationVectors() {
     // Convert quaternion to rotation matrix once

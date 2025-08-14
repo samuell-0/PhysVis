@@ -117,5 +117,9 @@ void Shader::Close(){
     // Shader::shaders[0] = nullptr;
     // delete Shader::shaders[1];
     // Shader::shaders[1] = nullptr;
-    for (int i = 0; i < MAX_SHADER_COUNT; ++i) if (shaders[i]) delete shaders[i];
+    for (int i = 0; i < MAX_SHADER_COUNT; ++i) 
+        if (shaders[i]) {
+            delete shaders[i];
+            shaders[i] = nullptr;
+        }
 }
