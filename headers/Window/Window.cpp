@@ -289,7 +289,7 @@ void WindowSDL::ICameraOptions() {
 
     // Basic Controls
     if (ImGui::CollapsingHeader("Basic Settings", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::SliderFloat("sensitivity", &camera->sensitivity, 0.01f, 2.0f, "%.2f"); // Lowered min to 0.01f for finer control
+        ImGui::SliderFloat("Movement Sensitivity", &camera->movSensitivity, 0.5f, 10.0f, "%.2f");
         ImGui::SliderFloat("Field of View", &camera->fov, 10.0f, 170.0f, "%.1f"); // Expanded range for more flexibility
         ImGui::Checkbox("Clamp FOV", &camera->clampFov);
         if (camera->clampFov) {
@@ -308,14 +308,11 @@ void WindowSDL::ICameraOptions() {
         if (ImGui::DragFloat3("Position", glm::value_ptr(pos), 0.1f, -100.0f, 100.0f)); // glm::value_ptr is from #include <glm/gtc/type_ptr.hpp>
 
         glm::vec3 angles = glm::degrees(QuaternionToEuler(camera->orientation));
-        if (ImGui::DragFloat3("Euler Angles (Yaw/Pitch/Roll)", glm::value_ptr(angles), 1.0f, -360.0f, 336.0f, "%.2f°", ImGuiSliderFlags_Logarithmic))
+        if (ImGui::DragFloat3("Angles", glm::value_ptr(angles), 1.0f, -360.0f, 360.0f, "%.2f°")){
             camera->orientation = glm::quat(glm::radians(angles));
-        ImGui::SameLine();
-
-        // Display current direction vectors (read-only)
-        ImGui::Text("Front: %.2f, %.2f, %.2f", camera->front.x, camera->front.y, camera->front.z);
-        ImGui::Text("Right: %.2f, %.2f, %.2f", camera->right.x, camera->right.y, camera->right.z);
-        ImGui::Text("Up:    %.2f, %.2f, %.2f", camera->up.x, camera->up.y, camera->up.z);
+            camera->UpdateOrientationVectors();
+            camera->_updateTransform();
+        }
     }
 
     // Advanced Projection Options
@@ -339,13 +336,13 @@ void WindowSDL::ICameraOptions() {
     if (ImGui::CollapsingHeader("Movement Modes")) {
         static bool flyMode = true;
         ImGui::Checkbox("Fly Mode (vs Walk Mode)", &flyMode); // Prototype: In walk mode, constrain Y to ground level
-        ImGui::SliderFloat("Mouse Sensitivity", &camera->sensitivity, 0.01f, 1.0f, "%.2f"); // Separate from general sensitivity
-        // ImGui::Checkbox("Invert Mouse Y-Axis", &camera->invertMouseY); // Prototype flag
+        ImGui::SliderFloat("Mouse Sensitivity", &camera->mouSensitivity, 0.5f, 15.0f, "%.2f");
     }
 
     // Utility Buttons
     if (ImGui::Button("Reset All to Defaults", ImVec2(40, 20))) {
-        camera->sensitivity = 0.5f;
+        camera->movSensitivity = 1.0f;
+        camera->mouSensitivity = 1.0f;
         camera->fov = 45.0f;
         camera->clampFov = true;
         camera->minFov = 30.0f;
@@ -354,16 +351,6 @@ void WindowSDL::ICameraOptions() {
         camera->orientation = glm::quatLookAt(glm::vec3(0, 0, -1), glm::vec3(0, 1, 0));
         camera->UpdateOrientationVectors();
         item_current = 0;
-    }
-
-    ImGui::SameLine();
-    if (ImGui::Button("Randomize Position (Fun Prototype)", ImVec2(40, 20))) {
-        camera->CamPos = glm::vec3(rand() % 20 - 10, rand() % 20 - 10, rand() % 20 - 10);
-    }
-
-    // Tooltips example
-    if (ImGui::IsItemHovered()) {
-        ImGui::SetTooltip("Randomly moves the camera for testing!");
     }
 }
 // void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
@@ -572,7 +559,7 @@ void WindowSDL::INodeOptions() {
         // FIXME: if I can avoid gimbal lock in this opration it would be nice, after all that's what Quaternion is right? ~_~
         // NOTE: the eratic behavior of the pitch might also be from the utility function QuaternionToEuler 
         // ATTENTION: we might observe Gimbal lock here! 
-        if (ImGui::DragFloat3("Euler Angles (Yaw/Pitch/Roll)", glm::value_ptr(angles), 1.0f, -360.0f, 336.0f, "%.2f°"))
+        if (ImGui::DragFloat3("Angles", glm::value_ptr(angles), 1.0f, -360.0f, 360.0f, "%.2f°"))
             SceneNode::selectedNode->modalOrientation = glm::quat(glm::radians(angles));
         if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
             SceneNode::selectedNode->modalScale = glm::vec3(1.0f);

@@ -16,7 +16,8 @@ class Camera {
         float maxFov;
         bool clampFov;
         float aspect;
-        float sensitivity;
+        float movSensitivity;
+        float mouSensitivity;
         float fov;
         glm::vec3 front, right, up;
         glm::vec3 CamPos;

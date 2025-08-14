@@ -16,7 +16,7 @@ Camera::Camera(glm::quat _orientation, glm::vec3 _CamPos, WindowSDL& _window)
 
     : orientation(glm::normalize(_orientation)), 
     CamPos(_CamPos), window(_window), 
-    sensitivity(0.5f), fov(45.0f), 
+    mouSensitivity(1.0f), movSensitivity(1.0f), fov(45.0f),
     aspect(_window.GetWidth() / static_cast<float>(_window.GetHeight())), 
     clampFov(true), minFov(10.0f), maxFov(90.0f)
 
@@ -61,20 +61,21 @@ void Camera::ProcessEvent(const SDL_Event& event) {
     aspect = window.GetWidth() / static_cast<float>(window.GetHeight());
 
     const bool* state = window.state;
-    float moveSpeed = sensitivity * window.deltaTime; // Factor out common calculation
+    float movSpeed = movSensitivity * window.deltaTime; // Factor out common calculation
+    float mouseSpeed = mouSensitivity * window.deltaTime;
     bool orientationChanged = false;
 
     switch (event.type) {
     case SDL_EVENT_MOUSE_WHEEL:
-        fov -= event.wheel.y * sensitivity * 10.0f;
+        fov -= event.wheel.y;
         if (clampFov) {
             fov = glm::clamp(fov, minFov, maxFov);
         }
         break;
     case SDL_EVENT_MOUSE_MOTION:
         if (window.MouseCaptured || window.Dragging) {
-            float yaw_angle = event.motion.xrel * sensitivity;
-            float pitch_angle = event.motion.yrel * sensitivity;
+            float yaw_angle = event.motion.xrel * mouseSpeed;
+            float pitch_angle = event.motion.yrel * mouseSpeed;
 
             glm::quat yawQuat = glm::angleAxis(glm::radians(yaw_angle), glm::vec3(0.0f, 1.0f, 0.0f));
             glm::quat pitchQuat = glm::angleAxis(glm::radians(pitch_angle), glm::vec3(1.0f, 0.0f, 0.0f));
@@ -92,12 +93,12 @@ void Camera::ProcessEvent(const SDL_Event& event) {
             orientation = orientation * glm::angleAxis(glm::radians(1.0f), glm::vec3(0.0f, 0.0f, -1.0f));
             orientationChanged = true;
         }
-        if (state[SDL_SCANCODE_LEFT]) CamPos -= right * moveSpeed;
-        if (state[SDL_SCANCODE_RIGHT]) CamPos += right * moveSpeed;
-        if (state[SDL_SCANCODE_UP]) CamPos += up * moveSpeed;
-        if (state[SDL_SCANCODE_DOWN]) CamPos -= up * moveSpeed;
-        if (state[SDL_SCANCODE_W]) CamPos += front * moveSpeed;
-        if (state[SDL_SCANCODE_S]) CamPos -= front * moveSpeed;
+        if (state[SDL_SCANCODE_LEFT]) CamPos -= right * movSpeed;
+        if (state[SDL_SCANCODE_RIGHT]) CamPos += right * movSpeed;
+        if (state[SDL_SCANCODE_UP]) CamPos += up * movSpeed;
+        if (state[SDL_SCANCODE_DOWN]) CamPos -= up * movSpeed;
+        if (state[SDL_SCANCODE_W]) CamPos += front * movSpeed;
+        if (state[SDL_SCANCODE_S]) CamPos -= front * movSpeed;
 
         break;
     default:
