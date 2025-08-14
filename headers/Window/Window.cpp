@@ -580,8 +580,10 @@ void WindowSDL::INodeOptions() {
         if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.1f, 0.1f, FLT_MAX, "%.2f"))
             SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->modalScale);
         glm::vec3 angels = QuaternionToEuler(SceneNode::selectedNode->modalOrientation);
-        if (ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(angels), 3.14f / 180.0f , -3.14f, 3.14f, "%.2f rad", ImGuiSliderFlags_Logarithmic ))// ATTENTION: we might observe Gimbal lock here! 
-            // FIXME: if I can avoid gimbal lock in this opration it would be nice, after all that's what Quaternion is right? ~_~
+        // FIXME: if I can avoid gimbal lock in this opration it would be nice, after all that's what Quaternion is right? ~_~
+        // NOTE: the eratic behavior of the pitch might also be from the utility function QuaternionToEuler 
+        // ATTENTION: we might observe Gimbal lock here! 
+        if (ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(angels), 3.14f / 180.0f , -3.14f, 3.14f, "%.2f rad", ImGuiSliderFlags_Logarithmic ))
             SceneNode::selectedNode->modalOrientation = glm::quat(angels);
         if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
             SceneNode::selectedNode->modalScale = glm::vec3(1.0f);
@@ -631,9 +633,6 @@ void WindowSDL::INodeOptions() {
             SceneNode* child = new SceneNode(childLabel, nullptr, glm::vec3(1.0f));
             strcpy(childLabel, "New Child"); // Reset input
         }
-        if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Adds a new child node to the selected node.");
-        }
         if (ImGui::Button("Delete Node", ImVec2(40, 20)) && SceneNode::selectedNode != SceneNode::root) {
             // Remove from parent's children
             if (SceneNode::selectedNode->parentNode) {
@@ -651,9 +650,6 @@ void WindowSDL::INodeOptions() {
                 delete SceneNode::selectedNode;
                 SceneNode::selectedNode = nullptr;
             }
-        }
-        if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Deletes the selected node and its children (except root).");
         }
     }
 
@@ -716,7 +712,7 @@ void WindowSDL::IOpenglOptions() const {
             }
         }
         if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Enables/disables alpha blending.");
+            ImGui::SetTooltip("Enables/disables alpha blending(blending with the background).");
         }
     }
 
@@ -739,9 +735,6 @@ void WindowSDL::IOpenglOptions() const {
                 if (isSelected) ImGui::SetItemDefaultFocus();
             }
             ImGui::EndCombo();
-        }
-        if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Selects the active shader for rendering.");
         }
     }
 
