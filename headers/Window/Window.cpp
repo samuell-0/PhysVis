@@ -159,23 +159,21 @@ void WindowSDL::IRender() const{
 }
 
 void WindowSDL::ISceneInfo() const {
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
+    // FIXME: Position should be made automatic
+    ImGui::SetNextWindowPos(ImVec2(230, 0), ImGuiCond_FirstUseEver);
+    ImGui::Begin("ISceneInfo", nullptr, 
+        ImGuiWindowFlags_NoTitleBar | 
+        ImGuiWindowFlags_AlwaysAutoResize | 
+        ImGuiWindowFlags_NoBackground |
+        ImGuiWindowFlags_NoScrollbar |
+        ImGuiWindowFlags_NoMove
+    );
+    if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
+        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+
     if (ImGui::CollapsingHeader("Scene Overview", ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::Text("Selected Node: %s", SceneNode::selectedNode ? SceneNode::selectedNode->label : "None");
-
-        int totalNodes = 0;
-        int totalMeshes = 0;
-        //so this is a recursive lambda function....
-        auto countNodes = [](SceneNode* node, int& nodes, int& meshes, auto& countNodesRef) -> void {// what kind of wizardery is this!!
-            if (!node) return;
-            nodes++;
-            if (node->mesh) meshes++;
-            for (int i = 0; i < node->childrenCount; ++i) {
-                countNodesRef(node->children[i], nodes, meshes, countNodesRef);
-            }
-        };
-        countNodes(SceneNode::root, totalNodes, totalMeshes, countNodes);
-        ImGui::Text("N Nodes: %d", totalNodes);
-        ImGui::Text("N Meshes: %d", totalMeshes);
     }
 
     // // Scene Hierarchy
@@ -188,8 +186,8 @@ void WindowSDL::ISceneInfo() const {
 
     //         bool open = ImGui::TreeNodeEx(node->label, flags);
     //         if (ImGui::IsItemClicked()) {
-    //             // node->selected = !node->selected;
-    //             // SceneNode::selectedNode = node; // Update selected node
+    //             // node->show = !node->show;
+    //             // SceneNode::selectedNode = node;
     //         }
     //         // Prototype: Drag-and-drop to reparent
     //         if (ImGui::BeginDragDropSource()) {
@@ -231,41 +229,27 @@ void WindowSDL::ISceneInfo() const {
     //     };
     //     drawNode(SceneNode::getRootNode(), drawNode);
     // }
+    static ImVec4 bg_color = ImVec4(0, 0, 0, 1);
+    static ImVec4 light_color = ImVec4(0, 0, 0, 1);
 
-    // Selected Node Properties
-    if (SceneNode::selectedNode && ImGui::CollapsingHeader("Selected Node Properties")) {
-        ImGui::Text("Label: %s", SceneNode::selectedNode->label);
-        ImGui::Text("Children: %d", SceneNode::selectedNode->childrenCount);
-        ImGui::Text("Has Mesh: %s", SceneNode::selectedNode->mesh ? "Yes" : "No");
-        if (SceneNode::selectedNode->mesh) {
-            ImGui::Text("Mesh Vertices: %d", SceneNode::selectedNode->mesh->positionsCount);
-            ImGui::Text("Mesh Indices: %d", SceneNode::selectedNode->mesh->indicesCount);
-        }
-        // Transform controls
-        glm::vec3 scale = SceneNode::selectedNode->modalScale;
-        if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.1f, 0.1f, 10.0f)) {
-            SceneNode::selectedNode->Scale(scale / SceneNode::selectedNode->modalScale); // Relative scaling
-        }
-        glm::vec3 translation(0.0f);
-        if (ImGui::DragFloat3("Translate", glm::value_ptr(translation), 0.1f)) {
-            SceneNode::selectedNode->Translate(translation);
-        }
-        glm::vec3 rotation(0.0f);
-        if (ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(rotation), 1.0f, -180.0f, 180.0f)) {
-            SceneNode::selectedNode->Rotate(rotation.x, glm::vec3(0, 1, 0)); // Yaw
-            SceneNode::selectedNode->Rotate(rotation.y, glm::vec3(1, 0, 0)); // Pitch
-            SceneNode::selectedNode->Rotate(rotation.z, glm::vec3(0, 0, 1)); // Roll
-        }
-        // Color
-        glm::vec3 color = SceneNode::selectedNode->color;
-        if (ImGui::ColorEdit3("Color", glm::value_ptr(color))) {
-            SceneNode::selectedNode->SetColor(color);
-        }
-        // Selection toggle
-        ImGui::Checkbox("Selected", &SceneNode::selectedNode->selected);
-    }
+    if (ImGui::ColorEdit3("BG color", (float*)&bg_color)) glClearColor(bg_color.x, bg_color.y, bg_color.z, bg_color.w);
+    ImGui::ColorEdit3("Light color", (float*)&light_color);
+    ImGui::End();
 }
 void WindowSDL::ICameraOptions() {
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
+    // FIXME: Position should be made automatic
+    ImGui::SetNextWindowPos(ImVec2(230, 0), ImGuiCond_FirstUseEver);
+    ImGui::Begin("ICameraOptions", nullptr, 
+        ImGuiWindowFlags_NoTitleBar | 
+        ImGuiWindowFlags_AlwaysAutoResize | 
+        ImGuiWindowFlags_NoBackground |
+        ImGuiWindowFlags_NoScrollbar |
+        ImGuiWindowFlags_NoMove
+    );
+    if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
+        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+
     // Camera Selection
     static int item_current = 0;
     const char* items[] = { "Camera 1 (Default)", "Camera 2 (Overhead)", "Camera 3 (Side View)" };
@@ -355,12 +339,13 @@ void WindowSDL::ICameraOptions() {
         camera->UpdateOrientationVectors();
         item_current = 0;
     }
+    ImGui::End();
 }
 // void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
-//     if (node->selected) flags |= flags;  
+//     if (node->show) flags |= flags;  
 
 //     bool opened = ImGui::TreeNodeEx(node->label, flags);
-//     if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())node->_ChangeSelectedState(!node->selected);
+//     if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())node->_ChangeSelectedState(!node->show);
 //     ImGui::SameLine();
 //     if (ImGui::BeginPopupContextItem(node->label)) {
 //         if (ImGui::MenuItem("Add Child")) {
@@ -371,7 +356,7 @@ void WindowSDL::ICameraOptions() {
 //         }
 //         ImGui::EndPopup();
 //     }
-//     if (node->selected)
+//     if (node->show)
 //         ImGui::TextColored(ImVec4(0.2f, 1.0f, 0.2f, 1.0f), "[*]");
 //     else
 //         ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 0.7f), "[ ]");
@@ -380,20 +365,34 @@ void WindowSDL::ICameraOptions() {
 //         for (int i = 0; i < node->childrenCount; ++i){
 //             SceneNode* child = node->children[i];
 //             if (child->childrenCount != 0) INodeTree(child);
-//             else ImGui::Checkbox(child->label, &child->selected);
+//             else ImGui::Checkbox(child->label, &child->show);
 //         }
 //         ImGui::TreePop();
 //     }
 
 // }
 void WindowSDL::MeshOptions(){
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
+    // FIXME: Position should be made automatic
+    ImGui::SetNextWindowPos(ImVec2(230, 0), ImGuiCond_FirstUseEver);
+    ImGui::Begin("MeshOptions", nullptr, 
+        ImGuiWindowFlags_NoTitleBar | 
+        ImGuiWindowFlags_AlwaysAutoResize | 
+        ImGuiWindowFlags_NoBackground |
+        ImGuiWindowFlags_NoScrollbar |
+        ImGuiWindowFlags_NoMove
+    );
+    if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
+        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+
     static int item_current = 0;
     const char* items[] = { "Mesh 1", "Mesh 2", "Mesh 3" };
     ImGui::Combo("##xx", &item_current, items, IM_ARRAYSIZE(items));
 
-    ImGui::BeginChild("mesh info", ImVec2(0, 0), ImGuiChildFlags_AutoResizeX);
+    ImGui::BeginChild("mesh info", ImVec2(0, 0), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
     ImGui::Text("Here goes mesh info: ");
     ImGui::EndChild();
+    ImGui::End();
 }
 // void WindowSDL::MeshOptions() {
     // Mesh Selection
@@ -437,9 +436,6 @@ void WindowSDL::MeshOptions(){
     // if (ImGui::Button("Assign to Selected Node", ImVec2(40, 20)) && SceneNode::selectedNode) {
     //     SceneNode::selectedNode->mesh = selectedMesh;
     // }
-    // if (ImGui::IsItemHovered()) {
-    //     ImGui::SetTooltip("Assigns this mesh to the selected scene node.");
-    // }
     // if (ImGui::Button("Delete Mesh", ImVec2(40, 20))) {
     //     // Prototype: Mark mesh for deletion
     //     delete Mesh::meshes[selectedMeshIdx];
@@ -459,9 +455,6 @@ void WindowSDL::MeshOptions(){
     //             break;
     //         }
     //     }
-    // }
-    // if (ImGui::IsItemHovered()) {
-    //     ImGui::SetTooltip("Creates a copy of the selected mesh.");
     // }
     // ImGui::EndGroup();
 
@@ -513,23 +506,41 @@ void WindowSDL::MeshOptions(){
 
 
 void WindowSDL::ILog() const {
-    ImGui::BeginChild("log", ImVec2(width * RATIO, 100), 1, ImGuiChildFlags_AutoResizeX);
-    // static char logs[255];
-    // // Example: logs.push_back("[" + timestamp + "] Info: Node selected");
-    // ImGui::BeginListBox("##log");
-    // for (const auto& log : logs) {
-    //     ImGui::Text("%s", logs);
-    // }
-    // ImGui::EndListBox();
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
+    // FIXME: Position should be made automatic
+    ImGui::SetNextWindowPos(ImVec2(width - 250, 0), ImGuiCond_FirstUseEver);
+    ImGui::Begin("ILog", nullptr, 
+        ImGuiWindowFlags_NoTitleBar | 
+        ImGuiWindowFlags_AlwaysAutoResize | 
+        ImGuiWindowFlags_NoBackground |
+        ImGuiWindowFlags_NoScrollbar |
+        ImGuiWindowFlags_NoMove
+    );
+    ImGui::BeginChild("log", ImVec2(0, 0), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AutoResizeX);
+    ImGui::Text("every time we upload trasform matrix (or any other uniform really) to the gpu we have to make sure the right shder is bound I think this is inefficent and would like to do this uploading in the draw method of objects. for this I have to make a gobal glm::mat4 transform varable and update this in each iteration Bézier Curves");
     ImGui::EndChild();
+    ImGui::End();
 }
 
 void WindowSDL::INodeOptions() {
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
+    // FIXME: Position should be made automatic
+    ImGui::SetNextWindowPos(ImVec2(230, 0), ImGuiCond_FirstUseEver);
+    ImGui::Begin("INodeOptions", nullptr, 
+        ImGuiWindowFlags_NoTitleBar | 
+        ImGuiWindowFlags_AlwaysAutoResize | 
+        ImGuiWindowFlags_NoBackground |
+        ImGuiWindowFlags_NoScrollbar |
+        ImGuiWindowFlags_NoMove
+    );
+    if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
+        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+
     // Use dynamic sizing based on ImGui window width
     ImGui::BeginChild("object", ImVec2((width * RATIO), 0), ImGuiChildFlags_AutoResizeY);
     
     if (!SceneNode::selectedNode) {
-        ImGui::Text("No node selected.");
+        ImGui::Text("No node.");
         ImGui::EndChild();
         return;
     }
@@ -540,16 +551,16 @@ void WindowSDL::INodeOptions() {
         ImGui::Text("ID: %d", SceneNode::selectedNode->id);
         ImGui::Text("Children: %d", SceneNode::selectedNode->childrenCount);
         ImGui::Text("Has Mesh: %s", SceneNode::selectedNode->mesh ? "Yes" : "No");
-        // ImGui::Text("Scale: %.2f, %.2f, %.2f", 
-        //             SceneNode::selectedNode->modalScale.x, 
-        //             SceneNode::selectedNode->modalScale.y, 
-        //             SceneNode::selectedNode->modalScale.z);
+        ImGui::Text("Scale: %.2f, %.2f, %.2f", 
+                    SceneNode::selectedNode->modalScale.x, 
+                    SceneNode::selectedNode->modalScale.y, 
+                    SceneNode::selectedNode->modalScale.z);
         if (SceneNode::selectedNode->mesh) {
             ImGui::Text("Mesh Vertices: %d", SceneNode::selectedNode->mesh->positionsCount);
             ImGui::Text("Mesh Indices: %d", SceneNode::selectedNode->mesh->indicesCount);
         }
-        ImGui::Text("Parent: %s", SceneNode::selectedNode->parentNode ? SceneNode::selectedNode->parentNode->label : "None");
-        ImGui::Checkbox("Selected (Render)", &SceneNode::selectedNode->selected);
+        static bool _show = true;
+        if (ImGui::Checkbox("Show", &_show)) SceneNode::selectedNode->_ChangeSelectedState(_show);
     }
 
     // Transform Controls
@@ -564,12 +575,15 @@ void WindowSDL::INodeOptions() {
         // ATTENTION: we might observe Gimbal lock here! 
         if (ImGui::DragFloat3("Angles", glm::value_ptr(angles), 1.0f, -360.0f, 360.0f, "%.2f°"))
             SceneNode::selectedNode->modalOrientation = glm::quat(glm::radians(angles));
+        glm::vec3 color = SceneNode::selectedNode->color;
+        if (ImGui::ColorEdit3("Color", glm::value_ptr(color)))
+            SceneNode::selectedNode->color = color;
         if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
             SceneNode::selectedNode->modalScale = glm::vec3(1.0f);
             SceneNode::selectedNode->modalOrientation = glm::quat();
         }
-        if (ImGui::IsItemHovered())
-            ImGui::SetTooltip("Resets scale and transform to identity.");
+        // if (ImGui::IsItemHovered())
+        //     ImGui::SetTooltip("Resets scale and transform to identity.");
     }
 
     // // Appearance
@@ -645,18 +659,32 @@ void WindowSDL::INodeOptions() {
     // }
 
     ImGui::EndChild();
+    ImGui::End();
 }
 
 void WindowSDL::IOpenglOptions() const {
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
+    // FIXME: Position should be made automatic
+    ImGui::SetNextWindowPos(ImVec2(230, 0), ImGuiCond_FirstUseEver);
+    ImGui::Begin("IOpenglOptions", nullptr, 
+        ImGuiWindowFlags_NoTitleBar | 
+        ImGuiWindowFlags_AlwaysAutoResize | 
+        ImGuiWindowFlags_NoBackground |
+        ImGuiWindowFlags_NoScrollbar |
+        ImGuiWindowFlags_NoMove
+    );
+    if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
+        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+
     // Rendering Options
     if (ImGui::CollapsingHeader("Rendering Options", ImGuiTreeNodeFlags_DefaultOpen)) {
         static bool depthTest = true;
         if (ImGui::Checkbox("Depth Test", &depthTest)) {
             depthTest ? glEnable(GL_DEPTH_TEST) : glDisable(GL_DEPTH_TEST);
         }
-        if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Enables/disables depth testing for 3D rendering.");
-        }
+        // if (ImGui::IsItemHovered()) {
+        //     ImGui::SetTooltip("Enables/disables depth testing for 3D rendering.");
+        // }
 
         static bool faceCulling = false;
         if (ImGui::Checkbox("Face Culling", &faceCulling)) {
@@ -667,17 +695,17 @@ void WindowSDL::IOpenglOptions() const {
                 glDisable(GL_CULL_FACE);
             }
         }
-        if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Enables/disables back-face culling.");
-        }
+        // if (ImGui::IsItemHovered()) {
+        //     ImGui::SetTooltip("Enables/disables back-face culling.");
+        // }
 
         static bool wireframe = false;
         if (ImGui::Checkbox("Wireframe Mode", &wireframe)) {
             glPolygonMode(GL_FRONT_AND_BACK, wireframe ? GL_LINE : GL_FILL);
         }
-        if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Toggles wireframe rendering for all meshes.");
-        }
+        // if (ImGui::IsItemHovered()) {
+        //     ImGui::SetTooltip("Toggles wireframe rendering for all meshes.");
+        // }
 
         static bool blend = false;
         if (ImGui::Checkbox("Blending", &blend)) {
@@ -690,9 +718,9 @@ void WindowSDL::IOpenglOptions() const {
                 glDisable(GL_BLEND);
             }
         }
-        if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Enables/disables alpha blending(blending with the background).");
-        }
+        // if (ImGui::IsItemHovered()) {
+        //     ImGui::SetTooltip("Enables/disables alpha blending(blending with the background).");
+        // }
     }
 
     // Shader Selection
@@ -721,16 +749,16 @@ void WindowSDL::IOpenglOptions() const {
     if (ImGui::CollapsingHeader("Visualization")) {
         static bool showNormals = false;
         ImGui::Checkbox("Show Normals (Prototype)", &showNormals);
-        if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Renders vertex normals as lines (requires shader support).");
-        }
+        // if (ImGui::IsItemHovered()) {
+        //     ImGui::SetTooltip("Renders vertex normals as lines (requires shader support).");
+        // }
         // Note: Requires a debug shader to render normals as lines
 
         static bool showBoundingBox = false;
         ImGui::Checkbox("Show Bounding Box (Prototype)", &showBoundingBox);
-        if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Renders bounding boxes for meshes (requires mesh bounds).");
-        }
+        // if (ImGui::IsItemHovered()) {
+        //     ImGui::SetTooltip("Renders bounding boxes for meshes (requires mesh bounds).");
+        // }
         // Note: Requires mesh to store AABB and a debug rendering pass
     }
 
@@ -757,15 +785,22 @@ void WindowSDL::IOpenglOptions() const {
             ImGui::EndPopup();
         }
     }
-}
-void WindowSDL::IColorOptions(){
-    static ImVec4 bg_color = ImVec4(0, 0, 0, 1);
-    static ImVec4 light_color = ImVec4(0, 0, 0, 1);
-
-    if (ImGui::ColorEdit3("BG color", (float*)&bg_color)) glClearColor(bg_color.x, bg_color.y, bg_color.z, bg_color.w);
-    ImGui::ColorEdit3("Light color", (float*)&light_color);
+    ImGui::End();
 }
 void WindowSDL::ISimulationOptions(){
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
+    // FIXME: Position should be made automatic
+    ImGui::SetNextWindowPos(ImVec2(230, 0), ImGuiCond_FirstUseEver);
+    ImGui::Begin("ISimulationOptions", nullptr, 
+        ImGuiWindowFlags_NoTitleBar | 
+        ImGuiWindowFlags_AlwaysAutoResize | 
+        ImGuiWindowFlags_NoBackground |
+        ImGuiWindowFlags_NoScrollbar |
+        ImGuiWindowFlags_NoMove
+    );
+    if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
+        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+
     ImGui::BeginChild("simulation", ImVec2(0, 0), ImGuiChildFlags_AutoResizeX);
     static bool on = false;
     static float dt = 1;
@@ -781,8 +816,23 @@ void WindowSDL::ISimulationOptions(){
     ImGui::Button("Load", ImVec2(40, 20)); ImGui::SameLine(((width * RATIO)+30)/2, 1);
     ImGui::Button("Save", ImVec2(40, 20));
     ImGui::EndChild();
+    ImGui::End();
 }
 void WindowSDL::IGraph(){
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
+    // FIXME: Position should be made automatic
+    ImGui::SetNextWindowPos(ImVec2(0, 0), ImGuiCond_FirstUseEver);
+    ImGui::Begin("IGraph", nullptr, 
+        ImGuiWindowFlags_NoTitleBar | 
+        ImGuiWindowFlags_AlwaysAutoResize | 
+        ImGuiWindowFlags_NoBackground |
+        ImGuiWindowFlags_NoScrollbar 
+        | ImGuiWindowFlags_NoMove
+    );
+    //Fixed graph
+    // if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
+    //     if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+
     ImGui::BeginChild("Graphs", ImVec2(0, 0), ImGuiChildFlags_Border | ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
     ImGui::BeginChild("Performance Graphs", ImVec2(0, 0), ImGuiChildFlags_Border | ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
     
@@ -806,13 +856,12 @@ void WindowSDL::IGraph(){
     
     ImGui::EndChild();
 
-    ImGui::SameLine();
-
     ImGui::BeginChild("Graphs", ImVec2(0, 0), ImGuiChildFlags_Border | ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
     ImGui::Text("FPS: %.1f(%.2f ms/f)", ImGui::GetIO().Framerate, 1000.0f / ImGui::GetIO().Framerate);
     ImGui::EndChild();
 
     ImGui::EndChild();
+    ImGui::End();
 }
 
 // void WindowSDL::IGraph() {
@@ -849,7 +898,7 @@ void WindowSDL::IGraph(){
 //         int vertexCount = 0;
 //         auto countDraws = [&drawCallCount, &vertexCount](SceneNode* node, auto& countDrawsRef) -> void {
 //             if (!node) return;
-//             if (node->selected && node->mesh) {
+//             if (node->show && node->mesh) {
 //                 drawCallCount++;
 //                 vertexCount += node->mesh->positionsCount;
 //             }
@@ -1010,63 +1059,44 @@ void WindowSDL::IGraph(){
 
 //     ImGui::EndChild();
 // }
-void WindowSDL::ITest() {
-    // Calculate initial window size
-    ImVec2 Size = ImVec2((width * RATIO) + 20, height - 20);
-    ImVec2 Pos = ImVec2(0, 0);
-    
-    // Set window with auto-resize flags
-    ImGui::SetNextWindowSize(Size, ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowPos(Pos, ImGuiCond_FirstUseEver);
-    ImGui::Begin("Control Panel", nullptr, 
+
+void WindowSDL::INavigationPanal(int& current_section){
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(ImVec2(0, 300), ImGuiCond_FirstUseEver);
+    ImGui::Begin("INavigationPanal", nullptr,
         ImGuiWindowFlags_NoTitleBar | 
         ImGuiWindowFlags_AlwaysAutoResize | 
-        // ImGuiWindowFlags_NoScrollbar |
-        ImGuiWindowFlags_NoMove |
-        ImGuiWindowFlags_AlwaysVerticalScrollbar
+        ImGuiWindowFlags_NoBackground |
+        ImGuiWindowFlags_NoScrollbar |
+        ImGuiWindowFlags_NoMove
     );
-    
-    // Graph at the top (fixed height, adjust as needed)
-    // ImGui::BeginChild("GraphArea", ImVec2(0, 200), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeX);
-    IGraph();
-    // ImGui::EndChild();
-    
-    ImGui::Separator(); // Visual separation between graph and panels
-
-    // Calculate available height for navigation and content panels
-    float available_height = ImGui::GetContentRegionAvail().y - 80 - 10; // Subtract log height and separator
-    if (available_height < 100) available_height = 100; // Ensure minimum height to avoid squishing
-
-    // Navigation panel (fixed width, dynamic height)
-    const float nav_width = 80.0f;
+    if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
+        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
     ImGui::BeginGroup();
-    ImGui::BeginChild("Navigation", ImVec2(nav_width, 0), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Border);
-    static int current_section = 0;
+    ImGui::BeginChild("Navigation", ImVec2(0, 0), ImGuiChildFlags_Border | ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX|ImGuiChildFlags_AutoResizeY);
     const char* sections[] = {"Scene", "Node", "Camera", "Mesh", "Simulation", "OpenGL"};
     int num_sections = IM_ARRAYSIZE(sections);
-    
     for (int i = 0; i < num_sections; ++i) {
         ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign, ImVec2(0.0f, 0.5f));
-        if (ImGui::Selectable(sections[i], (current_section == i), ImGuiSelectableFlags_SpanAllColumns)) {
-            current_section = i;
-        }
+        if (ImGui::Selectable(sections[i])) 
+            current_section = (current_section == i) ? -1: i;
         ImGui::PopStyleVar();
     }
     ImGui::EndChild();
     ImGui::EndGroup();
+    ImGui::End();
+}
+void WindowSDL::ITest() {
 
-    ImGui::SameLine();
-
-    ImGui::BeginGroup();
-    ImGui::BeginChild("Content", ImVec2(0, 0), ImGuiChildFlags_Border | ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX);
+    IGraph();
     
-    // ImVec2 content_size = ImGui::GetContentRegionAvail();// might be usefull idk
+    static int current_section = -1;
 
+    INavigationPanal(current_section);
+    
     switch (current_section) {
         case 0: // Scene
             ISceneInfo();
-            ImGui::Spacing();
-            IColorOptions();
             break;
         case 1: // Node
             INodeOptions();
@@ -1086,16 +1116,6 @@ void WindowSDL::ITest() {
         default:
             break;
     }
-    ImGui::EndChild();
-    ImGui::EndGroup();
 
-    ImGui::Separator(); // Visual separation between panels and log
-
-    // Log area (fixed height)
-    ImGui::BeginChild("LogArea", ImVec2(0, 80), ImGuiChildFlags_Border | ImGuiChildFlags_AutoResizeX);
-    ImGui::Text("Log");
     ILog();
-    ImGui::EndChild();
-
-    ImGui::End();
 }

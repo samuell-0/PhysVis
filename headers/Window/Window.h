@@ -57,10 +57,9 @@ public:
     void MeshOptions();
     void INodeOptions();
     void IOpenglOptions() const;
-    void IColorOptions();
     void ISimulationOptions();
     void IGraph();
-    void PopNodeOptions() const;
+    void INavigationPanal(int& current_section);
     void ILog() const;
     void ITest();
 };

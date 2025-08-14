@@ -10,7 +10,7 @@ Shader* SceneNode::pickerShader = nullptr;
 SceneNode* SceneNode::root = nullptr;
 SceneNode* SceneNode::selectedNode = nullptr;
 
-SceneNode::SceneNode(const char* label_, Mesh* mesh_, glm::vec3 color_, SceneNode* parent): mesh(mesh_), parentNode(parent), color(color_), label(label_), childrenCount(0), modalScale(glm::vec3(1, 1, 1)), worldTransform(glm::mat4(1)), modalPos(glm::vec3(0.0f)), selected(true) {
+SceneNode::SceneNode(const char* label_, Mesh* mesh_, glm::vec3 color_, SceneNode* parent): mesh(mesh_), parentNode(parent), color(color_), label(label_), childrenCount(0), modalScale(glm::vec3(1, 1, 1)), worldTransform(glm::mat4(1)), modalPos(glm::vec3(0.0f)), show(true) {
     for (int i = 0; i < MAX_CHILDREN_COUNT; ++i){
         children[i] = nullptr;
     }
@@ -141,7 +141,7 @@ void SceneNode::Update(int index){
     for (int i = 0; i < childrenCount; ++i){
         children[i]->Update(index);
     }
-    if(selected) _Draw(index);
+    if(show) _Draw(index);
 }
 void SceneNode::AddChild(SceneNode* child){
     children[childrenCount] = child;
@@ -167,7 +167,6 @@ void SceneNode::RecursiveScale(float uniform_scale){
 void SceneNode::Translate(glm::vec3 translation){
     modalPos += translation;
 }
-void SceneNode::SetColor(glm::vec3 new_color){ color = new_color;}
 void SceneNode::Rotate(float angle, glm::vec3 axis){
     // modalOrientation = glm::angleAxis(angle, axis) * modalOrientation;
 }
@@ -188,8 +187,7 @@ int SceneNode::DecodeColor(int r, int g, int b){
     return (R << 16) | (G << 8) | B;
 }
 void SceneNode::_ChangeSelectedState(bool _selected){
-    selected = _selected;
+    show = _selected;
     static int i = 0;
-    // std::cout << "label: " << label << " state: " << selected << i++ << std::endl;
     for(int i = 0; i < childrenCount; ++i) children[i]->_ChangeSelectedState(_selected);
 }

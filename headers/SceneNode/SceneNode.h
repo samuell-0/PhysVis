@@ -13,7 +13,7 @@ class SceneNode{
         glm::mat4 worldTransform; // the matrix the same as the parent node
     public:
         int id;
-        bool selected;
+        bool show;
         Mesh* mesh;
         glm::vec3 modalScale;
         glm::quat modalOrientation;
