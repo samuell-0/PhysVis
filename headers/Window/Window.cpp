@@ -289,8 +289,10 @@ void WindowSDL::ICameraOptions() {
 
     // Basic Controls
     if (ImGui::CollapsingHeader("Basic Settings", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::SliderFloat("Movement Sensitivity", &camera->movSensitivity, 0.5f, 10.0f, "%.2f");
-        ImGui::SliderFloat("Field of View", &camera->fov, 10.0f, 170.0f, "%.1f"); // Expanded range for more flexibility
+        ImGui::Text("Movement Sensitivity:");
+        ImGui::SliderFloat("##xx##xx", &camera->movSensitivity, 0.5f, 10.0f, "%.2f");
+        ImGui::Text("FOV:");
+        ImGui::SliderFloat("##xx##xx##xx", &camera->fov, 10.0f, 170.0f, "%.1f"); // Expanded range for more flexibility
         ImGui::Checkbox("Clamp FOV", &camera->clampFov);
         if (camera->clampFov) {
             ImGui::Indent();
@@ -335,14 +337,15 @@ void WindowSDL::ICameraOptions() {
     // Movement Modes
     if (ImGui::CollapsingHeader("Movement Modes")) {
         static bool flyMode = true;
-        ImGui::Checkbox("Fly Mode (vs Walk Mode)", &flyMode); // Prototype: In walk mode, constrain Y to ground level
-        ImGui::SliderFloat("Mouse Sensitivity", &camera->mouSensitivity, 0.5f, 15.0f, "%.2f");
+        ImGui::Checkbox("Fly Mode:", &flyMode); // Prototype: In walk mode, constrain Y to ground level
+        ImGui::Text("Mouse Sensitivity:");
+        ImGui::SliderFloat("##xx##xx##xx##xx", &camera->mouSensitivity, 1.0f, 30.0f, "%.2f");
     }
 
     // Utility Buttons
     if (ImGui::Button("Reset All to Defaults", ImVec2(40, 20))) {
         camera->movSensitivity = 1.0f;
-        camera->mouSensitivity = 1.0f;
+        camera->mouSensitivity = 10.0f;
         camera->fov = 45.0f;
         camera->clampFov = true;
         camera->minFov = 30.0f;

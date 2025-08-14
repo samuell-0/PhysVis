@@ -11,6 +11,7 @@
 #include <fstream>
 #include "Texture/Texture.hpp"
 
+
 // Vertex data remains unchanged
 float vertices[] = {
     -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f,

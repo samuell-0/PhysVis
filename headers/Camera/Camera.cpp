@@ -16,7 +16,7 @@ Camera::Camera(glm::quat _orientation, glm::vec3 _CamPos, WindowSDL& _window)
 
     : orientation(glm::normalize(_orientation)), 
     CamPos(_CamPos), window(_window), 
-    mouSensitivity(1.0f), movSensitivity(1.0f), fov(45.0f),
+    mouSensitivity(10.0f), movSensitivity(1.0f), fov(45.0f),
     aspect(_window.GetWidth() / static_cast<float>(_window.GetHeight())), 
     clampFov(true), minFov(10.0f), maxFov(90.0f)
 
