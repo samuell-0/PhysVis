@@ -10,14 +10,14 @@ Shader* SceneNode::pickerShader = nullptr;
 SceneNode* SceneNode::root = nullptr;
 SceneNode* SceneNode::selectedNode = nullptr;
 
-SceneNode::SceneNode(const char* label_, Mesh* mesh_, glm::vec3 color_, SceneNode* parent): mesh(mesh_), parentNode(parent), color(color_), label(label_), childrenCount(0), modalScale(glm::vec3(1, 1, 1)), worldTransform(glm::mat4(1)), modalPos(glm::vec3(0.0f)), show(true) {
+SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent, glm::vec3 color_): mesh(mesh_), parentNode(parent), color(color_), childrenCount(0), modalScale(glm::vec3(1, 1, 1)), worldTransform(glm::mat4(1)), modalPos(glm::vec3(0.0f)), show(true) {
     for (int i = 0; i < MAX_CHILDREN_COUNT; ++i){
         children[i] = nullptr;
     }
+    strncpy(label, label_, 20);
+    label[20] = '\0';
     modalOrientation = glm::quat(1, 0, 0, 0);
     if(parentNode) parentNode->AddChild(this);
-
-    // else std::cerr << "Error: Root Node not set" << label_ << std::endl; // We can also instead do 'CreateRootNode' to set the root node
 }
 SceneNode::~SceneNode() {
     // Clean up children
@@ -98,7 +98,7 @@ SceneNode* SceneNode::CreateRootNode(int width, int height) {// NOTE: any typica
     defaultShader->setfloat("pointLights[1].linear", 0.027f);
     defaultShader->setfloat("pointLights[1].quadratic", 0.0028f);
 
-    root = new SceneNode("root", nullptr, glm::vec3(1, 1, 1), nullptr);
+    root = new SceneNode("root", nullptr, nullptr);
     selectedNode = root;
     return selectedNode;
 }
@@ -136,6 +136,7 @@ void SceneNode::_Draw(int shader_index){
     if (mesh) mesh                -> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class. UPDATE: I think this is done now.
 }
 void SceneNode::Update(int index){
+    // std::cout << label << ", " << label << std::endl;
     if (parentNode) worldTransform = parentNode->GetTransform() * GetTransform();
     else worldTransform = GetTransform();
     for (int i = 0; i < childrenCount; ++i){
@@ -145,11 +146,10 @@ void SceneNode::Update(int index){
 }
 void SceneNode::AddChild(SceneNode* child){
     children[childrenCount] = child;
-    child->SetParent(this);
+    child->parentNode = this;
     child->id = childrenCount;
     childrenCount++;
 }
-void SceneNode::SetParent(SceneNode* parent){ parentNode = parent; }
 void SceneNode::Scale(glm::vec3 scale){
     modalScale *= scale;
 }

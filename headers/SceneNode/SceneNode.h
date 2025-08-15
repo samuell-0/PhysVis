@@ -22,7 +22,7 @@ class SceneNode{
         SceneNode* parentNode;
         SceneNode* children[MAX_CHILDREN_COUNT];
         int childrenCount;
-        const char* label;
+        char label[20];
         static unsigned int pickingFBO;
         static unsigned int pickingTexture;
         static unsigned int depthRBO;
@@ -30,24 +30,20 @@ class SceneNode{
         static SceneNode* selectedNode;
         static SceneNode* CreateRootNode(int width, int height);
 
-        SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, glm::vec3 color_ = glm::vec4(1, 1, 1, 1), SceneNode* parent_ = selectedNode);
+        SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, SceneNode* parent_ = selectedNode, glm::vec3 color_ = glm::vec3(1, 1, 1));
         ~SceneNode();
         void Update(int index = -1);
         void _Draw(int shader_index);
         void pDraw(glm::vec3 c) const;
         void pDraw() const;
         void AddChild(SceneNode* child);
-        void SetParent(SceneNode* parent);
         void Scale(glm::vec3 scale);
         void Scale(float uniform_scale);
         void RecursiveScale(glm::vec3 scale);
         void RecursiveScale(float uniform_scale);
         void Translate(glm::vec3 translation);
         void Rotate(float angle, glm::vec3 axis);
-        glm::mat4   GetWorldTransform(){return worldTransform;}
-        void        SetColor(glm::vec3 new_color);
         glm::mat4   GetTransform() const;
-        int*        GetChildrenCount() {return &childrenCount;}
         glm::vec3   GetEncodedColor() const;
         static int  DecodeColor(int r, int g, int b);
         void _ChangeSelectedState(bool _selected);

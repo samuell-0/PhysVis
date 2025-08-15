@@ -5,3 +5,4 @@ vispy/
 exe/
 notes/
 resources/
+src/test.cpp

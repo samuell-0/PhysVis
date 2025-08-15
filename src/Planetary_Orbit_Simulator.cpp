@@ -66,7 +66,7 @@ int main() {
 
     SceneNode* root = SceneNode::CreateRootNode(win.GetWidth(), win.GetHeight());
     root->Scale(0.4);
-    SceneNode* Node = new SceneNode("cube", cube, glm::vec3(1, 0, 0));
+    SceneNode* Node = new SceneNode("cube", cube);
     Node->RecursiveScale(0.2);
     Camera* camera = new Camera(win);
     win.SetCamera(camera);
