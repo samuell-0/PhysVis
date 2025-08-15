@@ -128,7 +128,7 @@ SceneNode* WindowSDL::ExtractNode(float x, float y) const {
     return SceneNode::selectedNode;//SceneNode::selectedNode->children[index];
 }
 void WindowSDL::Draw(){
-    if (SceneNode::selectedNode) SceneNode::selectedNode->Update();
+    if (SceneNode::root) SceneNode::root->Update();
     IInit();
     ITest();
     IRender();
@@ -294,36 +294,7 @@ void WindowSDL::ICameraOptions() {
     }
     ImGui::End();
 }
-// void WindowSDL::INodeTree(SceneNode* node, ImGuiTreeNodeFlags flags){
-//     if (node->show) flags |= flags;  
 
-//     bool opened = ImGui::TreeNodeEx(node->label, flags);
-//     if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())node->_ChangeSelectedState(!node->show);
-//     ImGui::SameLine();
-//     if (ImGui::BeginPopupContextItem(node->label)) {
-//         if (ImGui::MenuItem("Add Child")) {
-//             // Add a new child node
-//         }
-//         if (ImGui::MenuItem("Delete")) {
-//             // Delete the node
-//         }
-//         ImGui::EndPopup();
-//     }
-//     if (node->show)
-//         ImGui::TextColored(ImVec4(0.2f, 1.0f, 0.2f, 1.0f), "[*]");
-//     else
-//         ImGui::TextColored(ImVec4(0.5f, 0.5f, 0.5f, 0.7f), "[ ]");
-
-//     if (opened){
-//         for (int i = 0; i < node->childrenCount; ++i){
-//             SceneNode* child = node->children[i];
-//             if (child->childrenCount != 0) INodeTree(child);
-//             else ImGui::Checkbox(child->label, &child->show);
-//         }
-//         ImGui::TreePop();
-//     }
-
-// }
 void WindowSDL::MeshOptions(){
     ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
     // FIXME: Position should be made automatic
@@ -615,26 +586,19 @@ void WindowSDL::INodeOptions() {
     }
     ImGui::InputText("Child Name", childLabel, IM_ARRAYSIZE(childLabel));
     if (ImGui::Button("Add Child", ImVec2(40, 20)) && (SceneNode::selectedNode->childrenCount < MAX_CHILDREN_COUNT)) {
+        for (int i = 0; i < SceneNode::selectedNode->childrenCount; ++i)
+            if (*childLabel == *SceneNode::selectedNode->label)
+                break;
+                // Sthing to the log
         SceneNode* child = new SceneNode(childLabel, nullptr, SceneNode::selectedNode);
-        // strcpy(childLabel, "New Child"); // Reset input
+        SceneNode::selectedNode = child;
     }
     if (ImGui::Button("Delete Node", ImVec2(40, 20)) && SceneNode::selectedNode != SceneNode::root) {
-        // Remove from parent's children
-        if (SceneNode::selectedNode->parentNode) {
-            for (int i = 0; i < SceneNode::selectedNode->parentNode->childrenCount; ++i) {
-                if (SceneNode::selectedNode->parentNode->children[i] == SceneNode::selectedNode) {
-                    SceneNode::selectedNode->parentNode->children[i] = nullptr;
-                    SceneNode::selectedNode->parentNode->childrenCount--;
-                    for (int j = i; j < SceneNode::selectedNode->parentNode->childrenCount; ++j) {
-                        SceneNode::selectedNode->parentNode->children[j] = SceneNode::selectedNode->parentNode->children[j + 1];
-                        SceneNode::selectedNode->parentNode->children[j]->id = j;
-                    }
-                    break;
-                }
-            }
-            delete SceneNode::selectedNode;
-            SceneNode::selectedNode = nullptr;
-        }
+        SceneNode::selectedNode->parentNode->children[SceneNode::selectedNode->id] = nullptr;// Assuming no deleting root(to be)
+        SceneNode::selectedNode->parentNode->childrenCount--;
+        delete SceneNode::selectedNode;
+        SceneNode::selectedNode = SceneNode::root;
+
     }
     
 

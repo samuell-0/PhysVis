@@ -22,7 +22,7 @@ class SceneNode{
         SceneNode* parentNode;
         SceneNode* children[MAX_CHILDREN_COUNT];
         int childrenCount;
-        char label[20];
+        char label[21];// FIXME: Wasted time and should be better
         static unsigned int pickingFBO;
         static unsigned int pickingTexture;
         static unsigned int depthRBO;

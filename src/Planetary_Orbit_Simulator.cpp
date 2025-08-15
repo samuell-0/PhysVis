@@ -58,7 +58,7 @@ float vertices[] = {
 };
 
 int main() {
-    WindowSDL win = WindowSDL();
+    WindowSDL win = WindowSDL(false);
     Mesh* cube = new Mesh("cube", vertices, 8, 36);
     cube->Pointer(3);
     cube->Pointer(3);
@@ -79,7 +79,6 @@ int main() {
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         Camera::cameras[Camera::inUse]->_updateTransform();
-        // camera->_updateTransform();
         Shader::shaders[Shader::inUse]->setfloatv3("CamPos", Camera::cameras[Camera::inUse]->CamPos);
 
         win.Draw();

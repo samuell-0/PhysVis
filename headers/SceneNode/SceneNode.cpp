@@ -20,7 +20,7 @@ SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent, glm::ve
     if(parentNode) parentNode->AddChild(this);
 }
 SceneNode::~SceneNode() {
-    // Clean up children
+    // if (parentNode) parentNode->children[id] = nullptr;// can i?
     for (int i = 0; i < childrenCount; ++i) {
         if (children[i]) {
             delete children[i];
@@ -36,10 +36,6 @@ void SceneNode::Close(){
     glDeleteRenderbuffers(1, &depthRBO);
 
     delete root;// delete the scene all together
-    // if (mesh) {// note: we might reuse the mesh, so we don't delete it here
-    //     delete mesh;
-    //     mesh = nullptr;
-    // }
 }
 glm::mat4   SceneNode::GetTransform() const {
     return glm::translate(glm::mat4_cast(modalOrientation), modalPos);
@@ -136,12 +132,10 @@ void SceneNode::_Draw(int shader_index){
     if (mesh) mesh                -> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class. UPDATE: I think this is done now.
 }
 void SceneNode::Update(int index){
-    // std::cout << label << ", " << label << std::endl;
     if (parentNode) worldTransform = parentNode->GetTransform() * GetTransform();
     else worldTransform = GetTransform();
-    for (int i = 0; i < childrenCount; ++i){
+    for (int i = 0; i < childrenCount; ++i)
         children[i]->Update(index);
-    }
     if(show) _Draw(index);
 }
 void SceneNode::AddChild(SceneNode* child){
