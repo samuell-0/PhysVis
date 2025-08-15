@@ -4,7 +4,6 @@ int main(int argc, char* argv[]) {
     WindowSDL window(false);
     
     Camera camera(window);
-    window.SetCamera(&camera);
 
     glClearColor(0.0f, 0.0f, 0.0f, 1.0);
     bool quit = false;

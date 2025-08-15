@@ -10,7 +10,7 @@
 #include "Camera/Camera.h"
 #include <fstream>
 #include "Texture/Texture.hpp"
-
+#include "FileSystem/FileSystem.h"
 
 // Vertex data remains unchanged
 float vertices[] = {
@@ -58,18 +58,20 @@ float vertices[] = {
 };
 
 int main() {
+
     WindowSDL win = WindowSDL(false);
+    
     Mesh* cube = new Mesh("cube", vertices, 8, 36);
     cube->Pointer(3);
     cube->Pointer(3);
     cube->Pointer(2);
+    Mesh* jet = LoadOBJ("Model/10716_JetFighter_v2.obj");
 
     SceneNode* root = SceneNode::CreateRootNode(win.GetWidth(), win.GetHeight());
-    root->Scale(0.4);
-    SceneNode* Node = new SceneNode("cube", cube);
-    Node->RecursiveScale(0.2);
+    SceneNode* Jet = new SceneNode("jet", jet);
+    SceneNode* Cube = new SceneNode("cube", cube);
+
     Camera* camera = new Camera(win);
-    win.SetCamera(camera);
 
     bool quit = false;
     glClearColor(0.0f, 0.0f, 0.0f, 1.0);

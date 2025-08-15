@@ -251,12 +251,27 @@ void WindowSDL::ICameraOptions() {
     glm::vec3& pos = camera->CamPos;
     if (ImGui::DragFloat3("Position", glm::value_ptr(pos), 0.1f, -100.0f, 100.0f)); // glm::value_ptr is from #include <glm/gtc/type_ptr.hpp>
 
-    glm::vec3 angles = glm::degrees(QuaternionToEuler(camera->orientation));
-    if (ImGui::DragFloat3("Angles", glm::value_ptr(angles), 1.0f, -360.0f, 360.0f, "%.2f°")){
-        camera->orientation = glm::quat(glm::radians(angles));
+    glm::vec3 angles = glm::eulerAngles(camera->orientation);
+    if (ImGui::SliderAngle("Yaw", &angles.y, -360.f, 360.f, "%.2f°", ImGuiSliderFlags_NoSpeedTweaks)){
+        camera->orientation = glm::quat(angles);
         camera->UpdateOrientationVectors();
         camera->_updateTransform();
     }
+    if (ImGui::SliderAngle("Pitch", &angles.x, -360.f, 360.f, "%.2f°", ImGuiSliderFlags_NoSpeedTweaks)){
+        camera->orientation = glm::quat(angles);
+        camera->UpdateOrientationVectors();
+        camera->_updateTransform();
+    }
+    if (ImGui::SliderAngle("Roll", &angles.z, -360.f, 360.f, "%.2f°", ImGuiSliderFlags_NoSpeedTweaks)){
+        camera->orientation = glm::quat(angles);
+        camera->UpdateOrientationVectors();
+        camera->_updateTransform();
+    }
+    // if (ImGui::DragFloat3("Angles", glm::value_ptr(angles), 1.0f, -360.0f, 360.0f, "%.2f°")){
+    //     camera->orientation = glm::quat(glm::radians(angles));
+    //     camera->UpdateOrientationVectors();
+    //     camera->_updateTransform();
+    // }
     ImGui::Separator();
     // Advanced Projection Options
     static float nearPlane = 0.1f;
@@ -389,7 +404,7 @@ void WindowSDL::MeshOptions(){
     //     static glm::vec3 rotation(0.0f);
     //     ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.1f, 0.1f, 10.0f);
     //     ImGui::DragFloat3("Translate", glm::value_ptr(translation), 0.1f);
-    //     ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(rotation), 1.0f, -180.0f, 180.0f);
+    //     ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(rotation), 1.0f, -360.f, 360.f);
     //     if (ImGui::Button("Apply to Nodes", ImVec2(40, 20))) {
     //         // Apply transform to all nodes using this mesh
     //         auto applyTransform = [selectedMesh, scale, translation, rotation](SceneNode* node, auto& applyTransformRef) -> void {
@@ -516,14 +531,44 @@ void WindowSDL::INodeOptions() {
     // Transform Controls
     if (ImGui::DragFloat3("Translation", glm::value_ptr(SceneNode::selectedNode->modalPos), 0.1f));
     glm::vec3 scale = SceneNode::selectedNode->modalScale;
+    static float uni_scale = 1.0f;
+    if (ImGui::SliderFloat("Uniform Scale", &uni_scale, 0.0001f, 3.0f, "%.5f", ImGuiSliderFlags_AlwaysClamp | ImGuiSliderFlags_Logarithmic))
+        SceneNode::selectedNode->RecursiveScale(uni_scale / SceneNode::selectedNode->modalScale);
     if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.1f, 0.1f, FLT_MAX, "%.2f"))
         SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->modalScale);
-    glm::vec3 angles = glm::degrees(QuaternionToEuler(SceneNode::selectedNode->modalOrientation));
+    glm::vec3 angles = glm::eulerAngles(SceneNode::selectedNode->modalOrientation);
     // FIXME: if I can avoid gimbal lock in this opration it would be nice, after all that's what Quaternion is right? ~_~
     // NOTE: the eratic behavior of the pitch might also be from the utility function QuaternionToEuler 
     // ATTENTION: we might observe Gimbal lock here! 
-    if (ImGui::DragFloat3("Angles", glm::value_ptr(angles), 1.0f, -360.0f, 360.0f, "%.2f°"))
-        SceneNode::selectedNode->modalOrientation = glm::quat(glm::radians(angles));
+    // Keep this somewhere persistent (e.g., static per-node or in your node/component)
+    // static glm::vec3 euler = glm::vec3(0); // radians, we’ll treat as Pitch(X), Yaw(Y), Roll(Z)
+
+    // // When selecting a node (once), initialize from its current orientation:
+    // euler = glm::eulerAngles(SceneNode::selectedNode->modalOrientation); // radians
+
+    // bool changed = false;
+    // changed |= ImGui::SliderAngle("Yaw (Y)",   &euler.y, -360.f, 360.f, "%.2f°");
+    // changed |= ImGui::SliderAngle("Pitch (X)", &euler.x,  -89.9f,  89.9f, "%.2f°"); // optional narrower range
+    // changed |= ImGui::SliderAngle("Roll (Z)",  &euler.z, -360.f, 360.f, "%.2f°");
+
+    // if (changed) {
+    //     // Build explicitly in the same convention you present to the user:
+    //     const glm::quat qx = glm::angleAxis(euler.x, glm::vec3(1,0,0)); // Pitch about X
+    //     const glm::quat qy = glm::angleAxis(euler.y, glm::vec3(0,1,0)); // Yaw   about Y
+    //     const glm::quat qz = glm::angleAxis(euler.z, glm::vec3(0,0,1)); // Roll  about Z
+
+    //     // Apply X then Y then Z (intrinsic XYZ). Adjust order if your app expects another.
+    //     SceneNode::selectedNode->modalOrientation = glm::normalize(qz * qy * qx);
+    // }
+
+    if (ImGui::SliderAngle("Yaw", &angles.y, -360.f, 360.f, "%.2f°", ImGuiSliderFlags_NoSpeedTweaks))
+        SceneNode::selectedNode->modalOrientation = glm::quat(angles);
+    if (ImGui::SliderAngle("Pitch", &angles.x, -360.f, 360.f, "%.2f°", ImGuiSliderFlags_NoSpeedTweaks))
+        SceneNode::selectedNode->modalOrientation = glm::quat(angles);
+    if (ImGui::SliderAngle("Roll", &angles.z, -360.f, 360.f, "%.2f°", ImGuiSliderFlags_NoSpeedTweaks))
+        SceneNode::selectedNode->modalOrientation = glm::quat(angles);
+    if (ImGui::DragFloat3("Angles", glm::value_ptr(angles), 0.01f, -3.14f, 3.14f, "%.2f°"))
+        SceneNode::selectedNode->modalOrientation = glm::quat(angles);
     glm::vec3 color = SceneNode::selectedNode->color;
     if (ImGui::ColorEdit3("Color", glm::value_ptr(color)))
         SceneNode::selectedNode->color = color;

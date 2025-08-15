@@ -24,7 +24,6 @@ private:
     SDL_GLContext context{};
     int width{}, height{};
     glm::vec3 backGroundColor = glm::vec3(0, 0, 0);
-    Camera* camera = nullptr;
     Shader* pickerShader;
 
 public:
@@ -32,14 +31,14 @@ public:
     bool MouseCaptured;
     bool Dragging;
     bool const* state; // Pointer to the state of the keys, used for event handling
-
+    Camera* camera = nullptr;
+    
     WindowSDL(bool full_screen = true);// MOTO: window should be for general purpose not only for Scene
     WindowSDL(const WindowSDL&) = delete; // Disable copy constructor
     ~WindowSDL(); // Destructor to clean up resources
     void PollEvents(bool& quit);
     void RenderFrameBuffer() const;
     SceneNode* ExtractNode(float x, float y) const;
-    void SetCamera(Camera* cam){camera = cam;}
     void Draw();
     WindowSDL* GetWindowPointer() {return this;}
     SDL_Window* GetNativeWindow() const { return window; }

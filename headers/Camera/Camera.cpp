@@ -25,6 +25,7 @@ Camera::Camera(glm::quat _orientation, glm::vec3 _CamPos, WindowSDL& _window)
     inUse = camCount;
     camCount++;
     UpdateOrientationVectors();
+    window.camera = this;
 }
 
 Camera::Camera(WindowSDL& _window)

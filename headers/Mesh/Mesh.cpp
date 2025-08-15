@@ -32,11 +32,9 @@ Mesh::Mesh(const char* name, const float* positions, const float* normals, const
     glEnableVertexAttribArray(1);
 
     // Index buffer
-    if (indices != nullptr && idxCount > 0) {
-        glGenBuffers(1, &EBO);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, idxCount * sizeof(IndexType), indices, GL_STATIC_DRAW);
-    }
+    glGenBuffers(1, &EBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, idxCount * sizeof(IndexType), indices, GL_STATIC_DRAW);
 }
 Mesh::Mesh(const char* name, const float* vertices, const int* indices, int count_of_each_vertex_, 
            int posCount, int count_triangles)
@@ -82,12 +80,8 @@ void Mesh::_ElemDraw() {
 }
 
 void Mesh::Draw() {
-    if (_indexEnum == GL_UNSIGNED_INT || _indexEnum == GL_UNSIGNED_SHORT) {
-        std::cout << "Drawing mesh: " << meshName << " with array draw." << std::endl;
-        _ElemDraw();
-    } else {
-        _ArrDraw();
-    }
+    if (_indexEnum == GL_UNSIGNED_INT || _indexEnum == GL_UNSIGNED_SHORT) _ElemDraw();
+    else _ArrDraw();
 }
 
 void Mesh::Pointer(GLint size) {
