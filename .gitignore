@@ -1,8 +1,7 @@
 build/
-pyqtgraph/
-ML/
 vispy/
 exe/
 notes/
 resources/
 src/test.cpp
+headers/External

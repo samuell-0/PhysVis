@@ -2,7 +2,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
-
+// OBSOLUTE: we can use glm::EulerAngles instead
 glm::vec3 QuaternionToEuler(const glm::quat& q);
 // DIRTY
 template<typename arrType>
