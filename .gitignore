@@ -4,6 +4,5 @@ exe/
 notes/
 resources/
 src/test.cpp
-External
+External/
 imgui.ini
-notes
