@@ -527,7 +527,7 @@ void WindowSDL::INodeOptions() {
     drawNode(SceneNode::root, drawNode);
     ImGui::Separator();
     static bool _show = true;
-    if (ImGui::Checkbox("Show", &_show)) SceneNode::selectedNode->_ChangeSelectedState(_show);
+    if (ImGui::Checkbox("Show", &SceneNode::selectedNode->show)) SceneNode::selectedNode->_ChangeSelectedState(SceneNode::selectedNode->show);
     ImGui::Separator();
     // Transform Controls
     if (ImGui::DragFloat3("Translation", glm::value_ptr(SceneNode::selectedNode->modalPos), 0.1f));

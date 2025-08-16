@@ -59,7 +59,7 @@ float vertices[] = {
 
 int main() {
 
-    WindowSDL win = WindowSDL(false);
+    WindowSDL win = WindowSDL();
     
     Mesh* cube = new Mesh("cube", vertices, 8, 36);
     cube->Pointer(3);

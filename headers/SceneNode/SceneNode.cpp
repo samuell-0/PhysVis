@@ -186,7 +186,7 @@ int SceneNode::DecodeColor(int r, int g, int b){
     return (R << 16) | (G << 8) | B;
 }
 void SceneNode::_ChangeSelectedState(bool _selected){
-    show = _selected;
+    show = _selected;// TOFIX: I am setting this twice if I am using a checkbox!
     static int i = 0;
     for(int i = 0; i < childrenCount; ++i) children[i]->_ChangeSelectedState(_selected);
 }
