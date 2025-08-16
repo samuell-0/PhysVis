@@ -131,12 +131,12 @@ void SceneNode::_Draw(int shader_index){
     Shader::shaders[Shader::inUse]-> setfloatv3("ObjColor", color);
     if (mesh) mesh                -> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class. UPDATE: I think this is done now.
 }
-void SceneNode::Update(int index){
+void SceneNode::Update(int shaderIndex){
     if (parentNode) worldTransform = parentNode->GetTransform() * GetTransform();
     else worldTransform = GetTransform();
     for (int i = 0; i < childrenCount; ++i)
-        children[i]->Update(index);
-    if(show) _Draw(index);
+        children[i]->Update(shaderIndex);
+    if(show) _Draw(shaderIndex);
 }
 void SceneNode::AddChild(SceneNode* child){
     children[childrenCount] = child;

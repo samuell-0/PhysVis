@@ -32,7 +32,7 @@ class SceneNode{
 
         SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, SceneNode* parent_ = selectedNode, glm::vec3 color_ = glm::vec3(1, 1, 1));
         ~SceneNode();
-        void Update(int index = -1);
+        void Update(int shaderIndex = -1);
         void _Draw(int shader_index);
         void pDraw(glm::vec3 c) const;
         void pDraw() const;

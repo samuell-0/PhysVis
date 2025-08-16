@@ -79,7 +79,6 @@ int main() {
 
         win.PollEvents(quit);
 
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         Camera::cameras[Camera::inUse]->_updateTransform();
         Shader::shaders[Shader::inUse]->setfloatv3("CamPos", Camera::cameras[Camera::inUse]->CamPos);
 

@@ -49,6 +49,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     glEnable(GL_DEPTH_TEST);// Visibility of overlapping 3D objects
 
     SDL_ShowWindow(window);
+    bg_color = ImVec4(0, 0, 0, 1);
 }
 void WindowSDL::PollEvents(bool& quit) {
     static Uint64 last = SDL_GetTicks(); // Static to persist between calls
@@ -118,16 +119,17 @@ SceneNode* WindowSDL::ExtractNode(float x, float y) const {
     glBindFramebuffer(GL_FRAMEBUFFER, SceneNode::pickingFBO);
     unsigned char pixel[3];
     glReadPixels(x, height - y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, pixel);
-    int index = SceneNode::DecodeColor(static_cast<int>(pixel[0]), static_cast<int>(pixel[1]), static_cast<int>(pixel[2]));
+    int shaderIndex = SceneNode::DecodeColor(static_cast<int>(pixel[0]), static_cast<int>(pixel[1]), static_cast<int>(pixel[2]));
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-    if (index > SceneNode::selectedNode->childrenCount){ // FIXME: Should be better than this. we should consider the background color also.
+    if (shaderIndex > SceneNode::selectedNode->childrenCount){ // FIXME: Should be better than this. we should consider the background color also.
         return SceneNode::selectedNode;                  // Also this have a limit of 255*255*255 = 16 581 375 per parnt node. This implmentation by scene graphs is better than plane objects by the object capacity.
     }
-    // std::cout << "this: " << SceneNode::selectedNode->label << " which: " << SceneNode::selectedNode->children[index]->label << " color: " << static_cast<int>(pixel[0]) << static_cast<int>(pixel[1]) << static_cast<int>(pixel[2]) << std::endl;
-    return SceneNode::selectedNode;//SceneNode::selectedNode->children[index];
+    // std::cout << "this: " << SceneNode::selectedNode->label << " which: " << SceneNode::selectedNode->children[shaderIndex]->label << " color: " << static_cast<int>(pixel[0]) << static_cast<int>(pixel[1]) << static_cast<int>(pixel[2]) << std::endl;
+    return SceneNode::selectedNode;//SceneNode::selectedNode->children[shaderIndex];
 }
 void WindowSDL::Draw(){
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     if (SceneNode::root) SceneNode::root->Update();
     IInit();
     ITest();
@@ -189,7 +191,6 @@ void WindowSDL::ISceneInfo() const {
     ImGui::Separator();
     ImGui::Text("Selected Node: %s", SceneNode::selectedNode ? SceneNode::selectedNode->label : "None");
     
-    static ImVec4 bg_color = ImVec4(0, 0, 0, 1);
     static ImVec4 light_color = ImVec4(0, 0, 0, 1);
 
     if (ImGui::ColorEdit3("BG color", (float*)&bg_color)) glClearColor(bg_color.x, bg_color.y, bg_color.z, bg_color.w);
@@ -621,8 +622,12 @@ void WindowSDL::INodeOptions() {
         SceneNode::selectedNode = child;
     }
     if (ImGui::Button("Delete Node", ImVec2(40, 20)) && SceneNode::selectedNode != SceneNode::root) {
+        // std::cout << SceneNode::selectedNode->id << std::endl;
         SceneNode::selectedNode->parentNode->children[SceneNode::selectedNode->id] = nullptr;// Assuming no deleting root(to be)
         SceneNode::selectedNode->parentNode->childrenCount--;
+        CompactArray(SceneNode::selectedNode->parentNode->children, MAX_CHILDREN_COUNT);
+        // std::cout << SceneNode::selectedNode->parentNode->childrenCount << std::endl;
+        // for (int i = 0; i < SceneNode::selectedNode->parentNode->childrenCount; ++i) if(SceneNode::selectedNode->parentNode->children[i]->label) std::cout << SceneNode::selectedNode->parentNode->children[i] << std::endl;
         delete SceneNode::selectedNode;
         SceneNode::selectedNode = SceneNode::root;
 

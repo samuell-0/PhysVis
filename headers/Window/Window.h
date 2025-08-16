@@ -25,6 +25,7 @@ private:
     int width{}, height{};
     glm::vec3 backGroundColor = glm::vec3(0, 0, 0);
     Shader* pickerShader;
+    ImVec4 bg_color;
 
 public:
     float deltaTime;

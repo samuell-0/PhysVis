@@ -22,14 +22,14 @@ class Shader
         static Shader* shaders[MAX_SHADER_COUNT];
         static int shaderCount;
         static int inUse;
-        int index;
+        int shaderIndex;
         const char* label;
 
         Shader(const char* _label, const char* vertexPath, const char* fragmentPath);
         ~Shader();
         std::string LoadShader(const char* path);
 
-        static void Use(int index = 0); // I made this defult argument in thought we should always have a simple shader initialized at the start of the program
+        static void Use(int shaderIndex = 0); // I made this defult argument in thought we should always have a simple shader initialized at the start of the program
         static void Close();
         void setfloatv3(const char* name, float v0, float v1, float v2) const;
         void setfloatv4(const char* name, float v0, float v1, float v2, float v3) const;
