@@ -544,7 +544,7 @@ void WindowSDL::INodeOptions() {
     if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.0001f, 0.0001f, 5, "%.5f"))
         SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->modalScale);
     glm::vec3 angles = glm::eulerAngles(SceneNode::selectedNode->modalOrientation);
-    if (ImGui::SliderAngle("Yaw", &angles.y, -90.f, 90.f, "%.2f°"))
+    if (ImGui::SliderAngle("Yaw", &angles.y, -90.9f, 89.9f, "%.2f°"))
         SceneNode::selectedNode->modalOrientation = glm::quat(angles);
     if (ImGui::SliderAngle("Pitch", &angles.x, -179.0f, 180.f, "%.2f°"))
         SceneNode::selectedNode->modalOrientation = glm::quat(angles);
@@ -552,9 +552,11 @@ void WindowSDL::INodeOptions() {
         SceneNode::selectedNode->modalOrientation = glm::quat(angles);
     // if (ImGui::DragFloat3("Angles", glm::value_ptr(angles), 0.01f, -3.14f, 3.14f, "%.2f°"))
     //     SceneNode::selectedNode->modalOrientation = glm::quat(angles);
-    glm::vec3 color = SceneNode::selectedNode->color;
-    if (ImGui::ColorEdit3("Color", glm::value_ptr(color)))
-        SceneNode::selectedNode->color = color;
+    if (SceneNode::selectedNode->mesh){
+        glm::vec3 color = SceneNode::selectedNode->color;
+        if (ImGui::ColorEdit3("Color", glm::value_ptr(color)))
+            SceneNode::selectedNode->color = color;
+    }
     if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
         SceneNode::selectedNode->modalScale = glm::vec3(1.0f);
         SceneNode::selectedNode->modalOrientation = glm::quat();

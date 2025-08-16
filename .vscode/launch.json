@@ -5,14 +5,14 @@
             "name": "Run current executable",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/exe/${fileBasenameNoExtension}",
+            "program": "${workspaceFolder}/exe/debug/${fileBasenameNoExtension}",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
             "environment": [],
             "externalConsole": false,
-            "preLaunchTask": "CMake: Build current file target",
+            "preLaunchTask": "build and run(sam)",
             
-        }
+        },
     ]
 }

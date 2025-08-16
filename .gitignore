@@ -5,3 +5,4 @@ notes/
 resources/
 src/test.cpp
 headers/External
+imgui.ini

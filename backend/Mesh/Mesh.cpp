@@ -11,7 +11,7 @@ Mesh::~Mesh() {
 
 template<typename IndexType>
 Mesh::Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, 
-           int posCount, int normCount, int idxCount, GLenum indexEnum)
+           int posCount, int normCount, int idxCount, int indexEnum)
     : meshName(name), index(0), place(0), positionsCount(posCount), indicesCount(idxCount), _indexEnum(indexEnum) {
     
     glGenVertexArrays(1, &VAO);
@@ -84,7 +84,7 @@ void Mesh::Draw() {
     else _ArrDraw();
 }
 
-void Mesh::Pointer(GLint size) {
+void Mesh::Pointer(int size) {
     glVertexAttribPointer(index, size, GL_FLOAT, GL_FALSE, stride, (void*)(uintptr_t)place);
     glEnableVertexAttribArray(index);
     index++;
@@ -105,6 +105,6 @@ void Mesh::AddMesh(int index) {
 Mesh* Mesh::meshes[MAX_MESH_COUNT] = { nullptr };
 
 // Explicit template instantiations
-template Mesh::Mesh(const char* name, const float*, const float*, const uint16_t*, int, int, int, GLenum);
-template Mesh::Mesh(const char* name, const float*, const float*, const uint32_t*, int, int, int, GLenum);
-template Mesh::Mesh(const char* name, const float*, const float*, const int*, int, int, int, GLenum);
+template Mesh::Mesh(const char* name, const float*, const float*, const uint16_t*, int, int, int, int);
+template Mesh::Mesh(const char* name, const float*, const float*, const uint32_t*, int, int, int, int);
+template Mesh::Mesh(const char* name, const float*, const float*, const int*, int, int, int, int);

@@ -3,9 +3,9 @@
 #include <iostream>
 #include <fstream>
 #include <algorithm>
-#include <glad/glad.h>
+// #include <glad/glad.h>
 #include "Mesh/Mesh.h"
-#include "External/rapidjson/document.h"
+#include "rapidjson/document.h"
 #include "SceneNode/SceneNode.h"
 #include <unordered_map>
 

@@ -1,14 +1,14 @@
 #pragma once
 #include <glad/glad.h>
 #include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
+// #include <glm/gtc/matrix_transform.hpp>
 #include <fstream>
 #include <iostream>
 #include <sstream>
-#include <algorithm>
-#include <memory.h>
-#include <unordered_map>
-#include "External/rapidjson/document.h"
+// #include <algorithm>
+// #include <memory.h>
+// #include <unordered_map>
+#include "rapidjson/document.h"
 #define MAX_MESH_COUNT 50
 //should always be created by new
 class Mesh {
@@ -21,7 +21,7 @@ private:
     unsigned int VBO;
     unsigned int EBO;
     unsigned int normVBO; // Added for normals
-    GLenum _indexEnum; // Removed -1 initialization
+    int _indexEnum; // Removed -1 initialization
 public:
     unsigned int positionsCount;
     unsigned int indicesCount;
@@ -30,9 +30,9 @@ public:
     Mesh(const char* name, const float* vertices, const int* indices, int count_of_each_vertex_, int posCount, int count_triangles);
     Mesh(const char* name, const float* vertices, int count_of_each_vertex_, int posCount);
     template<typename IndexType>
-    Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, int posCount, int normCount, int idxCount, GLenum indexEnum = GL_NONE);
+    Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, int posCount, int normCount, int idxCount, int indexEnum = 0);
     ~Mesh();
-    void Pointer(GLint size);
+    void Pointer(int size);
     void _ElemDraw();
     void _ArrDraw();
     void Draw();
