@@ -185,8 +185,6 @@ void WindowSDL::ISceneInfo() const {
             ImGui::Text("Mesh Vertices: %d", SceneNode::selectedNode->mesh->positionsCount);
             ImGui::Text("Mesh Indices: %d", SceneNode::selectedNode->mesh->indicesCount);
         }
-        static bool _show = true;
-        if (ImGui::Checkbox("Show", &_show)) SceneNode::selectedNode->_ChangeSelectedState(_show);
     }
     ImGui::Separator();
     ImGui::Text("Selected Node: %s", SceneNode::selectedNode ? SceneNode::selectedNode->label : "None");
@@ -527,7 +525,9 @@ void WindowSDL::INodeOptions() {
     };
     drawNode(SceneNode::root, drawNode);
     ImGui::Separator();
-
+    static bool _show = true;
+    if (ImGui::Checkbox("Show", &_show)) SceneNode::selectedNode->_ChangeSelectedState(_show);
+    ImGui::Separator();
     // Transform Controls
     if (ImGui::DragFloat3("Translation", glm::value_ptr(SceneNode::selectedNode->modalPos), 0.1f));
     glm::vec3 scale = SceneNode::selectedNode->modalScale;
