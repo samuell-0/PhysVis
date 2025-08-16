@@ -12,3 +12,388 @@ Bézier Curves
 Id that is unique to every node and can be decoded to index
 I think rapd scaling have a permamnrent effect
 camera rotation araound a radius
+Lambda functions in C++ (also called lambda expressions) are a feature introduced in C++11 to allow inline, anonymous functions. They’re useful for writing concise code, especially for short-lived tasks like passing functions as arguments to algorithms or defining behavior in place. Below is a comprehensive guide to lambda functions in C++.
+
+### 1. **Syntax of Lambda Functions**
+A lambda expression in C++ has the following structure:
+
+```cpp
+[capture](parameters) mutable noexcept/throw() -> return_type { body }
+```
+
+- **Capture Clause (`[]`)**: Specifies which variables from the surrounding scope are accessible inside the lambda.
+- **Parameter List (`()`)**: Defines the arguments the lambda accepts, like a regular function.
+- **Mutable Keyword (`mutable`)**: Optional. Allows captured variables (by value) to be modified.
+- **Exception Specification (`noexcept/throw()`)**: Optional. Specifies exception behavior.
+- **Return Type (`-> return_type`)**: Optional. Explicitly defines the return type; often omitted if the compiler can deduce it.
+- **Body (`{}`)**: The code executed by the lambda.
+
+Example:
+```cpp
+auto lambda = [](int x, int y) { return x + y; };
+std::cout << lambda(3, 4); // Outputs: 7
+```
+
+---
+
+### 2. **Capture Clause**
+The capture clause controls how variables from the outer scope are accessed:
+
+- **`[]`**: No variables captured.
+- **`[x, y]`**: Capture variables `x` and `y` by value.
+- **`[&x, &y]`**: Capture variables `x` and `y` by reference.
+- **`[=]`**: Capture all variables in scope by value.
+- **`[&]`**: Capture all variables in scope by reference.
+- **`[this]`**: Capture the current object (`*this`) by reference (for member functions).
+- **`[*this]`** (C++17): Capture a copy of the current object.
+- **`[=, &x]`**: Capture all by value, except `x` by reference.
+- **`[&, x]`**: Capture all by reference, except `x` by value.
+
+Example:
+```cpp
+int x = 10;
+auto lambda = [x]() { return x + 1; }; // Captures x by value
+std::cout << lambda(); // Outputs: 11
+```
+
+**Note**: Capturing by reference can lead to dangling references if the lambda outlives the referenced variables.
+
+---
+
+### 3. **Mutable Keyword**
+By default, captured variables (by value) are `const` in the lambda body. To modify them, use the `mutable` keyword:
+
+```cpp
+int x = 10;
+auto lambda = [x]() mutable { return ++x; };
+std::cout << lambda(); // Outputs: 11
+std::cout << x;       // Outputs: 10 (original x unchanged)
+```
+
+Without `mutable`, attempting to modify `x` would cause a compilation error.
+
+---
+
+### 4. **Return Type**
+The return type is usually deduced automatically. However, you can specify it explicitly using `->`:
+
+```cpp
+auto lambda = [](double x, double y) -> int { return static_cast<int>(x + y); };
+std::cout << lambda(3.5, 4.2); // Outputs: 7
+```
+
+Explicit return types are useful when the compiler can’t deduce the type or when you want to enforce a specific type.
+
+---
+
+### 5. **Exception Specification**
+You can specify whether the lambda throws exceptions:
+
+```cpp
+auto lambda = [](int x) noexcept { return x * 2; }; // Guarantees no exceptions
+```
+
+Use `noexcept` for performance optimization or to enforce non-throwing behavior.
+
+---
+
+### 6. **Using Lambdas**
+Lambdas are commonly used with:
+- **Standard Library Algorithms** (e.g., `std::sort`, `std::for_each`).
+- **Callbacks** or **event handlers**.
+- **Threading** (e.g., with `std::thread`).
+- **Custom comparators**.
+
+Example with `std::sort`:
+```cpp
+std::vector<int> vec = {4, 1, 3, 2};
+std::sort(vec.begin(), vec.end(), [](int a, int b) { return a > b; });
+// vec is now {4, 3, 2, 1}
+```
+
+---
+
+### 7. **Storing Lambdas**
+Lambdas can be stored in:
+- **`std::function`**: A type-erased wrapper for callable objects.
+- **`auto`**: Preferred for simplicity, as lambdas have unique types.
+
+Example with `std::function`:
+```cpp
+#include <functional>
+std::function<int(int, int)> func = [](int x, int y) { return x + y; };
+std::cout << func(5, 3); // Outputs: 8
+```
+
+**Note**: Using `std::function` incurs a small overhead compared to `auto`.
+
+---
+
+### 8. **Lambda as a Closure**
+A lambda is a closure because it can capture variables from its enclosing scope. The captured variables are stored in the lambda object, either by value (copy) or by reference.
+
+Example:
+```cpp
+int x = 5;
+auto lambda = [&x]() { x += 10; };
+lambda();
+std::cout << x; // Outputs: 15 (x modified via reference)
+```
+
+---
+
+### 9. **C++14 and Beyond**
+- **Generic Lambdas** (C++14): Use `auto` in the parameter list to allow any type.
+  ```cpp
+  auto lambda = [](auto x, auto y) { return x + y; };
+  std::cout << lambda(3, 4);     // Outputs: 7 (int)
+  std::cout << lambda(3.5, 4.2); // Outputs: 7.7 (double)
+  ```
+
+- **Capture with Initializers** (C++14): Initialize captured variables.
+  ```cpp
+  int x = 10;
+  auto lambda = [y = x + 5]() { return y; };
+  std::cout << lambda(); // Outputs: 15
+  ```
+
+- **constexpr Lambdas** (C++17): Lambdas can be evaluated at compile-time.
+  ```cpp
+  constexpr auto lambda = [](int x) { return x * 2; };
+  static_assert(lambda(5) == 10);
+  ```
+
+- **Capturing `*this` by Copy** (C++17):
+  ```cpp
+  struct MyClass {
+      int x = 10;
+      auto get_lambda() {
+          return [*this]() { return x; }; // Copy of *this
+      }
+  };
+  ```
+
+- **Template Lambdas** (C++20): Explicit template parameters for lambdas.
+  ```cpp
+  auto lambda = []<typename T>(T x) { return x * 2; };
+  std::cout << lambda(5);   // Outputs: 10
+  std::cout << lambda(3.14); // Outputs: 6.28
+  ```
+
+---
+
+### 10. **Common Use Cases**
+- **Short-lived Functions**: Avoid defining a named function for simple tasks.
+- **Custom Comparators**: For `std::sort`, `std::priority_queue`, etc.
+- **Asynchronous Programming**: Pass lambdas to `std::async` or `std::thread`.
+- **Event Handling**: Define behavior inline for GUI or event-driven systems.
+
+Example with `std::async`:
+```cpp
+#include <future>
+auto future = std::async(std::launch::async, [](int x) { return x * x; }, 5);
+std::cout << future.get(); // Outputs: 25
+```
+
+---
+
+### 11. **Performance Considerations**
+- Lambdas are typically inlined by the compiler, making them as efficient as regular functions.
+- Capturing by reference is faster than by value but riskier due to lifetime issues.
+- `std::function` adds overhead due to type erasure; prefer `auto` for storage when possible.
+
+---
+
+### 12. **Gotchas and Best Practices**
+- **Avoid Dangling References**: Capturing by reference can lead to undefined behavior if the referenced object is destroyed.
+  ```cpp
+  auto make_lambda() {
+      int x = 10;
+      return [&x]() { return x; }; // Dangling reference!
+  }
+  ```
+- **Use `auto` for Simplicity**: Let the compiler deduce the lambda’s type.
+- **Minimize Captures**: Capture only what’s necessary to reduce memory usage and improve readability.
+- **Be Explicit with Return Types**: When the return type isn’t obvious, specify it to avoid surprises.
+- **Use `noexcept` When Possible**: Improves optimization and clarity.
+
+---
+
+### 13. **Comparison with Other Languages**
+- **Python**: C++ lambdas are more rigid due to explicit capture clauses, unlike Python’s implicit variable capture.
+- **JavaScript**: C++ lambdas are not closures in the same dynamic sense but are more performant due to static typing.
+- **Java**: Similar to Java’s lambda expressions, but C++ offers more control over captures.
+
+---
+
+### 14. **Debugging Lambdas**
+- Lambdas have unique, compiler-generated types, which can make debugging tricky.
+- Use `std::function` or named functors if you need to inspect types.
+- Tools like `typeid` or `decltype` can help identify lambda types:
+  ```cpp
+  auto lambda = [](){};
+  std::cout << typeid(lambda).name(); // Compiler-dependent output
+  ```
+
+---
+
+### 15. **Example: Practical Use**
+Sorting a vector of structs by a custom field:
+```cpp
+struct Person {
+    std::string name;
+    int age;
+};
+std::vector<Person> people = {{"Alice", 30}, {"Bob", 25}, {"Charlie", 35}};
+std::sort(people.begin(), people.end(), 
+    [](const Person& a, const Person& b) { return a.age < b.age; });
+// people sorted by age: Bob (25), Alice (30), Charlie (35)
+```
+
+---
+
+If you have specific questions or need examples tailored to a use case, let me know!
+
+### What Are Precompiled Headers?
+
+Precompiled headers (PCH) are a compiler optimization technique used in C and C++ (and sometimes other languages) to speed up the compilation process. In large projects, source files often include the same set of header files (like standard library headers or project-wide includes) that rarely change. Normally, the compiler must parse, preprocess, and compile these headers for every source file, which can be time-consuming. PCH addresses this by precompiling a snapshot of these headers into a binary format once, then reusing that snapshot in subsequent compilations. This snapshot includes the parsed abstract syntax tree (AST), macro definitions, and other state from the headers, allowing the compiler to skip redundant work.
+
+The concept originated in compilers like Microsoft's Visual C++ (MSVC) and was later adopted by GCC, Clang, and others. PCH files typically have extensions like `.pch` (MSVC/Clang), `.gch` (GCC), or similar. They are not portable across machines or compiler versions due to containing environment-specific details like memory layouts or paths.
+
+### Benefits and Drawbacks
+
+#### Benefits
+- **Reduced Compilation Time**: PCH can significantly cut build times, especially in projects with heavy header inclusion (e.g., including many STL headers like `<vector>`, `<string>`, etc.). For instance, if a project has hundreds of source files all including the same large headers, PCH avoids reprocessing them each time.
+- **Efficiency in Large Projects**: Ideal for codebases with stable, infrequently changing headers (e.g., external libraries or system includes). The more source files share the same PCH, the greater the speedup, as disk space and I/O are minimized through sharing.
+- **Ease in Modern Build Systems**: Tools like CMake automate PCH management, making it simpler to integrate without manual tweaks.
+
+#### Drawbacks
+- **Bloat and Overhead**: It's easy to include too many headers in a PCH, making the file large (often much bigger than the source headers). This increases disk usage and can slow down distributed build systems where files need to be transferred.
+- **Recompilation on Changes**: If a header in the PCH changes, the entire PCH must be regenerated, potentially forcing a full rebuild of all dependent source files. This can negate benefits in active development where headers evolve frequently.
+- **Maintenance Burden**: Requires careful management to avoid bugs, such as mismatched macros or compiler options between PCH creation and usage. Poor setup can lead to subtle errors or inconsistent builds.
+- **Limited Portability and Compatibility**: PCH files are tied to specific compiler versions, options, and environments. They can't be shared across different machines easily, and changing compiler flags (e.g., debug vs. release) may require multiple PCH variants.
+- **No Benefit for Small Projects**: In smaller codebases or those with minimal header overlap, PCH adds complexity without speedup. It can even harm readability by encouraging "kitchen sink" includes (e.g., one giant header file).
+- **Tooling Issues**: Some IDEs or tools (e.g., clangd for code completion) may not handle PCH well, leading to false errors or incomplete analysis.
+
+Overall, PCH is most valuable for build-time optimization in mature, stable projects but requires discipline to avoid pitfalls.
+
+### How to Set Up, Use, and Manage Precompiled Headers
+
+Setup and usage vary by compiler, as each has its own syntax and quirks. I'll cover the major ones: MSVC, GCC, and Clang. In practice, use a build system like CMake to abstract these differences. Always ensure headers have include guards (`#ifndef`/`#define`/`#endif`) to prevent multiple inclusion issues.
+
+#### In MSVC (Microsoft Visual C++)
+MSVC uses `.pch` files and integrates well with Visual Studio.
+
+**Setup (Creating a PCH):**
+1. Create a header file (e.g., `pch.h`) that includes all stable headers (e.g., `#include <vector>`, `#include <string>`, project-specific ones).
+2. In your source files, include this at the top: `#include "pch.h"`.
+3. Use the `/Yc` compiler option to create the PCH. For example, compile a source file that includes `pch.h`:
+   ```
+   cl /Yc"pch.h" /Fp"myproject.pch" pch.cpp
+   ```
+   - `/Yc<filename>`: Compiles up to and including the specified file (e.g., `pch.h`) and saves the state in a PCH.
+   - `/Fp<path>`: Specifies the PCH file name/path (optional; defaults to `vcx0.pch` where `x` is the MSVC version).
+4. In Visual Studio:
+   - Right-click the project > Properties > C/C++ > Precompiled Headers.
+   - Set "Precompiled Header" to "Create (/Yc)".
+   - Set "Precompiled Header File" to `pch.h`.
+   - For the output, set "Precompiled Header Output File" if needed.
+
+**Usage:**
+1. For other source files, use `/Yu` to load the PCH:
+   ```
+   cl /Yu"pch.h" /Fp"myproject.pch" main.cpp
+   ```
+   - `/Yu<filename>`: Uses the PCH instead of recompiling up to the specified file.
+2. In Visual Studio, set "Precompiled Header" to "Use (/Yu)" for the project or individual files.
+3. Only one PCH per source file, but a project can have multiple PCHs for different modules.
+
+**Best Practices and Caveats:**
+- Use for stable code only; exclude frequently changing headers.
+- Ensure consistent compiler options (e.g., `/D` for macros, `/Zi` for debug info) between creation and use—mismatches trigger warnings.
+- PCH ignores preprocessor directives after creation; environment must match.
+- Use `#pragma hdrstop` to control where precompilation stops (e.g., include source code in PCH).
+- Caveats: Not compatible with `/E` or `/EP` (preprocess only). Debug info must align, or symbols may be unavailable.
+
+#### In GCC
+GCC uses `.gch` files and automatic detection.
+
+**Setup (Creating a PCH):**
+1. Create a header (e.g., `all.h`) including stable headers.
+2. Compile it:
+   ```
+   g++ -x c++-header all.h -o all.h.gch
+   ```
+   - `-x <language>-header`: Specifies it's a header (e.g., `c-header` for C, `c++-header` for C++).
+   - Output is `.gch` by default.
+
+**Usage:**
+1. Include normally: `#include "all.h"`. GCC searches for `all.h.gch` in include paths before `all.h`. If found and valid, it's used.
+2. Ensure the `.gch` directory is in the search path via `-I<path>`.
+3. Alternative: Use `-include all.h` to force inclusion (useful for legacy projects).
+4. For variants (e.g., debug/release), create a directory like `all.h.gch/` and put multiple `.gch` files inside.
+
+**Best Practices and Caveats:**
+- Use `make` or similar to rebuild PCH on header changes.
+- Options like `-D`, `-g`, `-O` must mostly match between creation and use (some like `-fvisibility` are safe to change).
+- Only one PCH per compilation; must be the first include.
+- Caveats: Language must match (no C PCH in C++). Disable ASLR for consistent files. Can't include after non-preprocessor tokens.
+
+#### In Clang
+Clang supports both GCC-style (`.pch` or `.gch`) and MSVC-style (`/Yc`, `/Yu` for compatibility).
+
+**Setup (Creating a PCH):**
+- GCC-style:
+  ```
+  clang++ -x c++-header all.h -o all.h.pch
+  ```
+- MSVC-style (Windows):
+  ```
+  clang-cl /Yc"all.h" /Fp"all.pch" all.cpp
+  ```
+- For relocatable PCH (portable across installs): Use `--relocatable-pch` and mimic install paths with `-isysroot`.
+
+**Usage:**
+- GCC-style: Use `-include-pch all.h.pch`.
+- MSVC-style: `/Yu"all.h" /Fp"all.pch"`.
+- Clang doesn't auto-detect like GCC; explicitly use `-include-pch`.
+
+**Best Practices and Caveats:**
+- Explicit inclusion avoids surprises.
+- Use for large system headers (e.g., macOS).
+- Caveats: No auto-use for direct includes; must specify. Relocatable PCH needs careful path setup. Disable with `-ignore-pch` if issues arise.
+
+#### In Build Systems (e.g., CMake)
+CMake (3.16+) simplifies PCH across compilers with `target_precompile_headers`.
+
+**Setup and Usage:**
+1. In `CMakeLists.txt`:
+   ```
+   cmake_minimum_required(VERSION 3.16)
+   project(MyProject)
+   add_executable(myexe main.cpp other.cpp)
+   target_precompile_headers(myexe PRIVATE pch.h)  # Or PUBLIC/INTERFACE for sharing
+   ```
+   - `PRIVATE`: PCH local to target.
+   - `PUBLIC/INTERFACE`: Shares with dependents (e.g., via interface library for common PCH).
+2. In `pch.h`: Include stable headers.
+3. In sources: `#include "pch.h"` (CMake handles compiler flags).
+4. For sharing: Create an interface library:
+   ```
+   add_library(pch_interface INTERFACE)
+   target_precompile_headers(pch_interface INTERFACE pch.h)
+   target_link_libraries(myexe PRIVATE pch_interface)
+   ```
+
+**Best Practices and Caveats:**
+- Only precompile external/stable libs; avoid project headers that change.
+- Use with Qt? Similar, but check Qt docs for integration.
+- Caveats: May not work with all tools (e.g., clangd). Test build times before/after.
+
+### Everything In Between: Workflow, Tips, and Troubleshooting
+- **Workflow**: Identify stable headers → Create PCH header → Build PCH → Include in sources → Measure build times (e.g., via `time make`).
+- **Tips**: Start small; profile with tools like `ninja -t graph`. Use multiple PCH for modules. Version control: Ignore PCH files in `.gitignore`.
+- **Troubleshooting**: Mismatches? Check options/macros. Slow? Trim bloat. Errors? Rebuild PCH. For distributed builds, generate PCH locally or use caching.
+- **Alternatives**: Modules (C++20+) may replace PCH long-term, as they avoid header reprocessing natively.
+
+This covers the full spectrum—adapt based on your compiler and project scale.
