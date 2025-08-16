@@ -532,9 +532,15 @@ void WindowSDL::INodeOptions() {
     if (ImGui::DragFloat3("Translation", glm::value_ptr(SceneNode::selectedNode->modalPos), 0.1f));
     glm::vec3 scale = SceneNode::selectedNode->modalScale;
     static float uni_scale = 1.0f;
+    // If we want, but I thought it might not be worth it idk.
+    // float uni_scale = (SceneNode::selectedNode->modalScale.x > SceneNode::selectedNode->modalScale.y)     ?
+    //                     ((SceneNode::selectedNode->modalScale.x > SceneNode::selectedNode->modalScale.z)  ?
+    //                         SceneNode::selectedNode->modalScale.x: SceneNode::selectedNode->modalScale.z)
+    //                     :((SceneNode::selectedNode->modalScale.y > SceneNode::selectedNode->modalScale.z) ?
+    //                         SceneNode::selectedNode->modalScale.y: SceneNode::selectedNode->modalScale.z);
     if (ImGui::SliderFloat("Uniform Scale", &uni_scale, 0.00001f, 3.0f, "%.5f", ImGuiSliderFlags_Logarithmic))
-        SceneNode::selectedNode->RecursiveScale(uni_scale / SceneNode::selectedNode->modalScale);
-    if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.01f, 0.01f, FLT_MAX, "%.2f"))
+        SceneNode::selectedNode->RecursiveScale(uni_scale);
+    if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.0001f, 0.0001f, 5, "%.5f"))
         SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->modalScale);
     glm::vec3 angles = glm::eulerAngles(SceneNode::selectedNode->modalOrientation);
     if (ImGui::SliderAngle("Yaw", &angles.y, -90.f, 90.f, "%.2f°"))

@@ -148,7 +148,12 @@ void SceneNode::Scale(glm::vec3 scale){
     modalScale *= scale;
 }
 void SceneNode::Scale(float uniform_scale){
-    modalScale *= uniform_scale;
+    float curr_rel_scale = (modalScale.x > modalScale.y)?
+                        ((modalScale.x > modalScale.z)  ?
+                            modalScale.x: modalScale.z)
+                        :((modalScale.y > modalScale.z) ?
+                            modalScale.y: modalScale.z);
+    modalScale *= (uniform_scale  / curr_rel_scale);
 }
 void SceneNode::RecursiveScale(glm::vec3 scale){
     Scale(scale);
