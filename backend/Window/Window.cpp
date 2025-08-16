@@ -509,7 +509,7 @@ void WindowSDL::INodeOptions() {
                     // Remove from old parent and rearrange
                     draggedNode->parentNode->children[draggedNode->id] = nullptr;
                     draggedNode->parentNode->childrenCount--;
-                    CompactArray(draggedNode->parentNode->children, draggedNode->parentNode->childrenCount);
+                    uCompactArray(draggedNode->parentNode->children, draggedNode->parentNode->childrenCount);
                     }
                     // Add to new parent
                     node->AddChild(draggedNode);
@@ -544,7 +544,7 @@ void WindowSDL::INodeOptions() {
     if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.0001f, 0.0001f, 5, "%.5f"))
         SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->modalScale);
     glm::vec3 angles = glm::eulerAngles(SceneNode::selectedNode->modalOrientation);
-    if (ImGui::SliderAngle("Yaw", &angles.y, -90.9f, 89.9f, "%.2f°"))
+    if (ImGui::SliderAngle("Yaw", &angles.y, -89.0f, 89.0f, "%.2f°"))
         SceneNode::selectedNode->modalOrientation = glm::quat(angles);
     if (ImGui::SliderAngle("Pitch", &angles.x, -179.0f, 180.f, "%.2f°"))
         SceneNode::selectedNode->modalOrientation = glm::quat(angles);
@@ -565,11 +565,6 @@ void WindowSDL::INodeOptions() {
     //     ImGui::SetTooltip("Resets scale and transform to identity.");
     ImGui::Separator();
     // // Appearance
-    // if (ImGui::CollapsingHeader("Appearance")) {
-    //     glm::vec3 color = SceneNode::selectedNode->color;
-    //     if (ImGui::ColorEdit3("Color", glm::value_ptr(color))) {
-    //         SceneNode::selectedNode->SetColor(color);
-    //     }
     //     // Mesh Assignment
     //     static int selectedMeshIdx = 0;
     //     std::vector<std::string> meshNames;
@@ -594,7 +589,6 @@ void WindowSDL::INodeOptions() {
     //         }
     //         ImGui::EndCombo();
     //     }
-    // }
 
     // Node Management
     ImGui::Separator();
@@ -616,10 +610,10 @@ void WindowSDL::INodeOptions() {
     }
     ImGui::InputText("Child Name", childLabel, IM_ARRAYSIZE(childLabel));
     if (ImGui::Button("Add Child", ImVec2(40, 20)) && (SceneNode::selectedNode->childrenCount < MAX_CHILDREN_COUNT)) {
-        for (int i = 0; i < SceneNode::selectedNode->childrenCount; ++i)
-            if (*childLabel == *SceneNode::selectedNode->label)
-                break;
-                // Sthing to the log
+        // for (int i = 0; i < SceneNode::selectedNode->childrenCount; ++i)
+        //     if (*childLabel == *SceneNode::selectedNode->label)
+        //         break;
+        //         // Something to the log, if we name it the same as any other sister label
         SceneNode* child = new SceneNode(childLabel, nullptr, SceneNode::selectedNode);
         SceneNode::selectedNode = child;
     }
@@ -627,7 +621,7 @@ void WindowSDL::INodeOptions() {
         // std::cout << SceneNode::selectedNode->id << std::endl;
         SceneNode::selectedNode->parentNode->children[SceneNode::selectedNode->id] = nullptr;// Assuming no deleting root(to be)
         SceneNode::selectedNode->parentNode->childrenCount--;
-        CompactArray(SceneNode::selectedNode->parentNode->children, MAX_CHILDREN_COUNT);
+        uCompactArray(SceneNode::selectedNode->parentNode->children, MAX_CHILDREN_COUNT);
         // std::cout << SceneNode::selectedNode->parentNode->childrenCount << std::endl;
         // for (int i = 0; i < SceneNode::selectedNode->parentNode->childrenCount; ++i) if(SceneNode::selectedNode->parentNode->children[i]->label) std::cout << SceneNode::selectedNode->parentNode->children[i] << std::endl;
         delete SceneNode::selectedNode;
@@ -896,24 +890,6 @@ void WindowSDL::IGraph(){
 //         // drawCalls[frameIndex % BUFFER_SIZE] = static_cast<float>(drawCallCount);
 //         // vertexCounts[frameIndex % BUFFER_SIZE] = static_cast<float>(vertexCount);
 
-//         // Camera position and speed
-//         // static float lastCamPosX = 0.0f, lastCamPosY = 0.0f, lastCamPosZ = 0.0f;
-//         // static float camSpeed[100] = {0};
-//         // if (camera) {
-//         //     camPosX[frameIndex % BUFFER_SIZE] = camera->CamPos.x;
-//         //     camPosY[frameIndex % BUFFER_SIZE] = camera->CamPos.y;
-//         //     camPosZ[frameIndex % BUFFER_SIZE] = camera->CamPos.z;
-//         //     // Calculate speed (distance per second)
-//         //     float dx = camera->CamPos.x - lastCamPosX;
-//         //     float dy = camera->CamPos.y - lastCamPosY;
-//         //     float dz = camera->CamPos.z - lastCamPosZ;
-//         //     camSpeed[frameIndex % BUFFER_SIZE] = sqrt(dx * dx + dy * dy + dz * dz) / ImGui::GetIO().DeltaTime;
-//         //     lastCamPosX = camera->CamPos.x;
-//         //     lastCamPosY = camera->CamPos.y;
-//         //     lastCamPosZ = camera->CamPos.z;
-//         // }
-
-//         // frameIndex++;
 //     }
 
 //     // Performance alert

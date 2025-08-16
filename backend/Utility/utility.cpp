@@ -1,6 +1,6 @@
 #include "utility.h"
 
-glm::vec3 QuaternionToEuler(const glm::quat& q) {
+glm::vec3 uQuaternionToEuler(const glm::quat& q) {
     float sinr_cosp = 2.0f * (q.w * q.x + q.y * q.z);
     float cosr_cosp = 1.0f - 2.0f * (q.x * q.x + q.y * q.y);
     float roll = atan2(sinr_cosp, cosr_cosp);
