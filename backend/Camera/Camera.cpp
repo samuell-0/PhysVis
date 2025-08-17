@@ -107,8 +107,10 @@ void Camera::ProcessEvent(const SDL_Event& event) {
     }
 
     if (orientationChanged) {
+        orientation = glm::normalize(orientation);
         UpdateOrientationVectors();
-        orientation = glm::normalize(orientation); // Ensure quaternion remains normalized
+        _updateTransform();
+        
     }
 }
 

@@ -59,18 +59,18 @@ float vertices[] = {
 
 int main() {
 
-    WindowSDL win = WindowSDL(false);
+    WindowSDL win = WindowSDL();
     
     Mesh* cube = new Mesh("cube", vertices, 8, 36);
     cube->Pointer(3);
     cube->Pointer(3);
     cube->Pointer(2);
-    Mesh* jet = LoadOBJ("Model/10716_JetFighter_v2.obj");
+    // Mesh* jet = LoadOBJ("Model/10716_JetFighter_v2.obj");
 
     SceneNode* root = SceneNode::CreateRootNode(win.GetWidth(), win.GetHeight());
-    SceneNode* Jet = new SceneNode("jet", jet);
+    // SceneNode* Jet = new SceneNode("jet", jet);
     SceneNode* Cube = new SceneNode("cube", cube);
-
+    SceneNode* Cube2 = new SceneNode("cube2", cube);
     Camera* camera = new Camera(win);
 
     bool quit = false;

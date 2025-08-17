@@ -167,7 +167,7 @@ void SceneNode::Translate(glm::vec3 translation){
     modalPos += translation;
 }
 void SceneNode::Rotate(float angle, glm::vec3 axis){
-    // modalOrientation = glm::angleAxis(angle, axis) * modalOrientation;
+    modalOrientation = glm::angleAxis(angle, axis) * modalOrientation;
 }
 glm::vec3 SceneNode::GetEncodedColor() const{
     float r, g, b;

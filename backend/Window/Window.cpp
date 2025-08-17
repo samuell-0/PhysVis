@@ -189,6 +189,26 @@ void WindowSDL::ISceneInfo() const {
         }
     }
     ImGui::Separator();
+    static bool animate = false;
+    ImGui::Checkbox("inspect", &animate);
+    if (animate){
+        float d_teta = deltaTime;
+        glm::vec3 target_pos = SceneNode::selectedNode->modalPos;
+        glm::vec3 relative_camPos = camera->CamPos - target_pos;
+        glm::mat4 rot = glm::rotate(
+            glm::rotate(
+                glm::rotate(glm::mat4(1.0f), d_teta, glm::vec3(0, 1, 0)),
+                        d_teta, glm::vec3(0, 0, 1)),
+                        d_teta, glm::vec3(1, 0, 0));
+
+        glm::vec3 rotated = glm::vec3(rot * glm::vec4(relative_camPos, 1.0f));
+        camera->CamPos = rotated + relative_camPos;
+        camera->orientation = glm::normalize(glm::quat(rot) * camera->orientation);
+        camera->UpdateOrientationVectors();
+        camera->_updateTransform();
+        
+    }
+    ImGui::Separator();
     ImGui::Text("Selected Node: %s", SceneNode::selectedNode ? SceneNode::selectedNode->label : "None");
     
     static ImVec4 light_color = ImVec4(0, 0, 0, 1);
@@ -251,26 +271,24 @@ void WindowSDL::ICameraOptions() {
     if (ImGui::DragFloat3("Position", glm::value_ptr(pos), 0.1f, -100.0f, 100.0f)); // glm::value_ptr is from #include <glm/gtc/type_ptr.hpp>
 
     glm::vec3 angles = glm::eulerAngles(camera->orientation);
-    if (ImGui::SliderAngle("Yaw", &angles.y, -179.99f, 180.f, "%.2f°")){
+    if (ImGui::SliderAngle("Yaw", &angles.y,  -89.0f, 89.0f, "%.2f°")){
         camera->orientation = glm::quat(angles);
         camera->UpdateOrientationVectors();
         camera->_updateTransform();
     }
-    if (ImGui::SliderAngle("Pitch", &angles.x, -179.99f, 180.f, "%.2f°")){
+    if (ImGui::SliderAngle("Pitch", &angles.x, -179.0f, 180.f, "%.2f°")){
         camera->orientation = glm::quat(angles);
         camera->UpdateOrientationVectors();
         camera->_updateTransform();
     }
-    if (ImGui::SliderAngle("Roll", &angles.z, -179.99f, 180.f, "%.2f°")){
+    if (ImGui::SliderAngle("Roll", &angles.z, -179.0f, 180.f, "%.2f°")){
         camera->orientation = glm::quat(angles);
         camera->UpdateOrientationVectors();
         camera->_updateTransform();
     }
-    // if (ImGui::DragFloat3("Angles", glm::value_ptr(angles), 1.0f, -180.0f, 180.0f, "%.2f°")){
-    //     camera->orientation = glm::quat(glm::radians(angles));
-    //     camera->UpdateOrientationVectors();
-    //     camera->_updateTransform();
-    // }
+
+    ImGui::Separator();
+
     ImGui::Separator();
     // Advanced Projection Options
     static float nearPlane = 0.1f;
@@ -530,7 +548,7 @@ void WindowSDL::INodeOptions() {
     if (ImGui::Checkbox("Show", &SceneNode::selectedNode->show)) SceneNode::selectedNode->_ChangeSelectedState(SceneNode::selectedNode->show);
     ImGui::Separator();
     // Transform Controls
-    if (ImGui::DragFloat3("Translation", glm::value_ptr(SceneNode::selectedNode->modalPos), 0.1f));
+    if (ImGui::DragFloat3("Translation", glm::value_ptr(SceneNode::selectedNode->modalPos), 0.01f, -FLT_MAX, FLT_MAX, "%.3f"));
     glm::vec3 scale = SceneNode::selectedNode->modalScale;
     static float uni_scale = 1.0f;
     // If we want, but I thought it might not be worth it idk.
@@ -550,15 +568,13 @@ void WindowSDL::INodeOptions() {
         SceneNode::selectedNode->modalOrientation = glm::quat(angles);
     if (ImGui::SliderAngle("Roll", &angles.z, -179.0f, 180.f, "%.2f°"))
         SceneNode::selectedNode->modalOrientation = glm::quat(angles);
-    // if (ImGui::DragFloat3("Angles", glm::value_ptr(angles), 0.01f, -3.14f, 3.14f, "%.2f°"))
-    //     SceneNode::selectedNode->modalOrientation = glm::quat(angles);
     if (SceneNode::selectedNode->mesh){
         glm::vec3 color = SceneNode::selectedNode->color;
         if (ImGui::ColorEdit3("Color", glm::value_ptr(color)))
             SceneNode::selectedNode->color = color;
     }
     if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
-        SceneNode::selectedNode->modalScale = glm::vec3(1.0f);
+        SceneNode::selectedNode->modalPos = glm::vec3(0);
         SceneNode::selectedNode->modalOrientation = glm::quat();
     }
     // if (ImGui::IsItemHovered())
@@ -609,7 +625,7 @@ void WindowSDL::INodeOptions() {
         }
     }
     ImGui::InputText("Child Name", childLabel, IM_ARRAYSIZE(childLabel));
-    if (ImGui::Button("Add Child", ImVec2(40, 20)) && (SceneNode::selectedNode->childrenCount < MAX_CHILDREN_COUNT)) {
+    if (ImGui::Button("Add Child") && (SceneNode::selectedNode->childrenCount < MAX_CHILDREN_COUNT)) {
         // for (int i = 0; i < SceneNode::selectedNode->childrenCount; ++i)
         //     if (*childLabel == *SceneNode::selectedNode->label)
         //         break;
@@ -617,7 +633,8 @@ void WindowSDL::INodeOptions() {
         SceneNode* child = new SceneNode(childLabel, nullptr, SceneNode::selectedNode);
         SceneNode::selectedNode = child;
     }
-    if (ImGui::Button("Delete Node", ImVec2(40, 20)) && SceneNode::selectedNode != SceneNode::root) {
+    ImGui::SameLine();
+    if (ImGui::Button("Delete Node") && SceneNode::selectedNode != SceneNode::root) {
         // std::cout << SceneNode::selectedNode->id << std::endl;
         SceneNode::selectedNode->parentNode->children[SceneNode::selectedNode->id] = nullptr;// Assuming no deleting root(to be)
         SceneNode::selectedNode->parentNode->childrenCount--;
@@ -626,9 +643,7 @@ void WindowSDL::INodeOptions() {
         // for (int i = 0; i < SceneNode::selectedNode->parentNode->childrenCount; ++i) if(SceneNode::selectedNode->parentNode->children[i]->label) std::cout << SceneNode::selectedNode->parentNode->children[i] << std::endl;
         delete SceneNode::selectedNode;
         SceneNode::selectedNode = SceneNode::root;
-
     }
-    
 
     // // Prototype: Node Animation
     // if (ImGui::CollapsingHeader("Node Animation (Prototype)")) {

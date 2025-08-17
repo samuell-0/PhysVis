@@ -54,7 +54,7 @@ Mesh::Mesh(const char* name, const float* vertices, const int* indices, int coun
 }
 Mesh::Mesh(const char* name, const float* vertices, int count_of_each_vertex_, 
            int posCount)
-    : meshName(name), index(0), place(0), positionsCount(posCount), _indexEnum(0) {
+    : meshName(name), index(0), place(0), positionsCount(posCount), _indexEnum(0), indicesCount(0) {
     stride = count_of_each_vertex_ * sizeof(float);
 
     glGenBuffers(1, &VBO);
