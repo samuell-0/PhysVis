@@ -180,9 +180,9 @@ void WindowSDL::ISceneInfo() const {
         ImGui::Text("Children: %d", SceneNode::selectedNode->childrenCount);
         ImGui::Text("Has Mesh: %s", SceneNode::selectedNode->mesh ? "Yes" : "No");
         ImGui::Text("Scale: %.2f, %.2f, %.2f", 
-                    SceneNode::selectedNode->modalScale.x, 
-                    SceneNode::selectedNode->modalScale.y, 
-                    SceneNode::selectedNode->modalScale.z);
+                    SceneNode::selectedNode->localScale.x, 
+                    SceneNode::selectedNode->localScale.y, 
+                    SceneNode::selectedNode->localScale.z);
         if (SceneNode::selectedNode->mesh) {
             ImGui::Text("Mesh Vertices: %d", SceneNode::selectedNode->mesh->positionsCount);
             ImGui::Text("Mesh Indices: %d", SceneNode::selectedNode->mesh->indicesCount);
@@ -192,8 +192,8 @@ void WindowSDL::ISceneInfo() const {
     static bool animate = false;
     ImGui::Checkbox("inspect", &animate);
     if (animate){
-        float d_teta = deltaTime;
-        glm::vec3 target_pos = SceneNode::selectedNode->modalPos;
+        float d_teta = 0.01;
+        glm::vec3 target_pos = SceneNode::selectedNode->localPos;
         glm::vec3 relative_camPos = camera->CamPos - target_pos;
         glm::mat4 rot = glm::rotate(
             glm::rotate(
@@ -202,7 +202,7 @@ void WindowSDL::ISceneInfo() const {
                         d_teta, glm::vec3(1, 0, 0));
 
         glm::vec3 rotated = glm::vec3(rot * glm::vec4(relative_camPos, 1.0f));
-        camera->CamPos = rotated + relative_camPos;
+        camera->CamPos = rotated + target_pos;
         camera->orientation = glm::normalize(glm::quat(rot) * camera->orientation);
         camera->UpdateOrientationVectors();
         camera->_updateTransform();
@@ -426,7 +426,7 @@ void WindowSDL::MeshOptions(){
     //         // Apply transform to all nodes using this mesh
     //         auto applyTransform = [selectedMesh, scale, translation, rotation](SceneNode* node, auto& applyTransformRef) -> void {
     //             if (node->mesh == selectedMesh) {
-    //                 node->Scale(scale / node->modalScale);
+    //                 node->Scale(scale / node->localScale);
     //                 node->Translate(translation);
     //                 node->Rotate(rotation.x, glm::vec3(0, 1, 0));
     //                 node->Rotate(rotation.y, glm::vec3(1, 0, 0));
@@ -547,35 +547,43 @@ void WindowSDL::INodeOptions() {
     static bool _show = true;
     if (ImGui::Checkbox("Show", &SceneNode::selectedNode->show)) SceneNode::selectedNode->_ChangeSelectedState(SceneNode::selectedNode->show);
     ImGui::Separator();
-    // Transform Controls
-    if (ImGui::DragFloat3("Translation", glm::value_ptr(SceneNode::selectedNode->modalPos), 0.01f, -FLT_MAX, FLT_MAX, "%.3f"));
-    glm::vec3 scale = SceneNode::selectedNode->modalScale;
+    // Might want to translate in the world space instead since doing it in the local space will be weird
+    glm::vec3 worldPos = (SceneNode::selectedNode->parentNode) ? 
+                            SceneNode::selectedNode->parentNode->GetTransform() * glm::vec4(SceneNode::selectedNode->localPos, 1.0f):
+                            SceneNode::selectedNode->localPos;
+    if (ImGui::DragFloat3("Translation", glm::value_ptr(worldPos), 0.01f, -FLT_MAX, FLT_MAX, "%.3f")){
+        if (SceneNode::selectedNode->parentNode)
+        SceneNode::selectedNode->localPos = glm::vec3(glm::inverse(SceneNode::selectedNode->parentNode->GetTransform()) * glm::vec4(worldPos, 1.0f));
+        else
+        SceneNode::selectedNode->localPos = worldPos;
+    }
+    glm::vec3 scale = SceneNode::selectedNode->localScale;
     static float uni_scale = 1.0f;
     // If we want, but I thought it might not be worth it idk.
-    // float uni_scale = (SceneNode::selectedNode->modalScale.x > SceneNode::selectedNode->modalScale.y)     ?
-    //                     ((SceneNode::selectedNode->modalScale.x > SceneNode::selectedNode->modalScale.z)  ?
-    //                         SceneNode::selectedNode->modalScale.x: SceneNode::selectedNode->modalScale.z)
-    //                     :((SceneNode::selectedNode->modalScale.y > SceneNode::selectedNode->modalScale.z) ?
-    //                         SceneNode::selectedNode->modalScale.y: SceneNode::selectedNode->modalScale.z);
+    // float uni_scale = (SceneNode::selectedNode->localScale.x > SceneNode::selectedNode->localScale.y)     ?
+    //                     ((SceneNode::selectedNode->localScale.x > SceneNode::selectedNode->localScale.z)  ?
+    //                         SceneNode::selectedNode->localScale.x: SceneNode::selectedNode->localScale.z)
+    //                     :((SceneNode::selectedNode->localScale.y > SceneNode::selectedNode->localScale.z) ?
+    //                         SceneNode::selectedNode->localScale.y: SceneNode::selectedNode->localScale.z);
     if (ImGui::SliderFloat("Uniform Scale", &uni_scale, 0.00001f, 3.0f, "%.5f", ImGuiSliderFlags_Logarithmic))
         SceneNode::selectedNode->RecursiveScale(uni_scale);
     if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.0001f, 0.0001f, 5, "%.5f"))
-        SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->modalScale);
-    glm::vec3 angles = glm::eulerAngles(SceneNode::selectedNode->modalOrientation);
+        SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->localScale);
+    glm::vec3 angles = glm::eulerAngles(SceneNode::selectedNode->localOrientation);
     if (ImGui::SliderAngle("Yaw", &angles.y, -89.0f, 89.0f, "%.2f°"))
-        SceneNode::selectedNode->modalOrientation = glm::quat(angles);
+        SceneNode::selectedNode->localOrientation = glm::quat(angles);
     if (ImGui::SliderAngle("Pitch", &angles.x, -179.0f, 180.f, "%.2f°"))
-        SceneNode::selectedNode->modalOrientation = glm::quat(angles);
+        SceneNode::selectedNode->localOrientation = glm::quat(angles);
     if (ImGui::SliderAngle("Roll", &angles.z, -179.0f, 180.f, "%.2f°"))
-        SceneNode::selectedNode->modalOrientation = glm::quat(angles);
+        SceneNode::selectedNode->localOrientation = glm::quat(angles);
     if (SceneNode::selectedNode->mesh){
         glm::vec3 color = SceneNode::selectedNode->color;
         if (ImGui::ColorEdit3("Color", glm::value_ptr(color)))
             SceneNode::selectedNode->color = color;
     }
     if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
-        SceneNode::selectedNode->modalPos = glm::vec3(0);
-        SceneNode::selectedNode->modalOrientation = glm::quat();
+        SceneNode::selectedNode->localPos = glm::vec3(0);
+        SceneNode::selectedNode->localOrientation = glm::quat();
     }
     // if (ImGui::IsItemHovered())
     //     ImGui::SetTooltip("Resets scale and transform to identity.");

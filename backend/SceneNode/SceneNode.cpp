@@ -10,14 +10,17 @@ Shader* SceneNode::pickerShader = nullptr;
 SceneNode* SceneNode::root = nullptr;
 SceneNode* SceneNode::selectedNode = nullptr;
 
-SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent, glm::vec3 color_): mesh(mesh_), parentNode(parent), color(color_), childrenCount(0), modalScale(glm::vec3(1, 1, 1)), worldTransform(glm::mat4(1)), modalPos(glm::vec3(0.0f)), show(true) {
+SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent, glm::vec3 color_): mesh(mesh_), parentNode(parent), color(color_), childrenCount(0), localScale(glm::vec3(1, 1, 1)), worldTransform(glm::mat4(1)), localPos(glm::vec3(0.0f)), show(true) {
     for (int i = 0; i < MAX_CHILDREN_COUNT; ++i){
         children[i] = nullptr;
     }
     strncpy(label, label_, 20);
     label[20] = '\0';
-    modalOrientation = glm::quat(1, 0, 0, 0);
-    if(parentNode) parentNode->AddChild(this);
+    localOrientation = glm::quat(1, 0, 0, 0);
+    if(parentNode) {
+        localPos = parentNode->localPos;
+        parentNode->AddChild(this);
+    }
 }
 SceneNode::~SceneNode() {
     // if (parentNode) parentNode->children[id] = nullptr;// can i?
@@ -38,7 +41,7 @@ void SceneNode::Close(){
     delete root;// delete the scene all together
 }
 glm::mat4   SceneNode::GetTransform() const {
-    return glm::translate(glm::mat4_cast(modalOrientation), modalPos);
+    return glm::translate(glm::mat4(1), localPos) * glm::mat4_cast(localOrientation);
 }
 SceneNode* SceneNode::CreateRootNode(int width, int height) {// NOTE: any typical shader becomes relevent only if we have Scences, 
     // Generate and bind a framebuffer Mesh for color picking
@@ -101,7 +104,7 @@ SceneNode* SceneNode::CreateRootNode(int width, int height) {// NOTE: any typica
 void SceneNode::pDraw(glm::vec3 c) const{
     for (int i = 0; i < childrenCount; ++i){
         if (children[i]->mesh) {
-        Shader::shaders[0]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->modalScale));
+        Shader::shaders[0]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->localScale));
         Shader::shaders[0]-> setfloatv3("ObjColor", c);
         children[i] -> mesh -> Draw();
         }
@@ -111,14 +114,14 @@ void SceneNode::pDraw(glm::vec3 c) const{
 void SceneNode::pDraw() const{
     for (int i = 0; i < childrenCount; ++i){
         if (children[i]->mesh) {
-        Shader::shaders[0]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->modalScale));
+        Shader::shaders[0]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->localScale));
         Shader::shaders[0]-> setfloatv3("ObjColor", children[i]->GetEncodedColor());
         children[i] -> mesh -> Draw();
         }
         children[i]->pDraw(children[i]->GetEncodedColor());
     }
     if (mesh){
-        Shader::shaders[0]-> setmat4("Model", glm::scale(worldTransform, modalScale));
+        Shader::shaders[0]-> setmat4("Model", glm::scale(worldTransform, localScale));
         Shader::shaders[0]-> setfloatv3("ObjColor",  glm::vec3(1, 1, 1));
         mesh -> Draw();
     }
@@ -126,7 +129,7 @@ void SceneNode::pDraw() const{
 void SceneNode::_Draw(int shader_index){
     if (shader_index >= 0 && Shader::inUse != shader_index) Shader::Use(shader_index);
     Shader::shaders[Shader::inUse]->setmat4("transform", Camera::transform);
-    Shader::shaders[Shader::inUse]-> setmat4("model", glm::scale(worldTransform, modalScale));
+    Shader::shaders[Shader::inUse]-> setmat4("model", glm::scale(worldTransform, localScale));
     Shader::shaders[Shader::inUse]-> setmat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
     Shader::shaders[Shader::inUse]-> setfloatv3("ObjColor", color);
     if (mesh) mesh                -> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class. UPDATE: I think this is done now.
@@ -145,15 +148,15 @@ void SceneNode::AddChild(SceneNode* child){
     childrenCount++;
 }
 void SceneNode::Scale(glm::vec3 scale){
-    modalScale *= scale;
+    localScale *= scale;
 }
 void SceneNode::Scale(float uniform_scale){
-    float curr_rel_scale = (modalScale.x > modalScale.y)?
-                        ((modalScale.x > modalScale.z)  ?
-                            modalScale.x: modalScale.z)
-                        :((modalScale.y > modalScale.z) ?
-                            modalScale.y: modalScale.z);
-    modalScale *= (uniform_scale  / curr_rel_scale);
+    float curr_rel_scale = (localScale.x > localScale.y)?
+                        ((localScale.x > localScale.z)  ?
+                            localScale.x: localScale.z)
+                        :((localScale.y > localScale.z) ?
+                            localScale.y: localScale.z);
+    localScale *= (uniform_scale  / curr_rel_scale);
 }
 void SceneNode::RecursiveScale(glm::vec3 scale){
     Scale(scale);
@@ -164,10 +167,10 @@ void SceneNode::RecursiveScale(float uniform_scale){
     for (int i = 0; i < childrenCount; ++i) children[i]->RecursiveScale(uniform_scale);
 }
 void SceneNode::Translate(glm::vec3 translation){
-    modalPos += translation;
+    localPos += translation;
 }
 void SceneNode::Rotate(float angle, glm::vec3 axis){
-    modalOrientation = glm::angleAxis(angle, axis) * modalOrientation;
+    localOrientation = glm::angleAxis(angle, axis) * localOrientation;
 }
 glm::vec3 SceneNode::GetEncodedColor() const{
     float r, g, b;

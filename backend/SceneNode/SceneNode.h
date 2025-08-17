@@ -15,9 +15,9 @@ class SceneNode{
         int id;
         bool show;
         Mesh* mesh;
-        glm::vec3 modalScale;
-        glm::quat modalOrientation;
-        glm::vec3 modalPos;
+        glm::vec3 localScale;
+        glm::quat localOrientation;
+        glm::vec3 localPos;
         glm::vec3 color;
         SceneNode* parentNode;
         SceneNode* children[MAX_CHILDREN_COUNT];
