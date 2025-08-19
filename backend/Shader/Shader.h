@@ -2,6 +2,7 @@
 #include <string>
 #include <glm/glm.hpp>
 #define MAX_SHADER_COUNT 5
+#define MAX_LIGHT_COUNT 4
 //should always be created by new
 class Mesh;
 
@@ -10,15 +11,20 @@ class Shader
     private:
         unsigned int vertexshader;
         unsigned int fragmentshader;
-        unsigned int program;
+        
         const char* ShaderCode;
         char InfoLog[512];
         int success;
 
-
         void _use() const;
     public:
-
+        unsigned int program;
+        unsigned int LightPosLocs[MAX_LIGHT_COUNT];
+        unsigned int LightColorLocs[MAX_LIGHT_COUNT];
+        unsigned int LightConstantLocs[MAX_LIGHT_COUNT];
+        unsigned int LightLinearLocs[MAX_LIGHT_COUNT];
+        unsigned int LightQuadraticLocs[MAX_LIGHT_COUNT];
+        unsigned int LightCountLoc;
         static Shader* shaders[MAX_SHADER_COUNT];
         static int shaderCount;
         static int inUse;

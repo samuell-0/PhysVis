@@ -59,7 +59,7 @@ float vertices[] = {
 
 int main() {
 
-    WindowSDL win = WindowSDL();
+    WindowSDL win = WindowSDL(false);
     
     Mesh* cube = new Mesh("cube", vertices, 8, 36);
     cube->Pointer(3);
@@ -70,9 +70,11 @@ int main() {
     SceneNode* root = SceneNode::CreateRootNode(win.GetWidth(), win.GetHeight());
     // SceneNode* Jet = new SceneNode("jet", jet);
     SceneNode* Cube = new SceneNode("cube", cube);
-    SceneNode* Cube2 = new SceneNode("cube2", cube);
+    Cube->Scale(0.2);
     Camera* camera = new Camera(win);
 
+    Shader* defaultShader = new Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
+    Shader::Use(0);
     bool quit = false;
     glClearColor(0.0f, 0.0f, 0.0f, 1.0);
     while (!quit) {

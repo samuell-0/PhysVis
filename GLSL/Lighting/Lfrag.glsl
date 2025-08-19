@@ -15,22 +15,32 @@ uniform float objAlpha = 1.0;
 struct PointLight {
     vec3 lightPos;
     vec3 lightColor;
-    float constant;
-    float linear;
-    float quadratic;
+    float lightConstant;
+    float lightLinear;
+    float lightQuadratic;
 };
 
-#define NR_POINT_LIGHTS 2
-uniform PointLight pointLights[NR_POINT_LIGHTS];
+#define NR_POINT_LIGHTS 4
+uniform PointLight lights[NR_POINT_LIGHTS] = {
+    // Light 1: Warm light, positioned to the front-right
+    { vec3(5.0, 5.0, 5.0), vec3(1.0, 0.8, 0.6), 1.0, 0.09, 0.032 },
+    // Light 2: Cool blue light, positioned to the back-left
+    { vec3(-5.0, 5.0, -5.0), vec3(0.4, 0.6, 1.0), 1.0, 0.14, 0.07 },
+    // Light 3: Soft green light, positioned above
+    { vec3(0.0, 10.0, 0.0), vec3(0.6, 1.0, 0.6), 1.0, 0.22, 0.02 },
+    // Light 4: Dim red light, positioned to the front-left
+    { vec3(-5.0, 2.0, 5.0), vec3(1.0, 0.4, 0.4), 1.0, 0.22, 0.02 }
+};
+
 vec3 CalculatePointLighting(PointLight light, vec3 norm, vec3 viewerRay, vec3 fragPos);
 
 void main() {
     vec3 norm = normalize(Normal);
     vec3 viewerRay = normalize(CamPos - FragPos);
     vec3 result = vec3(0.0);
-
-    result += CalculatePointLighting(pointLights[0], norm, viewerRay, FragPos);
-    result += CalculatePointLighting(pointLights[1], norm, viewerRay, FragPos);
+    for (int i = 0; i < NR_POINT_LIGHTS; ++i) {
+        result += CalculatePointLighting(lights[i], norm, viewerRay, FragPos);
+    }
 
     FragColor = vec4(result, objAlpha); // + texture(utex, TexCoord);
     // FragColor = vec4(ObjColor, 1.0);
@@ -47,7 +57,7 @@ vec3 CalculatePointLighting(PointLight light, vec3 norm, vec3 viewerRay, vec3 fr
     vec3 specular = specularStrength * clamp(light.lightColor, 0.0, 1.0) * clamp(ObjColor, 0.0, 1.0) * pow(max(dot(viewerRay, reflectedRay), 0.0), shininess);
 
     float distance = length(light.lightPos - fragPos);
-    float attenuation = 1.0 / max(0.0001, light.constant + light.linear * distance + light.quadratic * (distance * distance));
+    float attenuation = 1.0 / max(0.0001, light.lightConstant + light.lightLinear * distance + light.lightQuadratic * (distance * distance));
 
     return (ambient + diffuse + specular) * attenuation;
 }

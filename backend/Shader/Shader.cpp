@@ -35,6 +35,23 @@ Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentP
     glDeleteShader(fragmentshader);
 
     check_success();
+    for (int i = 0; i < MAX_LIGHT_COUNT; ++i){
+        char posAdr[32];
+        char colorAdr[32];
+        char constantAdr[32];
+        char linearAdr[32];
+        char quadraticAdr[32];
+        snprintf(posAdr, sizeof(posAdr), "lights[%d].lightPos", i);
+        snprintf(colorAdr, sizeof(colorAdr), "lights[%d].lightColor", i);
+        snprintf(constantAdr, sizeof(constantAdr), "lights[%d].lightConstant", i);
+        snprintf(linearAdr, sizeof(linearAdr), "lights[%d].lightLinear", i);
+        snprintf(quadraticAdr, sizeof(quadraticAdr), "lights[%d].lightQuadratic", i);
+        LightPosLocs[i] = glGetUniformLocation(program, posAdr);
+        LightColorLocs[i] = glGetUniformLocation(program, colorAdr);
+        LightConstantLocs[i] = glGetUniformLocation(program, constantAdr);
+        LightLinearLocs[i] = glGetUniformLocation(program, linearAdr);
+        LightQuadraticLocs[i] = glGetUniformLocation(program, quadraticAdr);
+    }
 
     shaders[shaderCount] = this;
     shaderCount ++;
@@ -45,6 +62,10 @@ Shader::~Shader() {
     glDeleteShader(fragmentshader);
 };
 void Shader::_use() const{
+    if (program == 0) {
+        std::cerr << "Shader program is not initialized." << std::endl;
+        // return;
+    }
     glUseProgram(program);
 
 }
@@ -53,7 +74,7 @@ void Shader::Use(int shaderIndex){
     //     std::cerr << "Shader shaderIndex out of bounds or shader not initialized." << std::endl;
     //     return;
     // }
-    if (inUse == shaderIndex) return; // If the shader is already in use,
+    // if (inUse == shaderIndex) return; // If the shader is already in use,
     shaders[shaderIndex]->_use();
     inUse = shaderIndex;
 }

@@ -81,21 +81,6 @@ SceneNode* SceneNode::CreateRootNode(int width, int height) {// NOTE: any typica
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
     // pickin setup done
-    pickerShader = new Shader("Picker Shader", "/home/saros/Cpp/GLSL/Picking/Pickingvert.glsl", "/home/saros/Cpp/GLSL/Picking/Pickingfrag.glsl");
-
-    Shader* defaultShader = new Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
-    Shader::Use(1);
-    defaultShader->setfloatv3("pointLights[0].lightPos", 0.7f, 0.2f, 2.0f);
-    defaultShader->setfloatv3("pointLights[0].lightColor", 1, 1, 1);
-    defaultShader->setfloat("pointLights[0].constant", 1.0f);
-    defaultShader->setfloat("pointLights[0].linear", 0.027f);
-    defaultShader->setfloat("pointLights[0].quadratic", 0.0028f);
-
-    defaultShader->setfloatv3("pointLights[1].lightPos", 2.3f, -3.3f, -4.0f);
-    defaultShader->setfloatv3("pointLights[1].lightColor", 1, 1, 1);
-    defaultShader->setfloat("pointLights[1].constant", 1.0f);
-    defaultShader->setfloat("pointLights[1].linear", 0.027f);
-    defaultShader->setfloat("pointLights[1].quadratic", 0.0028f);
 
     root = new SceneNode("root", nullptr, nullptr);
     selectedNode = root;
