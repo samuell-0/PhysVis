@@ -805,6 +805,11 @@ void WindowSDL::IOpenglOptions() const {
             Shader::Use(shaderIdx);
         }
     }
+    static bool autoUpdate = false;
+    ImGui::Checkbox("Auto Reload", &autoUpdate);
+    if (autoUpdate){
+        
+    }
     ImGui::Separator();
 
     // Visualization Options

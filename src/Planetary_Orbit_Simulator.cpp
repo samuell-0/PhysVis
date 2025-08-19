@@ -11,7 +11,9 @@
 #include <fstream>
 #include "Texture/Texture.hpp"
 #include "FileSystem/FileSystem.h"
-
+#include <thread>
+#include <sys/inotify.h>
+#include <unistd.h>
 // Vertex data remains unchanged
 float vertices[] = {
     -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
@@ -56,7 +58,6 @@ float vertices[] = {
     -0.5f, 0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
     -0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
 };
-
 int main() {
 
     WindowSDL win = WindowSDL(false);
@@ -76,9 +77,8 @@ int main() {
     Shader* defaultShader = new Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     Shader* pickerShader = new Shader("Picker Shader", "/home/saros/Cpp/GLSL/Picking/Pickingvert.glsl", "/home/saros/Cpp/GLSL/Picking/Pickingfrag.glsl");
     Shader::Use(0);
-    bool quit = false;
-    
     glClearColor(0.0f, 0.0f, 0.0f, 1.0);
+    bool quit = false;
     while (!quit) {
 
         win.PollEvents(quit);
@@ -88,6 +88,5 @@ int main() {
 
         win.Draw();
     }
-
     return 0;
 }

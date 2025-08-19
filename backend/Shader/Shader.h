@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <glm/glm.hpp>
+
 #define MAX_SHADER_COUNT 5
 #define MAX_LIGHT_COUNT 4
 //should always be created by new
@@ -34,9 +35,8 @@ class Shader
 
         Shader(const char* _label, const char* vertexPath, const char* fragmentPath);
         ~Shader();
-        std::string LoadShader(const char* path);
 
-        static void Use(int shaderIndex = 0); // I made this defult argument in thought we should always have a simple shader initialized at the start of the program
+        static void Use(int shaderIndex = 0); // NOTE: I made this defult argument in thought we should always have a simple shader initialized at the start of the program
         static void Close();
         void setfloatv3(const char* name, float v0, float v1, float v2) const;
         void setfloatv4(const char* name, float v0, float v1, float v2, float v3) const;

@@ -6,6 +6,15 @@ tags:
     REVIEW
     ATTENTION
     FIXME
+>"Don’t create more threads than hardware threads. Otherwise, threads just compete for the same cores."
+>struct inotify_event {
+    int      wd;     // watch descriptor
+    uint32_t mask;   // event mask
+    uint32_t cookie; // event cookie
+    uint32_t len;    // length of 'name'
+    char     name[]; // optional null-terminated filename
+};
+
 every time we upload trasform matrix (or any other uniform really) to the gpu we have to make sure the right shder is bound. 
 I think this is inefficent and would like to do this uploading in the draw method of objects. for this I have to make a gobal glm::mat4 transform varable and update this in each iteration.
 Bézier Curves

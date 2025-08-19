@@ -1,6 +1,7 @@
 #include "Shader.h"
 #include <glad/glad.h>
 #include <string>
+#include "FileSystem/FileSystem.h"
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -15,7 +16,6 @@ int Shader::shaderCount = 0;
 Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentPath):shaderIndex(shaderCount), label(_label), vertexPath(vertexPath), fragmentPath(fragmentPath) {
     vertexshader = glCreateShader(GL_VERTEX_SHADER);
     fragmentshader = glCreateShader(GL_FRAGMENT_SHADER);
-
     std::string vertexCode = LoadShader(vertexPath);
     const char* vShaderCode = vertexCode.c_str();
     glShaderSource(vertexshader, 1, &vShaderCode, NULL);
@@ -133,16 +133,6 @@ void Shader::Use(int shaderIndex){
     inUse = shaderIndex;
 }
 
-std::string Shader::LoadShader(const char* path){
-    std::ifstream file(path);
-    if (file.is_open()){
-
-    }
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-    file.close();
-    return buffer.str();
-};
 
 void Shader::setfloatv3(const char* name, float v0, float v1, float v2) const {
         glUniform3f(glGetUniformLocation(program, name), v0, v1, v2);

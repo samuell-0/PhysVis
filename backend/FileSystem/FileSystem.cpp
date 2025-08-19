@@ -1,4 +1,6 @@
 #include "FileSystem/FileSystem.h"
+#include "Mesh/Mesh.h"      // include here, where the full type is required
+#include <functional>       // ensure std::hash etc are visible
 void _Count(const char* path, int& _posCount, int& _normalCount, int& _faceCount){
 
     _posCount = 0;
@@ -197,3 +199,13 @@ Mesh* LoadGLB(const char* path){
     delete[] data;
     return result;
 }
+std::string LoadShader(const char* path){
+    std::ifstream file(path);
+    if (file.is_open()){
+
+    }
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+    file.close();
+    return buffer.str();
+};
