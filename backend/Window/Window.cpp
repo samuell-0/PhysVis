@@ -741,12 +741,8 @@ void WindowSDL::IOpenglOptions() const {
     // //     VSync synchronizes the frame rate with the monitor's refresh rate to prevent tearing.");
     // // }
     ImGui::Separator();
+    if (ImGui::CollapsingHeader("Shader Options")) {
     static int lightIndex = 0;
-    // static glm::vec3 lightColor = glm::vec3(1.0f, 1.0f, 1.0f);
-    // static glm::vec3 lightPosition = glm::vec3(0.0f, 10.0f, 0.0f);
-    // static float lightConstant = 1.0f;
-    // static float lightLinear = 0.09f;
-    // static float lightQuadratic = 0.032f;
     glm::vec3 lightColor;
     glm::vec3 lightPosition;
     float lightConstant;
@@ -781,6 +777,8 @@ void WindowSDL::IOpenglOptions() const {
         // Update light quadratic attenuation in the shader
         glUniform1f(Shader::shaders[Shader::inUse]->LightQuadraticLocs[lightIndex], lightQuadratic);
     }
+    }
+
     ImGui::Separator();
     // Shader Selection
     static int shaderIdx = Shader::inUse;
@@ -800,6 +798,12 @@ void WindowSDL::IOpenglOptions() const {
             if (isSelected) ImGui::SetItemDefaultFocus();
         }
         ImGui::EndCombo();
+    }
+    if (ImGui::Button("Reload Shader")) {
+        if (Shader::shaders[shaderIdx]) {
+            Shader::shaders[shaderIdx]->Reload();
+            Shader::Use(shaderIdx);
+        }
     }
     ImGui::Separator();
 

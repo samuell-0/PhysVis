@@ -12,7 +12,7 @@ Shader* Shader::shaders[MAX_SHADER_COUNT] = {nullptr};//{nullptr} sets all eleme
 int Shader::inUse = 0;
 int Shader::shaderCount = 0;
 
-Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentPath):shaderIndex(shaderCount), label(_label) {
+Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentPath):shaderIndex(shaderCount), label(_label), vertexPath(vertexPath), fragmentPath(fragmentPath) {
     vertexshader = glCreateShader(GL_VERTEX_SHADER);
     fragmentshader = glCreateShader(GL_FRAGMENT_SHADER);
 
@@ -34,7 +34,6 @@ Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentP
     glDeleteShader(vertexshader);
     glDeleteShader(fragmentshader);
 
-    check_success();
     for (int i = 0; i < MAX_LIGHT_COUNT; ++i){
         char posAdr[32];
         char colorAdr[32];
@@ -61,6 +60,61 @@ Shader::~Shader() {
     glDeleteShader(vertexshader);
     glDeleteShader(fragmentshader);
 };
+bool compileShader(unsigned int shader, const char* shaderCode) {
+    glShaderSource(shader, 1, &shaderCode, NULL);
+    glCompileShader(shader);
+    int success;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+    if (!success) {
+        char infoLog[512];
+        glGetShaderInfoLog(shader, 512, NULL, infoLog);
+        std::cerr << "Shader compilation failed: " << infoLog << std::endl;
+        return false;
+    }
+    return true;
+}
+bool linkProgram(unsigned int program, unsigned int vertexShader, unsigned int fragmentShader) {
+    glAttachShader(program, vertexShader);
+    glAttachShader(program, fragmentShader);
+    glLinkProgram(program);
+    int success;
+    glGetProgramiv(program, GL_LINK_STATUS, &success);
+    if (!success) {
+        char infoLog[512];
+        glGetProgramInfoLog(program, 512, NULL, infoLog);
+        std::cerr << "Program linking failed: " << infoLog << std::endl;
+        return false;
+    }
+    return true;
+}
+void Shader::Reload() {
+    // Reload the shader code from the files
+    std::string vertexCode = LoadShader(vertexPath);
+    const char* vShaderCode = vertexCode.c_str();
+    if (!compileShader(vertexshader, vShaderCode)) {
+        std::cerr << "Failed to compile vertex shader." << std::endl;
+        return;
+    }
+
+    std::string fragmentCode = LoadShader(fragmentPath);
+    const char* fShaderCode = fragmentCode.c_str();
+    if (!compileShader(fragmentshader, fShaderCode)) {
+        std::cerr << "Failed to compile fragment shader." << std::endl;
+        return;
+    }
+    unsigned int newProgram = glCreateProgram();
+    // Re-link the program
+    if (linkProgram(newProgram, vertexshader, fragmentshader)) {
+        // If linking was successful, delete the old program and update the program variable
+        glDeleteProgram(program);
+        program = newProgram;
+        std::cout << "Shader reloaded successfully." << std::endl;
+    } else {
+        glDeleteProgram(newProgram);
+        std::cerr << "Failed to link shader program after reload." << std::endl;
+    }
+}
+
 void Shader::_use() const{
     if (program == 0) {
         std::cerr << "Shader program is not initialized." << std::endl;
@@ -116,23 +170,7 @@ void Shader::setfloat(const char* name, float value) const {
 void Shader::setint(const char* name, int value) const {
     glUniform1i(glGetUniformLocation(program, name), value);
 }
-void Shader::check_success(){
-    glGetShaderiv(fragmentshader, GL_COMPILE_STATUS, &success);
-    if (!success){
-        glGetShaderInfoLog(fragmentshader, 512, NULL, InfoLog);
-        std::cout << "\nfragment complation failed: \n" << InfoLog << std::endl;
-    }
-    glGetShaderiv(vertexshader, GL_COMPILE_STATUS, &success);
-    if (!success){
-        glGetShaderInfoLog(vertexshader, 512, NULL, InfoLog);
-        std::cout << "\nvertex complation failed: \n" << InfoLog << std::endl;
-    }
-    glGetProgramiv(program, GL_LINK_STATUS, &success);
-    if (!success){
-        glGetProgramInfoLog(program, 512, NULL, InfoLog);
-        std::cout << "\nprogram linking failed: \n" << InfoLog << std::endl;
-    }
-}
+
 void Shader::Close(){
     for (int i = 0; i < MAX_SHADER_COUNT; ++i) 
         if (shaders[i]) {

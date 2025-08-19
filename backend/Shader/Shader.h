@@ -11,7 +11,8 @@ class Shader
     private:
         unsigned int vertexshader;
         unsigned int fragmentshader;
-        
+        const char* vertexPath;
+        const char* fragmentPath;
         const char* ShaderCode;
         char InfoLog[512];
         int success;
@@ -45,5 +46,8 @@ class Shader
         void setmat4(const char* name, glm::mat4 mat4) const;
         void setfloat(const char* name, float value) const;
         void setint(const char* name, int value) const;
-        void check_success();
+        void Reload();
+        // void setLightCount(int count) const {
+        //     glUniform1i(LightCountLoc, count);
+        // }
 };
