@@ -109,7 +109,9 @@ void WindowSDL::RenderFrameBuffer() const{
     glViewport(0, 0, width, height);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     Shader::Use(MAX_SHADER_COUNT - 1);
-    SceneNode::pickerShader->setmat4("transform", Camera::transform);
+    // SceneNode::pickerShader->setmat4("transform", Camera::transform);
+    int n;// for n being the index of the picker shader
+    Shader::shaders[n]->setmat4("transform", camera->transform);
     SceneNode::selectedNode->pDraw();
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }

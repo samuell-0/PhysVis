@@ -5,9 +5,10 @@
 #include <glm/gtc/quaternion.hpp>
 #include "Camera/Camera.h"
 #include "Shader/Shader.h"
+// #include "Window/Window.h"
 #define MAX_CHILDREN_COUNT 10
 //should always be created by new
-
+class WindowSDL;
 class SceneNode{
     protected:        
         glm::mat4 worldTransform; // the matrix the same as the parent node
@@ -28,7 +29,6 @@ class SceneNode{
         static unsigned int depthRBO;
         static SceneNode* root;
         static SceneNode* selectedNode;
-        static SceneNode* CreateRootNode(int width, int height);
 
         SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, SceneNode* parent_ = selectedNode, glm::vec3 color_ = glm::vec3(1, 1, 1));
         ~SceneNode();
@@ -46,8 +46,8 @@ class SceneNode{
         glm::mat4   GetTransform() const;
         glm::vec3   GetEncodedColor() const;
         static int  DecodeColor(int r, int g, int b);
+        static WindowSDL* boundWindow;
         void _ChangeSelectedState(bool _selected);
 
-        static Shader* pickerShader;
         static void Close();
 };

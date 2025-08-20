@@ -31,7 +31,7 @@ class Camera {
         void ProcessEvent(const SDL_Event& event);
         void _updateTransform();
         
-        static glm::mat4 transform;
+        glm::mat4 transform;
         static Camera* cameras[MAX_CAMERA_COUNT];
         static int inUse;
         static int camCount;

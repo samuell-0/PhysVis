@@ -6,9 +6,9 @@
 GLuint SceneNode::pickingFBO = 0;
 GLuint SceneNode::pickingTexture = 0;
 GLuint SceneNode::depthRBO = 0;
-Shader* SceneNode::pickerShader = nullptr;
 SceneNode* SceneNode::root = nullptr;
 SceneNode* SceneNode::selectedNode = nullptr;
+WindowSDL* SceneNode::boundWindow = nullptr;
 
 SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent, glm::vec3 color_): mesh(mesh_), parentNode(parent), color(color_), childrenCount(0), localScale(glm::vec3(1, 1, 1)), worldTransform(glm::mat4(1)), localPos(glm::vec3(0.0f)), show(true) {
     for (int i = 0; i < MAX_CHILDREN_COUNT; ++i){
@@ -17,10 +17,11 @@ SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent, glm::ve
     strncpy(label, label_, 20);
     label[20] = '\0';
     localOrientation = glm::quat(1, 0, 0, 0);
-    if(parentNode) {
-        localPos = parentNode->localPos;
+    if(parentNode) 
         parentNode->AddChild(this);
-    }
+    else
+        root = this;
+    selectedNode = this;
 }
 SceneNode::~SceneNode() {
     // if (parentNode) parentNode->children[id] = nullptr;// can i?
@@ -43,49 +44,49 @@ void SceneNode::Close(){
 glm::mat4   SceneNode::GetTransform() const {
     return glm::translate(glm::mat4(1), localPos) * glm::mat4_cast(localOrientation);
 }
-SceneNode* SceneNode::CreateRootNode(int width, int height) {// NOTE: any typical shader becomes relevent only if we have Scences, 
-    // Generate and bind a framebuffer Mesh for color picking
-    glGenFramebuffers(1, &pickingFBO);
-    glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
+// SceneNode* SceneNode::CreateRootNode(int width, int height) {// NOTE: any typical shader becomes relevent only if we have Scences, 
+//     // Generate and bind a framebuffer Mesh for color picking
+//     glGenFramebuffers(1, &pickingFBO);
+//     glBindFramebuffer(GL_FRAMEBUFFER, pickingFBO);
 
-    // Generate and bind a texture to store the color picking results
-    glGenTextures(1, &pickingTexture);
-    glBindTexture(GL_TEXTURE_2D, pickingTexture);
+//     // Generate and bind a texture to store the color picking results
+//     glGenTextures(1, &pickingTexture);
+//     glBindTexture(GL_TEXTURE_2D, pickingTexture);
 
-    // Generate and bind a renderbuffer for depth testing in the picking pass
-    glGenRenderbuffers(1, &depthRBO);
-    glBindRenderbuffer(GL_RENDERBUFFER, depthRBO);
+//     // Generate and bind a renderbuffer for depth testing in the picking pass
+//     glGenRenderbuffers(1, &depthRBO);
+//     glBindRenderbuffer(GL_RENDERBUFFER, depthRBO);
 
-    // Allocate storage for the picking texture (RGB8, no initial data)
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
-    // Set texture filtering to nearest for accurate color picking
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    // Attach the texture to the framebuffer as the color attachment
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, pickingTexture, 0);
-    GLenum buffers[] = { GL_COLOR_ATTACHMENT0 };
-    glDrawBuffers(1, buffers);
+//     // Allocate storage for the picking texture (RGB8, no initial data)
+//     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
+//     // Set texture filtering to nearest for accurate color picking
+//     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+//     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+//     // Attach the texture to the framebuffer as the color attachment
+//     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, pickingTexture, 0);
+//     GLenum buffers[] = { GL_COLOR_ATTACHMENT0 };
+//     glDrawBuffers(1, buffers);
 
-    // Allocate storage for the depth renderbuffer
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
-    // Attach the renderbuffer to the framebuffer as the depth attachment
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthRBO);
+//     // Allocate storage for the depth renderbuffer
+//     glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
+//     // Attach the renderbuffer to the framebuffer as the depth attachment
+//     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthRBO);
 
-    // Check if the framebuffer is complete and ready for rendering
-    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-        std::cerr << "Picking FBO not complete!\n";
-        return nullptr;
-    }
+//     // Check if the framebuffer is complete and ready for rendering
+//     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+//         std::cerr << "Picking FBO not complete!\n";
+//         return nullptr;
+//     }
 
-    // Unbind the framebuffer to avoid accidental rendering to it
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+//     // Unbind the framebuffer to avoid accidental rendering to it
+//     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-    // pickin setup done
+//     // pickin setup done
 
-    root = new SceneNode("root", nullptr, nullptr);
-    selectedNode = root;
-    return selectedNode;
-}
+//     root = new SceneNode("root", nullptr, nullptr);
+//     selectedNode = root;
+//     return selectedNode;
+// }
 void SceneNode::pDraw(glm::vec3 c) const{
     for (int i = 0; i < childrenCount; ++i){
         if (children[i]->mesh) {
@@ -113,7 +114,7 @@ void SceneNode::pDraw() const{
 }
 void SceneNode::_Draw(int shader_index){
     if (shader_index >= 0 && Shader::inUse != shader_index) Shader::Use(shader_index);
-    Shader::shaders[Shader::inUse]->setmat4("transform", Camera::transform);
+    Shader::shaders[Shader::inUse]->setmat4("transform", boundWindow->camera->transform);
     Shader::shaders[Shader::inUse]-> setmat4("model", glm::scale(worldTransform, localScale));
     Shader::shaders[Shader::inUse]-> setmat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
     Shader::shaders[Shader::inUse]-> setfloatv3("ObjColor", color);

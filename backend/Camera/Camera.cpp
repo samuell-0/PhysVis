@@ -1,5 +1,4 @@
 #include "Camera.h"
-glm::mat4 Camera::transform = glm::mat4(1.0f);
 Camera* Camera::cameras[MAX_CAMERA_COUNT] = { nullptr };
 int Camera::inUse(0);
 int Camera::camCount(0);

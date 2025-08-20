@@ -68,7 +68,6 @@ int main() {
     cube->Pointer(2);
     // Mesh* jet = LoadOBJ("Model/10716_JetFighter_v2.obj");
 
-    SceneNode* root = SceneNode::CreateRootNode(win.GetWidth(), win.GetHeight());
     // SceneNode* Jet = new SceneNode("jet", jet);
     SceneNode* Cube = new SceneNode("cube", cube);
     Cube->Scale(0.2);
