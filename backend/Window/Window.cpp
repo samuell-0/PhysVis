@@ -131,9 +131,9 @@ SceneNode* WindowSDL::ExtractNode(float x, float y) const {
     // std::cout << "this: " << SceneNode::selectedNode->label << " which: " << SceneNode::selectedNode->children[shaderIndex]->label << " color: " << static_cast<int>(pixel[0]) << static_cast<int>(pixel[1]) << static_cast<int>(pixel[2]) << std::endl;
     return SceneNode::selectedNode;//SceneNode::selectedNode->children[shaderIndex];
 }
-void WindowSDL::Draw(){
+void WindowSDL::Render(){
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    if (SceneNode::root) SceneNode::root->Update();
+    if (SceneNode::root) SceneNode::root->Render();
     IInit();
     ITest();
     IRender();
@@ -640,9 +640,8 @@ void WindowSDL::INodeOptions() {
         // for (int i = 0; i < SceneNode::selectedNode->childrenCount; ++i)
         //     if (*childLabel == *SceneNode::selectedNode->label)
         //         break;
-        //         // Something to the log, if we name it the same as any other sister label
+        //         // Something to the log, if we name it the same as any other sister node's label
         SceneNode* child = new SceneNode(childLabel, nullptr, SceneNode::selectedNode);
-        SceneNode::selectedNode = child;
     }
     ImGui::SameLine();
     if (ImGui::Button("Delete Node") && SceneNode::selectedNode != SceneNode::root) {

@@ -33,9 +33,9 @@ public:
     Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, int posCount, int normCount, int idxCount, int indexEnum = 0);
     ~Mesh();
     void Pointer(int size);
-    void _ElemDraw();
-    void _ArrDraw();
-    void Draw();
+    void _ElemDraw() const;
+    void _ArrDraw() const;
+    void Draw() const;
     void AddMesh(int index);
 
     static void Close();

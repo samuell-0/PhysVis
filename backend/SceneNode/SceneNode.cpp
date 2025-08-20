@@ -10,18 +10,20 @@ SceneNode* SceneNode::root = nullptr;
 SceneNode* SceneNode::selectedNode = nullptr;
 WindowSDL* SceneNode::boundWindow = nullptr;
 
-SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent, glm::vec3 color_): mesh(mesh_), parentNode(parent), color(color_), childrenCount(0), localScale(glm::vec3(1, 1, 1)), worldTransform(glm::mat4(1)), localPos(glm::vec3(0.0f)), show(true) {
+SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent, glm::vec3 color_): mesh(mesh_), parentNode(parent), color(color_), childrenCount(0), localScale(glm::vec3(1, 1, 1)), worldTransform(glm::mat4(1)), localPos(glm::vec3(0.0f)), show(false) {
     for (int i = 0; i < MAX_CHILDREN_COUNT; ++i){
         children[i] = nullptr;
     }
     strncpy(label, label_, 20);
-    label[20] = '\0';
+    label[20] = '\0';// FIXME
     localOrientation = glm::quat(1, 0, 0, 0);
     if(parentNode) 
         parentNode->AddChild(this);
     else
         root = this;
     selectedNode = this;
+    shaderIndex = 0;
+    // std::cout << color.r << std::endl;
 }
 SceneNode::~SceneNode() {
     // if (parentNode) parentNode->children[id] = nullptr;// can i?
@@ -112,20 +114,27 @@ void SceneNode::pDraw() const{
         mesh -> Draw();
     }
 }
-void SceneNode::_Draw(int shader_index){
-    if (shader_index >= 0 && Shader::inUse != shader_index) Shader::Use(shader_index);
-    Shader::shaders[Shader::inUse]->setmat4("transform", boundWindow->camera->transform);
-    Shader::shaders[Shader::inUse]-> setmat4("model", glm::scale(worldTransform, localScale));
-    Shader::shaders[Shader::inUse]-> setmat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
-    Shader::shaders[Shader::inUse]-> setfloatv3("ObjColor", color);
-    if (mesh) mesh                -> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class. UPDATE: I think this is done now.
+void SceneNode::_Draw() const{
+    if (!mesh && !show) return;
+    Shader::shaders[shaderIndex]->setmat4("transform", boundWindow->camera->transform);
+    Shader::shaders[shaderIndex]-> setmat4("model", glm::scale(worldTransform, localScale));
+    Shader::shaders[shaderIndex]-> setmat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
+    Shader::shaders[shaderIndex]-> setfloatv3("ObjColor", color);
+    mesh-> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class. UPDATE: I think this is done now.
 }
-void SceneNode::Update(int shaderIndex){
+void SceneNode::Render() const{
+    _Draw();
+    for (int i = 0; i < childrenCount; ++i){
+        std::cout << children[i]->label << std::endl;
+        children[i]->Render();
+    }
+}
+void SceneNode::Update(){// NOTE: This will grow to the main update function of the scene graph.
     if (parentNode) worldTransform = parentNode->GetTransform() * GetTransform();
     else worldTransform = GetTransform();
     for (int i = 0; i < childrenCount; ++i)
-        children[i]->Update(shaderIndex);
-    if(show) _Draw(shaderIndex);
+        children[i]->Update();
+    // if(show) _Draw(shaderIndex);
 }
 void SceneNode::AddChild(SceneNode* child){
     children[childrenCount] = child;

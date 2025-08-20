@@ -40,7 +40,7 @@ public:
     void PollEvents(bool& quit);
     void RenderFrameBuffer() const;
     SceneNode* ExtractNode(float x, float y) const;
-    void Draw();
+    void Render();
     WindowSDL* GetWindowPointer() {return this;}
     SDL_Window* GetNativeWindow() const { return window; }
 

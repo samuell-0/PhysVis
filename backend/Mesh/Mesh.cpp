@@ -64,7 +64,7 @@ Mesh::Mesh(const char* name, const float* vertices, int count_of_each_vertex_,
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
 }
-void Mesh::_ArrDraw() {
+void Mesh::_ArrDraw() const{
     GLenum err;
     while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
@@ -72,16 +72,18 @@ void Mesh::_ArrDraw() {
     glDrawArrays(GL_TRIANGLES, 0, positionsCount);
 }
 
-void Mesh::_ElemDraw() {
+void Mesh::_ElemDraw() const{
     GLenum err;
     while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
     glBindVertexArray(VAO);
     glDrawElements(GL_TRIANGLES, indicesCount, _indexEnum, nullptr);
 }
 
-void Mesh::Draw() {
-    if (_indexEnum == GL_UNSIGNED_INT || _indexEnum == GL_UNSIGNED_SHORT) _ElemDraw();
-    else _ArrDraw();
+void Mesh::Draw() const{
+    if (_indexEnum == GL_UNSIGNED_INT || _indexEnum == GL_UNSIGNED_SHORT) 
+        _ElemDraw();
+    else 
+        _ArrDraw();
 }
 
 void Mesh::Pointer(int size) {

@@ -54,6 +54,7 @@ Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentP
     }
 
     shaders[shaderCount] = this;
+    Use(shaderCount);
     shaderCount ++;
 }
 Shader::~Shader() {

@@ -56,34 +56,46 @@ float vertices[] = {
     -0.5f, 0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
     -0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
 };
+void updateScene(bool quit){
+    while (!quit) {
+
+        Camera::cameras[Camera::inUse]->_updateTransform();
+        Shader::shaders[Shader::inUse]->setfloatv3("CamPos", Camera::cameras[Camera::inUse]->CamPos);
+        SceneNode::root->Update();
+
+    }
+}
+void renderScene(bool quit, WindowSDL* window) {
+    while (!quit){
+    window->PollEvents(quit);
+    window->Render();
+    }
+
+}
 int main() {
 
-    WindowSDL win = WindowSDL(false);
+    WindowSDL window = WindowSDL(false);
     
     Mesh* cube = new Mesh("cube", vertices, 8, 36);
     cube->Pointer(3);
     cube->Pointer(3);
     cube->Pointer(2);
-    // Mesh* jet = LoadOBJ("Model/10716_JetFighter_v2.obj");
 
-    // SceneNode* Jet = new SceneNode("jet", jet);
     SceneNode* Cube = new SceneNode("cube", cube);
     Cube->Scale(0.2);
-    Camera* camera = new Camera(win);
+    Camera* camera = new Camera(window);
 
     Shader* defaultShader = new Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
-    Shader* pickerShader = new Shader("Picker Shader", "/home/saros/Cpp/GLSL/Picking/Pickingvert.glsl", "/home/saros/Cpp/GLSL/Picking/Pickingfrag.glsl");
-    Shader::Use(0);
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0);
     bool quit = false;
-    while (!quit) {
-
-        win.PollEvents(quit);
-        // std::cout << inotifyFileDescriptor << std::endl;
+    while (!quit){
+        window.PollEvents(quit);
         Camera::cameras[Camera::inUse]->_updateTransform();
         Shader::shaders[Shader::inUse]->setfloatv3("CamPos", Camera::cameras[Camera::inUse]->CamPos);
-
-        win.Draw();
+        SceneNode::root->Update();
+        window.Render();
     }
+    // std::thread updateThread(updateScene, std::ref(quit));
+    // std::thread renderThread(renderScene, std::ref(quit), &window);
+    // renderThread.join();
     return 0;
 }
