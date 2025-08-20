@@ -12,9 +12,7 @@
 #include "Texture/Texture.hpp"
 #include "FileSystem/FileSystem.h"
 #include <thread>
-#include <sys/inotify.h>
 #include <unistd.h>
-// Vertex data remains unchanged
 float vertices[] = {
     -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
      0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
@@ -81,7 +79,7 @@ int main() {
     while (!quit) {
 
         win.PollEvents(quit);
-
+        // std::cout << inotifyFileDescriptor << std::endl;
         Camera::cameras[Camera::inUse]->_updateTransform();
         Shader::shaders[Shader::inUse]->setfloatv3("CamPos", Camera::cameras[Camera::inUse]->CamPos);
 

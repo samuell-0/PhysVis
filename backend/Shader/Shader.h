@@ -4,6 +4,7 @@
 
 #define MAX_SHADER_COUNT 5
 #define MAX_LIGHT_COUNT 4
+extern int inotifyFileDescriptor;
 //should always be created by new
 class Mesh;
 
@@ -12,8 +13,7 @@ class Shader
     private:
         unsigned int vertexshader;
         unsigned int fragmentshader;
-        const char* vertexPath;
-        const char* fragmentPath;
+
         const char* ShaderCode;
         char InfoLog[512];
         int success;
@@ -32,10 +32,11 @@ class Shader
         static int inUse;
         int shaderIndex;
         const char* label;
-
+        int watchDescriptor;
         Shader(const char* _label, const char* vertexPath, const char* fragmentPath);
         ~Shader();
-
+        const char* vertexPath;
+        const char* fragmentPath;
         static void Use(int shaderIndex = 0); // NOTE: I made this defult argument in thought we should always have a simple shader initialized at the start of the program
         static void Close();
         void setfloatv3(const char* name, float v0, float v1, float v2) const;

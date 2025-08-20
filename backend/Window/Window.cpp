@@ -1,6 +1,6 @@
 
 #include "Window/Window.h"
-
+#include <sys/inotify.h>
 WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), Dragging(false), state(nullptr){
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
     {
@@ -50,6 +50,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
 
     SDL_ShowWindow(window);
     bg_color = ImVec4(0, 0, 0, 1);
+    SceneNode::boundWindow = this;
 }
 void WindowSDL::PollEvents(bool& quit) {
     static Uint64 last = SDL_GetTicks(); // Static to persist between calls
@@ -744,41 +745,41 @@ void WindowSDL::IOpenglOptions() const {
     // // }
     ImGui::Separator();
     if (ImGui::CollapsingHeader("Shader Options")) {
-    static int lightIndex = 0;
-    glm::vec3 lightColor;
-    glm::vec3 lightPosition;
-    float lightConstant;
-    float lightLinear;
-    float lightQuadratic;
-    glGetUniformfv(Shader::shaders[Shader::inUse]->program, Shader::shaders[Shader::inUse]->LightColorLocs[lightIndex], glm::value_ptr(lightColor));
-    glGetUniformfv(Shader::shaders[Shader::inUse]->program, Shader::shaders[Shader::inUse]->LightPosLocs[lightIndex], glm::value_ptr(lightPosition));
-    glGetUniformfv(Shader::shaders[Shader::inUse]->program, Shader::shaders[Shader::inUse]->LightConstantLocs[lightIndex], &lightConstant);
-    glGetUniformfv(Shader::shaders[Shader::inUse]->program, Shader::shaders[Shader::inUse]->LightLinearLocs[lightIndex], &lightLinear);
-    glGetUniformfv(Shader::shaders[Shader::inUse]->program, Shader::shaders[Shader::inUse]->LightQuadraticLocs[lightIndex], &lightQuadratic);
-    ImGui::Text("Light Settings");
-    ImGui::InputInt("Light Index", &lightIndex);
-    if (lightIndex < 0) lightIndex = 0;
-    if (lightIndex >= MAX_LIGHT_COUNT) lightIndex = MAX_LIGHT_COUNT - 1;
-    if (ImGui::ColorEdit3("Light Color", glm::value_ptr(lightColor))) {
-        // Update light color in the shader
-        glUniform3fv(Shader::shaders[Shader::inUse]->LightColorLocs[lightIndex], 1, glm::value_ptr(lightColor));
-    }
-    if (ImGui::DragFloat3("Light Position", glm::value_ptr(lightPosition), 0.01f, -FLT_MAX, FLT_MAX, "%.3f")) {
-        // Update light position in the shader
-        glUniform3fv(Shader::shaders[Shader::inUse]->LightPosLocs[lightIndex], 1, glm::value_ptr(lightPosition));
-    }
-    if (ImGui::DragFloat("Light Constant", &lightConstant, 0.01f, 0.0f, 10.0f, "%.2f")) {
-        // Update light constant in the shader
-        glUniform1f(Shader::shaders[Shader::inUse]->LightConstantLocs[lightIndex], lightConstant);
-    }
-    if (ImGui::DragFloat("Light Linear", &lightLinear, 0.01f, 0.0f, 10.0f, "%.2f")) {
-        // Update light linear attenuation in the shader
-        glUniform1f(Shader::shaders[Shader::inUse]->LightLinearLocs[lightIndex], lightLinear);
-    }
-    if (ImGui::DragFloat("Light Quadratic", &lightQuadratic, 0.01f, 0.0f, 10.0f, "%.2f")) {
-        // Update light quadratic attenuation in the shader
-        glUniform1f(Shader::shaders[Shader::inUse]->LightQuadraticLocs[lightIndex], lightQuadratic);
-    }
+        static int lightIndex = 0;
+        glm::vec3 lightColor;
+        glm::vec3 lightPosition;
+        float lightConstant;
+        float lightLinear;
+        float lightQuadratic;
+        glGetUniformfv(Shader::shaders[Shader::inUse]->program, Shader::shaders[Shader::inUse]->LightColorLocs[lightIndex], glm::value_ptr(lightColor));
+        glGetUniformfv(Shader::shaders[Shader::inUse]->program, Shader::shaders[Shader::inUse]->LightPosLocs[lightIndex], glm::value_ptr(lightPosition));
+        glGetUniformfv(Shader::shaders[Shader::inUse]->program, Shader::shaders[Shader::inUse]->LightConstantLocs[lightIndex], &lightConstant);
+        glGetUniformfv(Shader::shaders[Shader::inUse]->program, Shader::shaders[Shader::inUse]->LightLinearLocs[lightIndex], &lightLinear);
+        glGetUniformfv(Shader::shaders[Shader::inUse]->program, Shader::shaders[Shader::inUse]->LightQuadraticLocs[lightIndex], &lightQuadratic);
+        ImGui::Text("Light Settings");
+        ImGui::InputInt("Light Index", &lightIndex);
+        if (lightIndex < 0) lightIndex = 0;
+        if (lightIndex >= MAX_LIGHT_COUNT) lightIndex = MAX_LIGHT_COUNT - 1;
+        if (ImGui::ColorEdit3("Light Color", glm::value_ptr(lightColor))) {
+            // Update light color in the shader
+            glUniform3fv(Shader::shaders[Shader::inUse]->LightColorLocs[lightIndex], 1, glm::value_ptr(lightColor));
+        }
+        if (ImGui::DragFloat3("Light Position", glm::value_ptr(lightPosition), 0.01f, -FLT_MAX, FLT_MAX, "%.3f")) {
+            // Update light position in the shader
+            glUniform3fv(Shader::shaders[Shader::inUse]->LightPosLocs[lightIndex], 1, glm::value_ptr(lightPosition));
+        }
+        if (ImGui::DragFloat("Light Constant", &lightConstant, 0.01f, 0.0f, 10.0f, "%.2f")) {
+            // Update light constant in the shader
+            glUniform1f(Shader::shaders[Shader::inUse]->LightConstantLocs[lightIndex], lightConstant);
+        }
+        if (ImGui::DragFloat("Light Linear", &lightLinear, 0.01f, 0.0f, 10.0f, "%.2f")) {
+            // Update light linear attenuation in the shader
+            glUniform1f(Shader::shaders[Shader::inUse]->LightLinearLocs[lightIndex], lightLinear);
+        }
+        if (ImGui::DragFloat("Light Quadratic", &lightQuadratic, 0.01f, 0.0f, 10.0f, "%.2f")) {
+            // Update light quadratic attenuation in the shader
+            glUniform1f(Shader::shaders[Shader::inUse]->LightQuadraticLocs[lightIndex], lightQuadratic);
+        }
     }
 
     ImGui::Separator();
@@ -810,7 +811,13 @@ void WindowSDL::IOpenglOptions() const {
     static bool autoUpdate = false;
     ImGui::Checkbox("Auto Reload", &autoUpdate);
     if (autoUpdate){
-        
+        int vertxWatchDescriptor = inotify_add_watch(inotifyFileDescriptor, Shader::shaders[Shader::inUse]->vertexPath, IN_MODIFY);
+        int fragmentWatchDescriptor = inotify_add_watch(inotifyFileDescriptor, Shader::shaders[Shader::inUse]->fragmentPath, IN_MODIFY);
+        if (vertxWatchDescriptor < 0 || fragmentWatchDescriptor < 0)
+            ImGui::OpenPopup("Shader Reload Error");
+        std::cout << "Watching shader files for changes: " 
+                  << Shader::shaders[Shader::inUse]->vertexPath << " and " 
+                  << Shader::shaders[Shader::inUse]->fragmentPath << std::endl;
     }
     ImGui::Separator();
 

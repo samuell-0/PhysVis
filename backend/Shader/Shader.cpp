@@ -8,7 +8,8 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include "Mesh/Mesh.h"
-
+#include <sys/inotify.h>
+int inotifyFileDescriptor = inotify_init();
 Shader* Shader::shaders[MAX_SHADER_COUNT] = {nullptr};//{nullptr} sets all elements to nullptr
 int Shader::inUse = 0;
 int Shader::shaderCount = 0;
