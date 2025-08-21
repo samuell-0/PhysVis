@@ -7,12 +7,19 @@
 #include "Shader/Shader.h"
 // #include "Window/Window.h"
 #define MAX_CHILDREN_COUNT 10
+#define MAX_RENDABLES_COUNT 20
 //should always be created by new
 class WindowSDL;
+struct RenderItem {
+    Mesh* mesh;
+    glm::mat4 worldTransform;
+    glm::vec3 color;
+    int shaderIndex;
+    // Add more if needed, e.g., for picking or custom props
+};
 class SceneNode{
-    protected:        
-        glm::mat4 worldTransform; // the matrix the same as the parent node
-    public:
+    public:        
+        glm::mat4 worldTransform; // The matrix we use to transform the node in the world
         int id;
         bool show;
         Mesh* mesh;
@@ -29,12 +36,13 @@ class SceneNode{
         static unsigned int depthRBO;
         static SceneNode* root;
         static SceneNode* selectedNode;
+        static RenderItem (*renderBuffer)[MAX_RENDABLES_COUNT];
+        static RenderItem (*updateBuffer)[MAX_RENDABLES_COUNT];
 
         SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, SceneNode* parent_ = selectedNode, glm::vec3 color_ = glm::vec3(1, 1, 1));
         ~SceneNode();
         void Update();
         void Render() const;
-        void _Draw() const;
         void pDraw(glm::vec3 c) const;
         void pDraw() const;
         void AddChild(SceneNode* child);
@@ -51,4 +59,6 @@ class SceneNode{
         void _ChangeSelectedState(bool _selected);
         int shaderIndex;
         static void Close();
+    protected:
+        void draw() const;
 };

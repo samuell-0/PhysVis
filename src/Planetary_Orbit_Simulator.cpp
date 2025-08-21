@@ -61,17 +61,11 @@ void updateScene(bool quit){
 
         Camera::cameras[Camera::inUse]->_updateTransform();
         Shader::shaders[Shader::inUse]->setfloatv3("CamPos", Camera::cameras[Camera::inUse]->CamPos);
-        SceneNode::root->Update();
+        // SceneNode::root->Update();
 
     }
 }
-void renderScene(bool quit, WindowSDL* window) {
-    while (!quit){
-    window->PollEvents(quit);
-    window->Render();
-    }
 
-}
 int main() {
 
     WindowSDL window = WindowSDL(false);
@@ -83,19 +77,20 @@ int main() {
 
     SceneNode* Cube = new SceneNode("cube", cube);
     Cube->Scale(0.2);
+    SceneNode::root = Cube;
     Camera* camera = new Camera(window);
 
     Shader* defaultShader = new Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     bool quit = false;
+    // std::thread updateThread(updateScene, std::ref(quit));
+    Cube->Update();
     while (!quit){
-        window.PollEvents(quit);
+        window.PollEvents(&quit);
         Camera::cameras[Camera::inUse]->_updateTransform();
         Shader::shaders[Shader::inUse]->setfloatv3("CamPos", Camera::cameras[Camera::inUse]->CamPos);
         SceneNode::root->Update();
         window.Render();
     }
-    // std::thread updateThread(updateScene, std::ref(quit));
-    // std::thread renderThread(renderScene, std::ref(quit), &window);
-    // renderThread.join();
+    // updateThread.join();
     return 0;
 }

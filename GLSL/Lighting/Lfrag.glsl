@@ -23,13 +23,13 @@ struct PointLight {
 #define NR_POINT_LIGHTS 4
 uniform PointLight lights[NR_POINT_LIGHTS] = {
     // Light 1: Warm light, positioned to the front-right
-    { vec3(5.0, 5.0, 5.0), vec3(1.0, 0.8, 0.6), 1.0, 0.09, 0.032 },
+    { vec3(3.6, 3.6, 3.6), vec3(1.0, 1.0, 1.0), 1.0, 0.09, 0.032 },
     // Light 2: Cool blue light, positioned to the back-left
-    { vec3(-5.0, 5.0, -5.0), vec3(0.4, 0.6, 1.0), 1.0, 0.14, 0.07 },
+    { vec3(-3.6, 3.6, -3.6), vec3(1.0, 1.0, 1.0), 1.0, 0.09, 0.032  },
     // Light 3: Soft green light, positioned above
-    { vec3(0.0, 10.0, 0.0), vec3(0.6, 1.0, 0.6), 1.0, 0.22, 0.02 },
+    { vec3(0.0, 15.0, 0.0), vec3(1.0, 1.0, 1.0), 1.0, 0.09, 0.032  },
     // Light 4: Dim red light, positioned to the front-left
-    { vec3(-5.0, 2.0, 5.0), vec3(1.0, 0.4, 0.4), 1.0, 0.22, 0.02 }
+    { vec3(-3.6, 1.0, 3.6), vec3(1.0, 1.0, 1.0), 1.0, 0.09, 0.032  }
 };
 
 vec3 CalculatePointLighting(PointLight light, vec3 norm, vec3 viewerRay, vec3 fragPos);

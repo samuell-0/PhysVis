@@ -37,7 +37,7 @@ public:
     WindowSDL(bool full_screen = true);// MOTO: window should be for general purpose not only for Scene
     WindowSDL(const WindowSDL&) = delete; // Disable copy constructor
     ~WindowSDL(); // Destructor to clean up resources
-    void PollEvents(bool& quit);
+    void PollEvents(bool* quit);
     void RenderFrameBuffer() const;
     SceneNode* ExtractNode(float x, float y) const;
     void Render();

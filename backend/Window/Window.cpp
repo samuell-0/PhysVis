@@ -52,7 +52,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     bg_color = ImVec4(0, 0, 0, 1);
     SceneNode::boundWindow = this;
 }
-void WindowSDL::PollEvents(bool& quit) {
+void WindowSDL::PollEvents(bool* quit) {
     static Uint64 last = SDL_GetTicks(); // Static to persist between calls
     Uint64 now = SDL_GetTicks();
     deltaTime = (now - last) / 1000.0f; // Convert to seconds for consistency
@@ -78,12 +78,12 @@ void WindowSDL::PollEvents(bool& quit) {
                     SceneNode::selectedNode = SceneNode::selectedNode->parentNode;
                 }
                 if (state[SDL_SCANCODE_ESCAPE]) {
-                    quit = true;
+                    *quit = true;
                 }
                 break;
 
             case SDL_EVENT_QUIT:
-                quit = true;
+                *quit = true;
                 break;
 
             case SDL_EVENT_MOUSE_BUTTON_DOWN:
