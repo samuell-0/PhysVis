@@ -15,6 +15,7 @@
 #include <unistd.h>
 #include <semaphore>
 #include <mutex>
+#include <sys/inotify.h>
 float vertices[] = {
     -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
      0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
@@ -78,7 +79,7 @@ int main() {
     bool quit = false;
     std::binary_semaphore signal_to_update{1};
     std::binary_semaphore signal_to_render{0};
-    auto update = [&](){// does the work regardless of wether the rendering thread is ready to swap
+    auto update = [&](){// does the work/updtae/physics regardless of wether the rendering thread is ready to swap, then swaps when it's ready
         while(!quit){
             SceneNode::root->Update();
             signal_to_update.acquire();
@@ -86,8 +87,25 @@ int main() {
             signal_to_render.release();
         }
     };
+    auto watch = [&](){
+        while (!quit){
+            char buf[sizeof(inotify_event)];
+            read(inotifyFileDescriptor, buf, sizeof(inotify_event));
+            uint64_t one = 1;
+            if (Shader::autoReload)
+                write(eventFileDescriptor, &one, sizeof(one));// just to wake up the thread if it's sleeping
+        }
+    };
     std::thread updateThread(update);
+    std::thread watchShaders(watch);
+    uint64_t i;
     while (!quit){
+        read(eventFileDescriptor, &i, sizeof(uint64_t));
+        if (i > 0){
+            std::cout << "Woke up from eventfd: "<< i << std::endl;
+            Shader::shaders[Shader::inUse]->Reload();
+            i = 0;
+        }        
         signal_to_render.acquire();
         window.PollEvents(&quit);
         Shader::shaders[Shader::inUse]->setmat4("transform", Camera::cameras[Camera::inUse]->GetTransform());
@@ -95,6 +113,7 @@ int main() {
         window.Render();
         signal_to_update.release();
     }
+    watchShaders.join();
     updateThread.join();
     return 0;
 }

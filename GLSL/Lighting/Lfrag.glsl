@@ -43,7 +43,7 @@ void main() {
     }
 
     FragColor = vec4(result, objAlpha); // + texture(utex, TexCoord);
-    // FragColor = vec4(ObjColor, 1.0);
+    // FragColor = vec4(1.0);
 }
 
 vec3 CalculatePointLighting(PointLight light, vec3 norm, vec3 viewerRay, vec3 fragPos) {

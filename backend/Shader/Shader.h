@@ -5,6 +5,7 @@
 #define MAX_SHADER_COUNT 5
 #define MAX_LIGHT_COUNT 4
 extern int inotifyFileDescriptor;
+extern int eventFileDescriptor;
 //should always be created by new
 class Mesh;
 
@@ -30,6 +31,7 @@ class Shader
         static Shader* shaders[MAX_SHADER_COUNT];
         static int shaderCount;
         static int inUse;
+        static bool autoReload;
         int shaderIndex;
         const char* label;
         int watchDescriptor;

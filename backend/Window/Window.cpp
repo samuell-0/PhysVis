@@ -809,17 +809,8 @@ void WindowSDL::IOpenglOptions() const {
             Shader::Use(shaderIdx);
         }
     }
-    static bool autoUpdate = false;
-    ImGui::Checkbox("Auto Reload", &autoUpdate);
-    if (autoUpdate){
-        int vertxWatchDescriptor = inotify_add_watch(inotifyFileDescriptor, Shader::shaders[Shader::inUse]->vertexPath, IN_MODIFY);
-        int fragmentWatchDescriptor = inotify_add_watch(inotifyFileDescriptor, Shader::shaders[Shader::inUse]->fragmentPath, IN_MODIFY);
-        if (vertxWatchDescriptor < 0 || fragmentWatchDescriptor < 0)
-            ImGui::OpenPopup("Shader Reload Error");
-        std::cout << "Watching shader files for changes: " 
-                  << Shader::shaders[Shader::inUse]->vertexPath << " and " 
-                  << Shader::shaders[Shader::inUse]->fragmentPath << std::endl;
-    }
+    // static bool autoUpdate = false;
+    ImGui::Checkbox("Auto Reload", &Shader::autoReload);
     ImGui::Separator();
 
     // Visualization Options

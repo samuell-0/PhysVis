@@ -66,7 +66,7 @@ Mesh::Mesh(const char* name, const float* vertices, int count_of_each_vertex_,
 }
 void Mesh::_ArrDraw() const{
     GLenum err;
-    while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
+    // while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, positionsCount);

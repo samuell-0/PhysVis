@@ -9,10 +9,14 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "Mesh/Mesh.h"
 #include <sys/inotify.h>
+#include <sys/eventfd.h>
+
 int inotifyFileDescriptor = inotify_init();
-Shader* Shader::shaders[MAX_SHADER_COUNT] = {nullptr};//{nullptr} sets all elements to nullptr
+int eventFileDescriptor = eventfd(0, EFD_NONBLOCK);// Atomically handeled
+Shader* Shader::shaders[MAX_SHADER_COUNT] = {nullptr};
 int Shader::inUse = 0;
 int Shader::shaderCount = 0;
+bool Shader::autoReload = false;
 
 Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentPath):shaderIndex(shaderCount), label(_label), vertexPath(vertexPath), fragmentPath(fragmentPath) {
     vertexshader = glCreateShader(GL_VERTEX_SHADER);
@@ -89,6 +93,11 @@ bool linkProgram(unsigned int program, unsigned int vertexShader, unsigned int f
     }
     return true;
 }
+// void Shader::Reload(){
+//     char buf[100];
+//     read(inotifyFileDescriptor, *void, 100);
+//     shaders[inUse]->reload();
+// }
 void Shader::Reload() {
     // Reload the shader code from the files
     std::string vertexCode = LoadShader(vertexPath);
@@ -110,6 +119,7 @@ void Shader::Reload() {
         // If linking was successful, delete the old program and update the program variable
         glDeleteProgram(program);
         program = newProgram;
+        glUseProgram(program);
         std::cout << "Shader reloaded successfully." << std::endl;
     } else {
         glDeleteProgram(newProgram);
@@ -126,11 +136,14 @@ void Shader::_use() const{
 
 }
 void Shader::Use(int shaderIndex){
-    // if (shaderIndex < 0 || shaderIndex >= MAX_SHADER_COUNT || shaders[shaderIndex] == nullptr) {
-    //     std::cerr << "Shader shaderIndex out of bounds or shader not initialized." << std::endl;
-    //     return;
-    // }
-    // if (inUse == shaderIndex) return; // If the shader is already in use,
+    if (shaderIndex < 0 || shaderIndex >= MAX_SHADER_COUNT || shaders[shaderIndex] == nullptr) {
+        std::cerr << "Shader shaderIndex out of bounds or shader not initialized." << std::endl;
+        return;
+    }
+    // NOTE: Here I have to delete any previous watch and add this shader's paths to the watch
+    // inotify_rm_watch(inotifyFileDescriptor, 0);// 0 assuming there is only going to be one watch added
+    // inotify_add_watch(inotifyFileDescriptor, shaders[shaderIndex]->vertexPath, IN_MODIFY);
+    inotify_add_watch(inotifyFileDescriptor, shaders[shaderIndex]->fragmentPath, IN_CLOSE_WRITE);
     shaders[shaderIndex]->_use();
     inUse = shaderIndex;
 }
