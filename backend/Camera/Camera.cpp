@@ -108,13 +108,15 @@ void Camera::ProcessEvent(const SDL_Event& event) {
     if (orientationChanged) {
         orientation = glm::normalize(orientation);
         UpdateOrientationVectors();
-        _updateTransform();
+        // _updateTransform();
         
     }
 }
 
-void Camera::_updateTransform() {
+glm::mat4 Camera::GetTransform() {
     glm::vec3 target = CamPos + front; // Use cached front vector
-    transform = glm::perspective(glm::radians(fov), aspect, 0.1f, 1000.0f) *
+    // transform = glm::perspective(glm::radians(fov), aspect, 0.1f, 1000.0f) *
+    //        glm::lookAt(CamPos, target, up); // Use cached up vector
+    return glm::perspective(glm::radians(fov), aspect, 0.1f, 1000.0f) *
            glm::lookAt(CamPos, target, up); // Use cached up vector
 }

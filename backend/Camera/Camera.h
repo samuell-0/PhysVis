@@ -29,9 +29,8 @@ class Camera {
         ~Camera();
         void UpdateOrientationVectors();
         void ProcessEvent(const SDL_Event& event);
-        void _updateTransform();
+        glm::mat4 GetTransform();
         
-        glm::mat4 transform;
         static Camera* cameras[MAX_CAMERA_COUNT];
         static int inUse;
         static int camCount;

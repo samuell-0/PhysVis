@@ -13,6 +13,8 @@
 #include "FileSystem/FileSystem.h"
 #include <thread>
 #include <unistd.h>
+#include <semaphore>
+#include <mutex>
 float vertices[] = {
     -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
      0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
@@ -56,15 +58,7 @@ float vertices[] = {
     -0.5f, 0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
     -0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
 };
-void updateScene(bool quit){
-    while (!quit) {
 
-        Camera::cameras[Camera::inUse]->_updateTransform();
-        Shader::shaders[Shader::inUse]->setfloatv3("CamPos", Camera::cameras[Camera::inUse]->CamPos);
-        // SceneNode::root->Update();
-
-    }
-}
 
 int main() {
 
@@ -82,15 +76,25 @@ int main() {
 
     Shader* defaultShader = new Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     bool quit = false;
-    // std::thread updateThread(updateScene, std::ref(quit));
-    Cube->Update();
+    std::binary_semaphore signal_to_update{1};
+    std::binary_semaphore signal_to_render{0};
+    auto update = [&](){// does the work regardless of wether the rendering thread is ready to swap
+        while(!quit){
+            SceneNode::root->Update();
+            signal_to_update.acquire();
+            std::swap(SceneNode::updateBuffer, SceneNode::renderBuffer);
+            signal_to_render.release();
+        }
+    };
+    std::thread updateThread(update);
     while (!quit){
+        signal_to_render.acquire();
         window.PollEvents(&quit);
-        Camera::cameras[Camera::inUse]->_updateTransform();
+        Shader::shaders[Shader::inUse]->setmat4("transform", Camera::cameras[Camera::inUse]->GetTransform());
         Shader::shaders[Shader::inUse]->setfloatv3("CamPos", Camera::cameras[Camera::inUse]->CamPos);
-        SceneNode::root->Update();
         window.Render();
+        signal_to_update.release();
     }
-    // updateThread.join();
+    updateThread.join();
     return 0;
 }

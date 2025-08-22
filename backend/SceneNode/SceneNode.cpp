@@ -15,7 +15,10 @@ RenderItem (*SceneNode::renderBuffer)[MAX_RENDABLES_COUNT] = &renderArr;
 RenderItem updateArr[MAX_RENDABLES_COUNT] = { nullptr };
 RenderItem (*SceneNode::updateBuffer)[MAX_RENDABLES_COUNT] = &updateArr;
 
-SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::vec3 color_): mesh(mesh_), parentNode(parent_), color(color_), childrenCount(0), localScale(glm::vec3(1, 1, 1)), localOrientation(glm::quat(1, 0, 0, 0)), worldTransform(glm::mat4(1)), localPos(glm::vec3(0.0f)), show(true) {
+SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::vec3 color_)
+    : mesh(mesh_), parentNode(parent_), color(color_), childrenCount(0), localScale(glm::vec3(1, 1, 1)), 
+    localOrientation(glm::quat(1, 0, 0, 0)), worldTransform(glm::mat4(1)), localPos(glm::vec3(0.0f)), show(true)
+    {
     for (int i = 0; i < MAX_CHILDREN_COUNT; ++i){
         children[i] = nullptr;
     }
@@ -38,7 +41,7 @@ SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::v
             shaderIndex };
         (*updateBuffer)[id] = { mesh, worldTransform, color, shaderIndex };
     }
-}
+    }
 SceneNode::~SceneNode() {
     // if (parentNode) parentNode->children[id] = nullptr;// can i?
     for (int i = 0; i < childrenCount; ++i) {
@@ -131,7 +134,7 @@ void SceneNode::pDraw() const{
 void SceneNode::draw() const{
     if (!mesh || !show) return;
     // ATTENTION: WTF is this doing here?!!
-    Shader::shaders[shaderIndex]->setmat4("transform", boundWindow->camera->transform);
+    // Shader::shaders[shaderIndex]->setmat4("transform", boundWindow->camera->transform);
     Shader::shaders[shaderIndex]-> setmat4("model", glm::scale(((*renderBuffer)[id]).worldTransform, localScale));
     Shader::shaders[shaderIndex]-> setmat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
     Shader::shaders[shaderIndex]-> setfloatv3("ObjColor", ((*renderBuffer)[id]).color);
@@ -149,10 +152,8 @@ void SceneNode::Update(){
     } else {
         worldTransform = GetTransform();
     }
-    
     // Update the render and update buffers
     if (mesh)
-        // *(*renderBuffer)[id] = { mesh, worldTransform, color, shaderIndex };
         (*updateBuffer)[id] = { mesh, worldTransform, color, shaderIndex };
 
     for (int i = 0; i < childrenCount; ++i) {

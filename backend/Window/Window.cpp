@@ -112,7 +112,7 @@ void WindowSDL::RenderFrameBuffer() const{
     Shader::Use(MAX_SHADER_COUNT - 1);
     // SceneNode::pickerShader->setmat4("transform", Camera::transform);
     int n;// for n being the index of the picker shader
-    Shader::shaders[n]->setmat4("transform", camera->transform);
+    // Shader::shaders[n]->setmat4("transform", camera->transform);
     SceneNode::selectedNode->pDraw();
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
@@ -208,7 +208,7 @@ void WindowSDL::ISceneInfo() const {
         camera->CamPos = rotated + target_pos;
         camera->orientation = glm::normalize(glm::quat(rot) * camera->orientation);
         camera->UpdateOrientationVectors();
-        camera->_updateTransform();
+        // camera->_updateTransform();
         
     }
     ImGui::Separator();
@@ -277,17 +277,17 @@ void WindowSDL::ICameraOptions() {
     if (ImGui::SliderAngle("Yaw", &angles.y,  -89.0f, 89.0f, "%.2f°")){
         camera->orientation = glm::quat(angles);
         camera->UpdateOrientationVectors();
-        camera->_updateTransform();
+        // camera->_updateTransform();
     }
     if (ImGui::SliderAngle("Pitch", &angles.x, -179.0f, 180.f, "%.2f°")){
         camera->orientation = glm::quat(angles);
         camera->UpdateOrientationVectors();
-        camera->_updateTransform();
+        // camera->_updateTransform();
     }
     if (ImGui::SliderAngle("Roll", &angles.z, -179.0f, 180.f, "%.2f°")){
         camera->orientation = glm::quat(angles);
         camera->UpdateOrientationVectors();
-        camera->_updateTransform();
+        // camera->_updateTransform();
     }
 
     ImGui::Separator();
@@ -550,40 +550,42 @@ void WindowSDL::INodeOptions() {
     static bool _show = true;
     if (ImGui::Checkbox("Show", &SceneNode::selectedNode->show)) SceneNode::selectedNode->_ChangeSelectedState(SceneNode::selectedNode->show);
     ImGui::Separator();
-    // Might want to translate in the world space instead since doing it in the local space will be weird
-    glm::vec3 worldPos = (SceneNode::selectedNode->parentNode) ? 
-                            SceneNode::selectedNode->parentNode->GetTransform() * glm::vec4(SceneNode::selectedNode->localPos, 1.0f):
-                            SceneNode::selectedNode->localPos;
-    if (ImGui::DragFloat3("Translation", glm::value_ptr(worldPos), 0.01f, -FLT_MAX, FLT_MAX, "%.3f")){
-        if (SceneNode::selectedNode->parentNode)
-        SceneNode::selectedNode->localPos = glm::vec3(glm::inverse(SceneNode::selectedNode->parentNode->GetTransform()) * glm::vec4(worldPos, 1.0f));
-        else
-        SceneNode::selectedNode->localPos = worldPos;
+    if (ImGui::CollapsingHeader("Transforms")){
+        // Might want to translate in the world space instead since doing it in the local space will be weird
+        glm::vec3 worldPos = (SceneNode::selectedNode->parentNode) ? 
+                                SceneNode::selectedNode->parentNode->GetTransform() * glm::vec4(SceneNode::selectedNode->localPos, 1.0f):
+                                SceneNode::selectedNode->localPos;
+        if (ImGui::DragFloat3("Translation", glm::value_ptr(worldPos), 0.01f, -FLT_MAX, FLT_MAX, "%.3f")){
+            if (SceneNode::selectedNode->parentNode)
+            SceneNode::selectedNode->localPos = glm::vec3(glm::inverse(SceneNode::selectedNode->parentNode->GetTransform()) * glm::vec4(worldPos, 1.0f));
+            else
+            SceneNode::selectedNode->localPos = worldPos;
+        }
+        glm::vec3 scale = SceneNode::selectedNode->localScale;
+        // static float uni_scale = 1.0f;
+        // If we want, but I thought it might not be worth it idk.
+        float uni_scale = (SceneNode::selectedNode->localScale.x > SceneNode::selectedNode->localScale.y)     ?
+                            ((SceneNode::selectedNode->localScale.x > SceneNode::selectedNode->localScale.z)  ?
+                                SceneNode::selectedNode->localScale.x: SceneNode::selectedNode->localScale.z)
+                            :((SceneNode::selectedNode->localScale.y > SceneNode::selectedNode->localScale.z) ?
+                                SceneNode::selectedNode->localScale.y: SceneNode::selectedNode->localScale.z);
+        if (ImGui::SliderFloat("Uniform Scale", &uni_scale, 0.00001f, 3.0f, "%.5f", ImGuiSliderFlags_Logarithmic))
+            SceneNode::selectedNode->RecursiveScale(uni_scale);
+        if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.0001f, 0.0001f, 5, "%.5f"))
+            SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->localScale);
+        glm::vec3 angles = glm::eulerAngles(SceneNode::selectedNode->localOrientation);
+        if (ImGui::SliderAngle("Yaw", &angles.y, -89.0f, 89.0f, "%.2f°"))
+            SceneNode::selectedNode->localOrientation = glm::quat(angles);
+        if (ImGui::SliderAngle("Pitch", &angles.x, -179.0f, 180.f, "%.2f°"))
+            SceneNode::selectedNode->localOrientation = glm::quat(angles);
+        if (ImGui::SliderAngle("Roll", &angles.z, -179.0f, 180.f, "%.2f°"))
+            SceneNode::selectedNode->localOrientation = glm::quat(angles);
     }
-    glm::vec3 scale = SceneNode::selectedNode->localScale;
-    static float uni_scale = 1.0f;
-    // If we want, but I thought it might not be worth it idk.
-    // float uni_scale = (SceneNode::selectedNode->localScale.x > SceneNode::selectedNode->localScale.y)     ?
-    //                     ((SceneNode::selectedNode->localScale.x > SceneNode::selectedNode->localScale.z)  ?
-    //                         SceneNode::selectedNode->localScale.x: SceneNode::selectedNode->localScale.z)
-    //                     :((SceneNode::selectedNode->localScale.y > SceneNode::selectedNode->localScale.z) ?
-    //                         SceneNode::selectedNode->localScale.y: SceneNode::selectedNode->localScale.z);
-    if (ImGui::SliderFloat("Uniform Scale", &uni_scale, 0.00001f, 3.0f, "%.5f", ImGuiSliderFlags_Logarithmic))
-        SceneNode::selectedNode->RecursiveScale(uni_scale);
-    if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.0001f, 0.0001f, 5, "%.5f"))
-        SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->localScale);
-    glm::vec3 angles = glm::eulerAngles(SceneNode::selectedNode->localOrientation);
-    if (ImGui::SliderAngle("Yaw", &angles.y, -89.0f, 89.0f, "%.2f°"))
-        SceneNode::selectedNode->localOrientation = glm::quat(angles);
-    if (ImGui::SliderAngle("Pitch", &angles.x, -179.0f, 180.f, "%.2f°"))
-        SceneNode::selectedNode->localOrientation = glm::quat(angles);
-    if (ImGui::SliderAngle("Roll", &angles.z, -179.0f, 180.f, "%.2f°"))
-        SceneNode::selectedNode->localOrientation = glm::quat(angles);
     if (SceneNode::selectedNode->mesh){
         glm::vec3 color = SceneNode::selectedNode->color;
         if (ImGui::ColorEdit3("Color", glm::value_ptr(color)))
             SceneNode::selectedNode->color = color;
-    }
+    }   
     if (ImGui::Button("Reset Transform", ImVec2(40, 20))) {
         SceneNode::selectedNode->localPos = glm::vec3(0);
         SceneNode::selectedNode->localOrientation = glm::quat();
