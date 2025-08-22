@@ -16,6 +16,8 @@
 #include <semaphore>
 #include <mutex>
 #include <sys/inotify.h>
+#include <sys/eventfd.h>
+#include <poll.h>
 float vertices[] = {
     -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
      0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
@@ -59,7 +61,7 @@ float vertices[] = {
     -0.5f, 0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
     -0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f
 };
-
+int ext = eventfd(0, EFD_NONBLOCK);// Atomically handeled
 
 int main() {
 
@@ -88,12 +90,37 @@ int main() {
         }
     };
     auto watch = [&](){
+        struct pollfd fds[2] = {
+            { inotifyFileDescriptor, POLLIN, 0 },
+            { ext, POLLIN, 0 }
+        };
         while (!quit){
-            char buf[sizeof(inotify_event)];
-            read(inotifyFileDescriptor, buf, sizeof(inotify_event));
-            uint64_t one = 1;
-            if (Shader::autoReload)
-                write(eventFileDescriptor, &one, sizeof(one));// just to wake up the thread if it's sleeping
+            int pollNum = poll(fds, 2, -1);
+            if (pollNum == -1) {
+                // TOLOG
+                if (errno == EINTR) continue;
+                perror("poll");
+                break;
+            }
+            if (fds[0].revents & POLLIN) {
+                char buf[sizeof(inotify_event)];
+                ssize_t len = read(inotifyFileDescriptor, buf, sizeof(inotify_event));// NOTE: We might also make this non blocking....idk study it man
+                if (len == -1 && errno != EAGAIN) {
+                    // TOLOG
+                    perror("read");
+                    break;
+                }
+                if (Shader::autoReload) {
+                    uint64_t one = 1;
+                    write(eventFileDescriptor, &one, sizeof(uint64_t));
+                }
+            }
+            if (fds[1].revents & POLLIN) {
+                uint64_t u;
+                read(ext, &u, sizeof(uint64_t));
+                // TOLOG maybe
+                // std::cout << "Received eventfd signal: " << u << std::endl;
+            }
         }
     };
     std::thread updateThread(update);
@@ -102,10 +129,9 @@ int main() {
     while (!quit){
         read(eventFileDescriptor, &i, sizeof(uint64_t));
         if (i > 0){
-            std::cout << "Woke up from eventfd: "<< i << std::endl;
             Shader::shaders[Shader::inUse]->Reload();
             i = 0;
-        }        
+        }
         signal_to_render.acquire();
         window.PollEvents(&quit);
         Shader::shaders[Shader::inUse]->setmat4("transform", Camera::cameras[Camera::inUse]->GetTransform());
@@ -113,6 +139,8 @@ int main() {
         window.Render();
         signal_to_update.release();
     }
+    uint64_t one = 1;
+    write(ext, &one, sizeof(uint64_t));
     watchShaders.join();
     updateThread.join();
     return 0;

@@ -79,6 +79,7 @@ void WindowSDL::PollEvents(bool* quit) {
                 }
                 if (state[SDL_SCANCODE_ESCAPE]) {
                     *quit = true;
+                    // close(inotifyFileDescriptor);// to break the wating in the blocking function "read" in "watch"
                 }
                 break;
 
@@ -89,7 +90,6 @@ void WindowSDL::PollEvents(bool* quit) {
             case SDL_EVENT_MOUSE_BUTTON_DOWN:
                 if (event.button.button == SDL_BUTTON_LEFT) {
                     Dragging = true;
-                    // if (event.button.clicks == 2) SceneNode::selectedNode = ExtractNode(event.button.x, event.button.y);
                 }
                 break;
 
