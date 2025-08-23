@@ -88,6 +88,7 @@ int main() {
             std::swap(SceneNode::backBuffer, SceneNode::frontBuffer);
             i = 1;
             write(signal_to_render, &i, sizeof(uint64_t));
+            i = 0;
         }
     };
     auto watch = [&](){
@@ -106,6 +107,7 @@ int main() {
                 if (Shader::autoReload) {
                     i = 1;
                     write(eventFileDescriptor, &i, sizeof(uint64_t));
+                    i = 0;
                 }
             }
             if (fds[1].revents & POLLIN) {
@@ -130,6 +132,7 @@ int main() {
         window.Render();
         i = 1;
         write(signal_to_update, &i, sizeof(uint64_t));
+        i = 0;
     }
     uint64_t ext = 1;
     write(signal_to_exit, &ext, sizeof(uint64_t));
