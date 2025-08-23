@@ -135,7 +135,7 @@ void SceneNode::draw() const{
     if (!mesh || !show) return;
     // ATTENTION: WTF is this doing here?!!
     // Shader::shaders[shaderIndex]->setmat4("transform", boundWindow->camera->transform);
-    Shader::shaders[shaderIndex]-> setmat4("model", glm::scale(((*renderBuffer)[id]).worldTransform, localScale));
+    Shader::shaders[shaderIndex]-> setmat4("model", glm::translate(glm::scale(((*renderBuffer)[id]).worldTransform, localScale), mesh->meshPos));
     Shader::shaders[shaderIndex]-> setmat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
     Shader::shaders[shaderIndex]-> setfloatv3("ObjColor", ((*renderBuffer)[id]).color);
     mesh-> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class. UPDATE: I think this is done now.

@@ -59,7 +59,6 @@ public:
     void IOpenglOptions() const;
     void ISimulationOptions();
     void IGraph();
-    void INavigationPanal(int& current_section);
+    void INavigationPanal();
     void ILog() const;
-    void ITest();
 };

@@ -23,6 +23,7 @@ private:
     unsigned int normVBO; // Added for normals
     int _indexEnum; // Removed -1 initialization
 public:
+    glm::vec3 meshPos;
     unsigned int positionsCount;
     unsigned int indicesCount;
     static Mesh* meshes[MAX_MESH_COUNT];

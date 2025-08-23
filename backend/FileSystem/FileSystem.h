@@ -18,10 +18,11 @@ struct VertexKey {
     }
 };
 
-void _LoadOBJ(float* _pos, float* _normal, VertexKey* _indices, const char* path);
-void _Count(const char* path, int& _posCount, int& _normalCount, int& _faceCount);
+// void _LoadOBJ(float* _pos, float* _normal, VertexKey* _indices, const char* path);
+// void _Count(const char* path, int& _posCount, int& _normalCount, int& _faceCount);
 Mesh* LoadOBJ(const char* path);
 Mesh* LoadGLB(const char* path);
+Mesh* LoadSDL(const char* path);
 std::string LoadShader(const char* path);
 
 namespace std {

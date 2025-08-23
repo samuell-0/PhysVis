@@ -12,7 +12,7 @@ Mesh::~Mesh() {
 template<typename IndexType>
 Mesh::Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, 
            int posCount, int normCount, int idxCount, int indexEnum)
-    : meshName(name), index(0), place(0), positionsCount(posCount), indicesCount(idxCount), _indexEnum(indexEnum) {
+    : meshName(name), index(0), place(0), positionsCount(posCount), indicesCount(idxCount), _indexEnum(indexEnum), meshPos(glm::vec3(0.0f)) {
     
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
@@ -38,7 +38,7 @@ Mesh::Mesh(const char* name, const float* positions, const float* normals, const
 }
 Mesh::Mesh(const char* name, const float* vertices, const int* indices, int count_of_each_vertex_, 
            int posCount, int count_triangles)
-    : meshName(name), index(0), place(0), positionsCount(posCount), indicesCount(count_triangles * 3), _indexEnum(GL_UNSIGNED_INT) {
+    : meshName(name), index(0), place(0), positionsCount(posCount), indicesCount(count_triangles * 3), _indexEnum(GL_UNSIGNED_INT), meshPos(glm::vec3(0.0f)) {
     stride = count_of_each_vertex_ * sizeof(float);
 
     glGenBuffers(1, &VBO);
@@ -54,7 +54,7 @@ Mesh::Mesh(const char* name, const float* vertices, const int* indices, int coun
 }
 Mesh::Mesh(const char* name, const float* vertices, int count_of_each_vertex_, 
            int posCount)
-    : meshName(name), index(0), place(0), positionsCount(posCount), _indexEnum(0), indicesCount(0) {
+    : meshName(name), index(0), place(0), positionsCount(posCount), _indexEnum(0), indicesCount(0), meshPos(glm::vec3(0.0f)) {
     stride = count_of_each_vertex_ * sizeof(float);
 
     glGenBuffers(1, &VBO);

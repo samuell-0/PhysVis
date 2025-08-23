@@ -135,7 +135,7 @@ void WindowSDL::Render(){
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     if (SceneNode::root) SceneNode::root->Render();
     IInit();
-    ITest();
+    INavigationPanal();
     IRender();
     SDL_GL_SwapWindow(window);
 }
@@ -350,6 +350,16 @@ void WindowSDL::MeshOptions(){
 
     ImGui::BeginChild("mesh info", ImVec2(0, 0), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
     ImGui::Text("Here goes mesh info: ");
+    static char meshFile[128] = "";
+    ImGui::InputText("Mesh File Path", meshFile, IM_ARRAYSIZE(meshFile));
+    if (ImGui::Button("Import Mesh")) {
+        ImGui::OpenPopup("Import Status");
+        // Placeholder: Actual import requires file I/O and mesh parsing
+    }
+    if (ImGui::BeginPopup("Import Status")) {
+        ImGui::Text("Mesh import not implemented (prototype).");
+        ImGui::EndPopup();
+    }
     ImGui::EndChild();
     ImGui::End();
 }
@@ -551,7 +561,7 @@ void WindowSDL::INodeOptions() {
     if (ImGui::Checkbox("Show", &SceneNode::selectedNode->show)) SceneNode::selectedNode->_ChangeSelectedState(SceneNode::selectedNode->show);
     ImGui::Separator();
     if (ImGui::CollapsingHeader("Transforms")){
-        // Might want to translate in the world space instead since doing it in the local space will be weird
+        // NOTE: Might want to do the traslation in the camera space. It is currently in the world space
         glm::vec3 worldPos = (SceneNode::selectedNode->parentNode) ? 
                                 SceneNode::selectedNode->parentNode->GetTransform() * glm::vec4(SceneNode::selectedNode->localPos, 1.0f):
                                 SceneNode::selectedNode->localPos;
@@ -1108,7 +1118,7 @@ void WindowSDL::IGraph(){
 //     ImGui::EndChild();
 // }
 
-void WindowSDL::INavigationPanal(int& current_section){
+void WindowSDL::INavigationPanal(){
     ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowPos(ImVec2(0, 300), ImGuiCond_FirstUseEver);
     ImGui::Begin("INavigationPanal", nullptr,
@@ -1118,52 +1128,39 @@ void WindowSDL::INavigationPanal(int& current_section){
         ImGuiWindowFlags_NoScrollbar |
         ImGuiWindowFlags_NoMove
     );
-    if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
-        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+    // NOTE: meh...
+    // if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
+    //     if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
     ImGui::BeginGroup();
     ImGui::BeginChild("Navigation", ImVec2(0, 0), ImGuiChildFlags_Border | ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX|ImGuiChildFlags_AutoResizeY);
     const char* sections[] = {"Scene", "Node", "Camera", "Mesh", "Simulation", "OpenGL"};
-    int num_sections = IM_ARRAYSIZE(sections);
+    const int num_sections = IM_ARRAYSIZE(sections);
+    static bool show[num_sections] = { false, false, false, false, false, false };
     for (int i = 0; i < num_sections; ++i) {
         ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign, ImVec2(0.0f, 0.5f));
-        if (ImGui::Selectable(sections[i], (current_section == i))) 
-            current_section = (current_section == i) ? -1: i;
+        if (ImGui::Selectable(sections[i], show[i] ))
+            show[i] = (show[i]) ? false: true;
+        if (state[SDL_SCANCODE_N])
+            for(bool& b: show)
+                b = false;
         ImGui::PopStyleVar();
     }
+    if(show[0]) // Scene
+        ISceneInfo();
+    if(show[1]) // Node
+        INodeOptions();
+    if(show[2]) // Camera
+        ICameraOptions();
+    if(show[3]) // Mesh
+        MeshOptions();
+    if(show[4]) // Simulation
+        ISimulationOptions();
+    if(show[5]) // OpenGL
+        IOpenglOptions();
+    IGraph();
+    ILog();
     ImGui::EndChild();
     ImGui::EndGroup();
     ImGui::End();
 }
-void WindowSDL::ITest() {
 
-    IGraph();
-    
-    static int current_section = -1;
-
-    INavigationPanal(current_section);
-    
-    switch (current_section) {
-        case 0: // Scene
-            ISceneInfo();
-            break;
-        case 1: // Node
-            INodeOptions();
-            break;
-        case 2: // Camera
-            ICameraOptions();
-            break;
-        case 3: // Mesh
-            MeshOptions();
-            break;
-        case 4: // Simulation
-            ISimulationOptions();
-            break;
-        case 5: // OpenGL
-            IOpenglOptions();
-            break;
-        default:
-            break;
-    }
-
-    ILog();
-}
