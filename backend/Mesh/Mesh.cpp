@@ -1,18 +1,20 @@
 #include "Mesh.h"
 
+Mesh* Mesh::meshes[MAX_MESH_COUNT] = { nullptr };
+int Mesh::meshCount = 0;
+
 Mesh::~Mesh() {
     glDeleteBuffers(1, &VBO);
     glDeleteBuffers(1, &normVBO);
     glDeleteBuffers(1, &EBO);
     glDeleteVertexArrays(1, &VAO);
-    meshes[index] = nullptr; // Clear the mesh from the static array
-
+    meshes[meshIndex] = nullptr;
 }
 
 template<typename IndexType>
 Mesh::Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, 
            int posCount, int normCount, int idxCount, int indexEnum)
-    : meshName(name), index(0), place(0), positionsCount(posCount), indicesCount(idxCount), _indexEnum(indexEnum), meshPos(glm::vec3(0.0f)) {
+    : meshName(name), index(0), place(0), positionsCount(posCount), indicesCount(idxCount), _indexEnum(indexEnum), localMeshPos(glm::vec3(0.0f)) {
     
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
@@ -35,10 +37,11 @@ Mesh::Mesh(const char* name, const float* positions, const float* normals, const
     glGenBuffers(1, &EBO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, idxCount * sizeof(IndexType), indices, GL_STATIC_DRAW);
+    AddMesh();
 }
 Mesh::Mesh(const char* name, const float* vertices, const int* indices, int count_of_each_vertex_, 
            int posCount, int count_triangles)
-    : meshName(name), index(0), place(0), positionsCount(posCount), indicesCount(count_triangles * 3), _indexEnum(GL_UNSIGNED_INT), meshPos(glm::vec3(0.0f)) {
+    : meshName(name), index(0), place(0), positionsCount(posCount), indicesCount(count_triangles * 3), _indexEnum(GL_UNSIGNED_INT), localMeshPos(glm::vec3(0.0f)) {
     stride = count_of_each_vertex_ * sizeof(float);
 
     glGenBuffers(1, &VBO);
@@ -51,10 +54,11 @@ Mesh::Mesh(const char* name, const float* vertices, const int* indices, int coun
 
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
+    AddMesh();
 }
 Mesh::Mesh(const char* name, const float* vertices, int count_of_each_vertex_, 
            int posCount)
-    : meshName(name), index(0), place(0), positionsCount(posCount), _indexEnum(0), indicesCount(0), meshPos(glm::vec3(0.0f)) {
+    : meshName(name), index(0), place(0), positionsCount(posCount), _indexEnum(0), indicesCount(0), localMeshPos(glm::vec3(0.0f)) {
     stride = count_of_each_vertex_ * sizeof(float);
 
     glGenBuffers(1, &VBO);
@@ -63,17 +67,18 @@ Mesh::Mesh(const char* name, const float* vertices, int count_of_each_vertex_,
 
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
+    AddMesh();
 }
 void Mesh::_ArrDraw() const{
-    GLenum err;
-    // while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
+    GLenum err;// TOLOG
+    while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, positionsCount);
 }
 
 void Mesh::_ElemDraw() const{
-    GLenum err;
+    GLenum err;// TOLOG
     while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
     glBindVertexArray(VAO);
     glDrawElements(GL_TRIANGLES, indicesCount, _indexEnum, nullptr);
@@ -93,19 +98,19 @@ void Mesh::Pointer(int size) {
     place += size * sizeof(float);
 }
 
-void Mesh::AddMesh(int index) {
-    meshes[index] = this;
+void Mesh::AddMesh() {
+    meshes[meshCount] = this;
+    meshIndex = meshCount;
+    meshCount++;
 }
-    void Mesh::Close() {
-        for (int i = 0; i < MAX_MESH_COUNT; ++i) {
-            if (meshes[i]) {
-                delete meshes[i];
-                meshes[i] = nullptr;
-            }
+void Mesh::Close() {
+    for (int i = 0; i < meshCount; ++i) {
+        if (meshes[i]) {
+            delete meshes[i];
+            meshes[i] = nullptr;
         }
     }
-Mesh* Mesh::meshes[MAX_MESH_COUNT] = { nullptr };
-
+}
 // Explicit template instantiations
 template Mesh::Mesh(const char* name, const float*, const float*, const uint16_t*, int, int, int, int);
 template Mesh::Mesh(const char* name, const float*, const float*, const uint32_t*, int, int, int, int);

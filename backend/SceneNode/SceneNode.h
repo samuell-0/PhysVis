@@ -36,8 +36,8 @@ class SceneNode{
         static unsigned int depthRBO;
         static SceneNode* root;
         static SceneNode* selectedNode;
-        static RenderItem (*renderBuffer)[MAX_RENDABLES_COUNT];
-        static RenderItem (*updateBuffer)[MAX_RENDABLES_COUNT];
+        static RenderItem (*frontBuffer)[MAX_RENDABLES_COUNT];
+        static RenderItem (*backBuffer)[MAX_RENDABLES_COUNT];
 
         SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, SceneNode* parent_ = selectedNode, glm::vec3 color_ = glm::vec3(1, 1, 1));
         ~SceneNode();

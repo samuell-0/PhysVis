@@ -72,7 +72,7 @@ int main() {
     cube->Pointer(3);
     cube->Pointer(2);
 
-    SceneNode* Cube = new SceneNode("cube", cube);
+    SceneNode* Cube = new SceneNode("cube", nullptr);
     Cube->Scale(0.2);
     SceneNode::root = Cube;
     Camera* camera = new Camera(window);
@@ -85,7 +85,7 @@ int main() {
         while(!quit){
             SceneNode::root->Update();
             signal_to_update.acquire();
-            std::swap(SceneNode::updateBuffer, SceneNode::renderBuffer);
+            std::swap(SceneNode::backBuffer, SceneNode::frontBuffer);
             signal_to_render.release();
         }
     };

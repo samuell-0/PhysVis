@@ -23,9 +23,11 @@ private:
     unsigned int normVBO; // Added for normals
     int _indexEnum; // Removed -1 initialization
 public:
-    glm::vec3 meshPos;
+    glm::vec3 localMeshPos;
     unsigned int positionsCount;
     unsigned int indicesCount;
+    int meshIndex;
+    static int meshCount;
     static Mesh* meshes[MAX_MESH_COUNT];
     const char* meshName;
     Mesh(const char* name, const float* vertices, const int* indices, int count_of_each_vertex_, int posCount, int count_triangles);
@@ -37,7 +39,7 @@ public:
     void _ElemDraw() const;
     void _ArrDraw() const;
     void Draw() const;
-    void AddMesh(int index);
+    void AddMesh();
 
     static void Close();
 

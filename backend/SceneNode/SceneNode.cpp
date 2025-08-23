@@ -11,9 +11,9 @@ SceneNode* SceneNode::selectedNode = nullptr;
 WindowSDL* SceneNode::boundWindow = nullptr;
 
 RenderItem renderArr[MAX_RENDABLES_COUNT] = { nullptr };
-RenderItem (*SceneNode::renderBuffer)[MAX_RENDABLES_COUNT] = &renderArr;
+RenderItem (*SceneNode::frontBuffer)[MAX_RENDABLES_COUNT] = &renderArr;
 RenderItem updateArr[MAX_RENDABLES_COUNT] = { nullptr };
-RenderItem (*SceneNode::updateBuffer)[MAX_RENDABLES_COUNT] = &updateArr;
+RenderItem (*SceneNode::backBuffer)[MAX_RENDABLES_COUNT] = &updateArr;
 
 SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::vec3 color_)
     : mesh(mesh_), parentNode(parent_), color(color_), childrenCount(0), localScale(glm::vec3(1, 1, 1)), 
@@ -25,21 +25,17 @@ SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::v
     strncpy(label, label_, 20);
     label[20] = '\0';// FIXME
 
-    if(parentNode) 
+    if(parentNode)
         parentNode->AddChild(this);
-    else
+    else{
         root = this;
-    
-    selectedNode = this;
+        selectedNode = this;
+        shaderIndex = 0;
+    }
     shaderIndex = 0;
-
     if (mesh){
-        ((*renderBuffer)[id]) = { 
-            mesh, 
-            worldTransform, 
-            color, 
-            shaderIndex };
-        (*updateBuffer)[id] = { mesh, worldTransform, color, shaderIndex };
+        (*frontBuffer)[id] = { mesh, worldTransform, color, shaderIndex };
+        (*backBuffer)[id]  = { mesh, worldTransform, color, shaderIndex };
     }
     }
 SceneNode::~SceneNode() {
@@ -133,11 +129,9 @@ void SceneNode::pDraw() const{
 }
 void SceneNode::draw() const{
     if (!mesh || !show) return;
-    // ATTENTION: WTF is this doing here?!!
-    // Shader::shaders[shaderIndex]->setmat4("transform", boundWindow->camera->transform);
-    Shader::shaders[shaderIndex]-> setmat4("model", glm::translate(glm::scale(((*renderBuffer)[id]).worldTransform, localScale), mesh->meshPos));
+    Shader::shaders[shaderIndex]-> setmat4("model", glm::translate(glm::scale(((*frontBuffer)[id]).worldTransform, localScale), mesh->localMeshPos));
     Shader::shaders[shaderIndex]-> setmat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
-    Shader::shaders[shaderIndex]-> setfloatv3("ObjColor", ((*renderBuffer)[id]).color);
+    Shader::shaders[shaderIndex]-> setfloatv3("ObjColor", ((*frontBuffer)[id]).color);
     mesh-> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class. UPDATE: I think this is done now.
 }
 void SceneNode::Render() const{
@@ -146,7 +140,7 @@ void SceneNode::Render() const{
         children[i]->Render();
     }
 }
-void SceneNode::Update(){
+void SceneNode::Update(){// Updates the back/update buffer
     if (parentNode) {
         worldTransform = parentNode->GetTransform() * GetTransform();
     } else {
@@ -154,7 +148,7 @@ void SceneNode::Update(){
     }
     // Update the render and update buffers
     if (mesh)
-        (*updateBuffer)[id] = { mesh, worldTransform, color, shaderIndex };
+        (*backBuffer)[id] = { mesh, worldTransform, color, shaderIndex };
 
     for (int i = 0; i < childrenCount; ++i) {
         children[i]->Update();

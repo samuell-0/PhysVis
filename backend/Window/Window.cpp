@@ -344,10 +344,17 @@ void WindowSDL::MeshOptions(){
     if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
         if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
 
-    static int item_current = 0;
-    const char* items[] = { "Mesh 1", "Mesh 2", "Mesh 3" };
-    ImGui::Combo("##xx", &item_current, items, IM_ARRAYSIZE(items));
-
+    for(int i = 0; i < Mesh::meshCount; ++i){
+        if (Mesh::meshes[i]){
+            ImGui::Text("Mesh: %s (Verts: %d, Indices: %d)", Mesh::meshes[i]->meshName, Mesh::meshes[i]->positionsCount, Mesh::meshes[i]->indicesCount);
+            ImGui::Selectable(Mesh::meshes[i]->meshName, SceneNode::selectedNode && SceneNode::selectedNode->mesh == Mesh::meshes[i]);
+            if (ImGui::BeginDragDropSource()) {
+                ImGui::SetDragDropPayload("Mesh", &Mesh::meshes[i], sizeof(Mesh*));
+                ImGui::Text("Assign to node: %s", Mesh::meshes[i]->meshName);
+                ImGui::EndDragDropSource();
+            }
+        }
+    }
     ImGui::BeginChild("mesh info", ImVec2(0, 0), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
     ImGui::Text("Here goes mesh info: ");
     static char meshFile[128] = "";
@@ -548,6 +555,16 @@ void WindowSDL::INodeOptions() {
             }
             ImGui::EndDragDropTarget();
         }
+        if (ImGui::BeginDragDropTarget()){
+            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Mesh")) {
+                Mesh* draggedMesh = *(Mesh**)payload->Data;
+                node->mesh = draggedMesh;
+                std::cout << node->id << std::endl;
+                (*SceneNode::frontBuffer)[node->id] = { node->mesh, node->worldTransform, node->color, node->shaderIndex };
+                (*SceneNode::backBuffer )[node->id] = { node->mesh, node->worldTransform, node->color, node->shaderIndex };
+            }
+            ImGui::EndDragDropTarget();
+        }
         if (open) {
             for (int i = 0; i < node->childrenCount; ++i) {
                 drawNodeRef(node->children[i], drawNodeRef);
@@ -580,9 +597,9 @@ void WindowSDL::INodeOptions() {
                             :((SceneNode::selectedNode->localScale.y > SceneNode::selectedNode->localScale.z) ?
                                 SceneNode::selectedNode->localScale.y: SceneNode::selectedNode->localScale.z);
         if (ImGui::SliderFloat("Uniform Scale", &uni_scale, 0.00001f, 3.0f, "%.5f", ImGuiSliderFlags_Logarithmic))
-            SceneNode::selectedNode->RecursiveScale(uni_scale);
+            SceneNode::selectedNode->Scale(uni_scale);// NOTE: Not recurcive. 
         if (ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.0001f, 0.0001f, 5, "%.5f"))
-            SceneNode::selectedNode->RecursiveScale(scale / SceneNode::selectedNode->localScale);
+            SceneNode::selectedNode->Scale(scale / SceneNode::selectedNode->localScale);
         glm::vec3 angles = glm::eulerAngles(SceneNode::selectedNode->localOrientation);
         if (ImGui::SliderAngle("Yaw", &angles.y, -89.0f, 89.0f, "%.2f°"))
             SceneNode::selectedNode->localOrientation = glm::quat(angles);
@@ -653,7 +670,7 @@ void WindowSDL::INodeOptions() {
         //     if (*childLabel == *SceneNode::selectedNode->label)
         //         break;
         //         // Something to the log, if we name it the same as any other sister node's label
-        SceneNode* child = new SceneNode(childLabel, nullptr, SceneNode::selectedNode);
+        SceneNode* child = new SceneNode(childLabel);
     }
     ImGui::SameLine();
     if (ImGui::Button("Delete Node") && SceneNode::selectedNode != SceneNode::root) {
