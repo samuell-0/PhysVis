@@ -18,6 +18,7 @@
 #include <sys/inotify.h>
 #include <sys/eventfd.h>
 #include <poll.h>
+#include <atomic>
 float vertices[] = {
     -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f,
      0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f,
@@ -105,9 +106,7 @@ int main() {
                 read(inotifyFileDescriptor, buf, sizeof(inotify_event));// NOTE: We might also make this non blocking....idk study it man
                 // TOLOG
                 if (Shader::autoReload) {
-                    i = 1;
-                    write(eventFileDescriptor, &i, sizeof(uint64_t));
-                    i = 0;
+                    shader_read_signal.store(true);
                 }
             }
             if (fds[1].revents & POLLIN) {
@@ -121,9 +120,10 @@ int main() {
     
     uint64_t i;
     while (!quit){
-        read(eventFileDescriptor, &i, sizeof(uint64_t));// Non blocking read
-        if (i == 1)
+        if (shader_read_signal){// Implict load
+            shader_read_signal.store(false);
             Shader::shaders[Shader::inUse]->Reload();
+        }
         
         read(signal_to_render, &i, sizeof(uint64_t));// A blocking read; waits for the update thread to finish its work and swap the pointers
         window.PollEvents(&quit);

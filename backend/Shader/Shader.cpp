@@ -12,7 +12,8 @@
 #include <sys/eventfd.h>
 
 int inotifyFileDescriptor = inotify_init();
-int eventFileDescriptor = eventfd(0, EFD_NONBLOCK);// Atomically handeled
+// int shader_read_signal = eventfd(0, EFD_NONBLOCK);// Atomically handeled
+std::atomic<bool> shader_read_signal(false);
 Shader* Shader::shaders[MAX_SHADER_COUNT] = {nullptr};
 int Shader::inUse = 0;
 int Shader::shaderCount = 0;

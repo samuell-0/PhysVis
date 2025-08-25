@@ -1,11 +1,12 @@
 #pragma once
 #include <string>
 #include <glm/glm.hpp>
+#include <atomic>
 
 #define MAX_SHADER_COUNT 5
 #define MAX_LIGHT_COUNT 4
 extern int inotifyFileDescriptor;
-extern int eventFileDescriptor;
+extern std::atomic<bool> shader_read_signal;
 //should always be created by new
 class Mesh;
 
