@@ -104,7 +104,7 @@ Mesh* LoadOBJ(const char* objPath){
 
     delete[] _Vertices;
     delete[] _Seen;
-    Mesh* mesh = new Mesh("sam", _pos, _normal, _indices, _posCount, _normalCount, _indexCount, GL_UNSIGNED_INT);
+    Mesh* mesh = new(Mesh::meshFreelist.GetPlace()) Mesh("sam", _pos, _normal, _indices, _posCount, _normalCount, _indexCount, GL_UNSIGNED_INT);
     delete[] indices  ;
     // delete[] _indices  ;
     delete[] _pos;
@@ -191,10 +191,10 @@ Mesh* LoadGLB(const char* path){
     Mesh* result = nullptr;
     if (idxComponentType == 5123) { // UNSIGNED_SHORT
         const uint16_t* indices = reinterpret_cast<const uint16_t*>(indicesRaw);
-        result = new Mesh("sam", positions, normals, indices, posCount, normalCount, idxCount, GL_UNSIGNED_SHORT);
+        result = new(Mesh::meshFreelist.GetPlace()) Mesh("sam", positions, normals, indices, posCount, normalCount, idxCount, GL_UNSIGNED_SHORT);
     } else if (idxComponentType == 5125) { // UNSIGNED_INT
         const uint32_t* indices = reinterpret_cast<const uint32_t*>(indicesRaw);
-        result = new Mesh("sam", positions, normals, indices, posCount, normalCount, idxCount, GL_UNSIGNED_INT);
+        result = new(Mesh::meshFreelist.GetPlace()) Mesh("sam", positions, normals, indices, posCount, normalCount, idxCount, GL_UNSIGNED_INT);
     }
     delete[] data;
     return result;

@@ -345,12 +345,13 @@ void WindowSDL::MeshOptions(){
         if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
 
     for(int i = 0; i < Mesh::meshCount; ++i){
-        if (Mesh::meshes[i]){
-            ImGui::Text("Mesh: %s (Verts: %d, Indices: %d)", Mesh::meshes[i]->meshName, Mesh::meshes[i]->positionsCount, Mesh::meshes[i]->indicesCount);
-            ImGui::Selectable(Mesh::meshes[i]->meshName, SceneNode::selectedNode && SceneNode::selectedNode->mesh == Mesh::meshes[i]);
+        if (((Mesh*)Mesh::meshFreelist[i])){
+            ImGui::Text("Mesh: %s (Verts: %d, Indices: %d)", ((Mesh*)Mesh::meshFreelist[i])->meshName, ((Mesh*)Mesh::meshFreelist[i])->positionsCount, ((Mesh*)Mesh::meshFreelist[i])->indicesCount);
+            ImGui::Selectable(((Mesh*)Mesh::meshFreelist[i])->meshName, SceneNode::selectedNode && SceneNode::selectedNode->mesh == ((Mesh*)Mesh::meshFreelist[i]));
             if (ImGui::BeginDragDropSource()) {
-                ImGui::SetDragDropPayload("Mesh", &Mesh::meshes[i], sizeof(Mesh*));
-                ImGui::Text("Assign to node: %s", Mesh::meshes[i]->meshName);
+                Mesh* mesh = (Mesh*)Mesh::meshFreelist[i];// FIXME: NOTE: I dont know why but directly using (Mesh*)Mesh::meshFreelist[i] causes a crash here and there
+                ImGui::SetDragDropPayload("Mesh", &mesh, sizeof(void*));
+                ImGui::Text("Assign to node: %s", mesh->meshName);
                 ImGui::EndDragDropSource();
             }
         }
@@ -358,8 +359,8 @@ void WindowSDL::MeshOptions(){
     ImGui::BeginChild("mesh info", ImVec2(0, 0), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
     ImGui::Text("Here goes mesh info: ");
     static char meshFile[128] = "";
-    ImGui::InputText("Mesh File Path", meshFile, IM_ARRAYSIZE(meshFile));
-    if (ImGui::Button("Import Mesh")) {
+    ImGui::InputText("Path", meshFile, IM_ARRAYSIZE(meshFile));
+    if (ImGui::Button("Import")) {
         ImGui::OpenPopup("Import Status");
         // Placeholder: Actual import requires file I/O and mesh parsing
     }
@@ -367,120 +368,14 @@ void WindowSDL::MeshOptions(){
         ImGui::Text("Mesh import not implemented (prototype).");
         ImGui::EndPopup();
     }
+    if (ImGui::Button("Delete Mesh") && SceneNode::selectedNode && SceneNode::selectedNode->mesh){
+        // FIXME: prototype
+        SceneNode::selectedNode->mesh->Delete();
+        SceneNode::selectedNode->mesh = nullptr;
+    }
     ImGui::EndChild();
     ImGui::End();
 }
-// void WindowSDL::MeshOptions() {
-    // Mesh Selection
-    // static int selectedMeshIdx = 0;
-    // std::vector<std::string> meshNames;
-    // std::vector<Mesh*> validMeshes;
-    // for (int i = 0; i < 20; ++i) { // Assuming Mesh::meshes size is 20
-    //     if (Mesh::meshes[i]) {
-    //         meshNames.push_back("Mesh " + std::to_string(i) + (Mesh::meshes[i]->positionsCount > 0 ? " (" + std::to_string(Mesh::meshes[i]->positionsCount) + " verts)" : ""));
-    //         validMeshes.push_back(Mesh::meshes[i]);
-    //     }
-    // }
-    // if (meshNames.empty()) {
-    //     ImGui::Text("No meshes available.");
-    //     return;
-    // }
-    // if (selectedMeshIdx >= validMeshes.size()) selectedMeshIdx = 0;
-    // const char* comboPreview = meshNames[selectedMeshIdx].c_str();
-    // if (ImGui::BeginCombo("Select Mesh", comboPreview)) {
-    //     for (int i = 0; i < meshNames.size(); ++i) {
-    //         bool isSelected = (selectedMeshIdx == i);
-    //         if (ImGui::Selectable(meshNames[i].c_str(), isSelected)) {
-    //             selectedMeshIdx = i;
-    //         }
-    //         if (isSelected) ImGui::SetItemDefaultFocus();
-    //     }
-    //     ImGui::EndCombo();
-    // }
-
-    // Mesh Info
-    // ImGui::BeginChild("Mesh Info", ImVec2(0, 100), true);
-    // Mesh* selectedMesh = validMeshes[selectedMeshIdx];
-    // ImGui::Text("Vertices: %d", selectedMesh->positionsCount);
-    // ImGui::Text("Indices: %d", selectedMesh->indicesCount);
-    // ImGui::Text("Draw Mode: %s", selectedMesh->_indexEnum == GL_UNSIGNED_INT || selectedMesh->_indexEnum == GL_UNSIGNED_SHORT ? "Indexed" : "Array");
-    // ImGui::Text("VBO: %u, EBO: %u, VAO: %u", selectedMesh->VBO, selectedMesh->EBO, selectedMesh->VAO);
-    // ImGui::EndChild();
-
-    // Mesh Actions
-    // ImGui::BeginGroup();
-    // if (ImGui::Button("Assign to Selected Node", ImVec2(40, 20)) && SceneNode::selectedNode) {
-    //     SceneNode::selectedNode->mesh = selectedMesh;
-    // }
-    // if (ImGui::Button("Delete Mesh", ImVec2(40, 20))) {
-    //     // Prototype: Mark mesh for deletion
-    //     delete Mesh::meshes[selectedMeshIdx];
-    //     Mesh::meshes[selectedMeshIdx] = nullptr;
-    //     selectedMeshIdx = 0;
-    // }
-    // if (ImGui::IsItemHovered()) {
-    //     ImGui::SetTooltip("Deletes the mesh and removes it from the list.");
-    // }
-    // if (ImGui::Button("Duplicate Mesh", ImVec2(40, 20))) {
-    //     // Prototype: Create a new mesh with the same data
-    //     for (int i = 0; i < 20; ++i) {
-    //         if (!Mesh::meshes[i]) {
-    //             // Note: Requires access to original mesh data (positions, normals, indices)
-    //             // For now, just set a placeholder
-    //             Mesh::meshes[i] = new Mesh(*selectedMesh); // Assumes Mesh has a copy constructor
-    //             break;
-    //         }
-    //     }
-    // }
-    // ImGui::EndGroup();
-
-    // // Prototype: Mesh Transform (Applied to Nodes Using This Mesh)
-    // if (ImGui::CollapsingHeader("Mesh Transform")) {
-    //     static glm::vec3 scale(1.0f);
-    //     static glm::vec3 translation(0.0f);
-    //     static glm::vec3 rotation(0.0f);
-    //     ImGui::DragFloat3("Scale", glm::value_ptr(scale), 0.1f, 0.1f, 10.0f);
-    //     ImGui::DragFloat3("Translate", glm::value_ptr(translation), 0.1f);
-    //     ImGui::DragFloat3("Rotate (Yaw/Pitch/Roll)", glm::value_ptr(rotation), 1.0f, -179.99f, 180.f);
-    //     if (ImGui::Button("Apply to Nodes", ImVec2(40, 20))) {
-    //         // Apply transform to all nodes using this mesh
-    //         auto applyTransform = [selectedMesh, scale, translation, rotation](SceneNode* node, auto& applyTransformRef) -> void {
-    //             if (node->mesh == selectedMesh) {
-    //                 node->Scale(scale / node->localScale);
-    //                 node->Translate(translation);
-    //                 node->Rotate(rotation.x, glm::vec3(0, 1, 0));
-    //                 node->Rotate(rotation.y, glm::vec3(1, 0, 0));
-    //                 node->Rotate(rotation.z, glm::vec3(0, 0, 1));
-    //             }
-    //             for (int i = 0; i < node->childrenCount; ++i) {
-    //                 applyTransformRef(node->children[i], applyTransformRef);
-    //             }
-    //         };
-    //         applyTransform(SceneNode::getRootNode(), applyTransform);
-    //         scale = glm::vec3(1.0f);
-    //         translation = glm::vec3(0.0f);
-    //         rotation = glm::vec3(0.0f);
-    //     }
-    // }
-
-    // // Prototype: Mesh Import (Placeholder)
-    // if (ImGui::CollapsingHeader("Mesh Import (Prototype)")) {
-    //     static char meshFile[128] = "";
-    //     ImGui::InputText("Mesh File Path", meshFile, IM_ARRAYSIZE(meshFile));
-    //     if (ImGui::Button("Import Mesh", ImVec2(40, 20))) {
-    //         ImGui::OpenPopup("Import Status");
-    //         // Placeholder: Actual import requires file I/O and mesh parsing
-    //     }
-    //     if (ImGui::BeginPopup("Import Status")) {
-    //         ImGui::Text("Mesh import not implemented (prototype).");
-    //         ImGui::EndPopup();
-    //     }
-    // }
-// }
-
-
-
-
 void WindowSDL::ILog() const {
     ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
     // FIXME: Position should be made automatic
@@ -559,7 +454,6 @@ void WindowSDL::INodeOptions() {
             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Mesh")) {
                 Mesh* draggedMesh = *(Mesh**)payload->Data;
                 node->mesh = draggedMesh;
-                std::cout << node->id << std::endl;
                 (*SceneNode::frontBuffer)[node->id] = { node->mesh, node->worldTransform, node->color, node->shaderIndex };
                 (*SceneNode::backBuffer )[node->id] = { node->mesh, node->worldTransform, node->color, node->shaderIndex };
             }
@@ -627,13 +521,13 @@ void WindowSDL::INodeOptions() {
     //     std::vector<Mesh*> validMeshes;
     //     meshNames.push_back("None");
     //     validMeshes.push_back(nullptr);
-    //     for (int i = 0; i < 20; ++i) { // Mesh::meshes size is 20
-    //         if (Mesh::meshes[i]) {
-    //             meshNames.push_back("Mesh " + std::to_string(i) + " (" + std::to_string(Mesh::meshes[i]->positionsCount) + " verts)");
-    //             validMeshes.push_back(Mesh::meshes[i]);
+    //     for (int i = 0; i < 20; ++i) { // Mesh::meshFreelist size is 20
+    //         if (((Mesh*)Mesh::meshFreelist[i])) {
+    //             meshNames.push_back("Mesh " + std::to_string(i) + " (" + std::to_string(((Mesh*)Mesh::meshFreelist[i])->positionsCount) + " verts)");
+    //             validMeshes.push_back(((Mesh*)Mesh::meshFreelist[i]));
     //         }
     //     }
-    //     const char* comboPreview = SceneNode::selectedNode->mesh ? ("Mesh " + std::to_string(std::distance(Mesh::meshes, std::find(Mesh::meshes, Mesh::meshes + 20, SceneNode::selectedNode->mesh))) + " (" + std::to_string(SceneNode::selectedNode->mesh->positionsCount) + " verts)").c_str() : "None";
+    //     const char* comboPreview = SceneNode::selectedNode->mesh ? ("Mesh " + std::to_string(std::distance(Mesh::meshFreelist, std::find(Mesh::meshFreelist, Mesh::meshFreelist + 20, SceneNode::selectedNode->mesh))) + " (" + std::to_string(SceneNode::selectedNode->mesh->positionsCount) + " verts)").c_str() : "None";
     //     if (ImGui::BeginCombo("Assign Mesh", comboPreview)) {
     //         for (int i = 0; i < meshNames.size(); ++i) {
     //             bool isSelected = (selectedMeshIdx == i);
@@ -742,7 +636,7 @@ void WindowSDL::IOpenglOptions() const {
         glPolygonMode(GL_FRONT_AND_BACK, wireframe ? GL_LINE : GL_FILL);
     }
     // if (ImGui::IsItemHovered()) {
-    //     ImGui::SetTooltip("Toggles wireframe rendering for all meshes.");
+    //     ImGui::SetTooltip("Toggles wireframe rendering for all meshFreelist.");
     // }
 
     static bool blend = false;
@@ -852,7 +746,7 @@ void WindowSDL::IOpenglOptions() const {
         static bool showBoundingBox = false;
         ImGui::Checkbox("Show Bounding Box (Prototype)", &showBoundingBox);
         // if (ImGui::IsItemHovered()) {
-        //     ImGui::SetTooltip("Renders bounding boxes for meshes (requires mesh bounds).");
+        //     ImGui::SetTooltip("Renders bounding boxes for meshFreelist (requires mesh bounds).");
         // }
         // Note: Requires mesh to store AABB and a debug rendering pass
     ImGui::Separator();

@@ -1,6 +1,6 @@
 #include "Mesh.h"
 
-Mesh* Mesh::meshes[MAX_MESH_COUNT] = { nullptr };
+FreeList Mesh::meshFreelist(sizeof(Mesh), MAX_MESH_COUNT);
 int Mesh::meshCount = 0;
 
 Mesh::~Mesh() {
@@ -8,9 +8,11 @@ Mesh::~Mesh() {
     glDeleteBuffers(1, &normVBO);
     glDeleteBuffers(1, &EBO);
     glDeleteVertexArrays(1, &VAO);
-    meshes[meshIndex] = nullptr;
 }
-
+void Mesh::Delete() {
+    this->~Mesh();
+    Mesh::meshFreelist.Free(this);
+}
 template<typename IndexType>
 Mesh::Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, 
            int posCount, int normCount, int idxCount, int indexEnum)
@@ -37,7 +39,7 @@ Mesh::Mesh(const char* name, const float* positions, const float* normals, const
     glGenBuffers(1, &EBO);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, idxCount * sizeof(IndexType), indices, GL_STATIC_DRAW);
-    AddMesh();
+    meshIndex = Mesh::meshCount++;
 }
 Mesh::Mesh(const char* name, const float* vertices, const int* indices, int count_of_each_vertex_, 
            int posCount, int count_triangles)
@@ -54,7 +56,7 @@ Mesh::Mesh(const char* name, const float* vertices, const int* indices, int coun
 
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
-    AddMesh();
+    meshIndex = Mesh::meshCount++;
 }
 Mesh::Mesh(const char* name, const float* vertices, int count_of_each_vertex_, 
            int posCount)
@@ -67,7 +69,7 @@ Mesh::Mesh(const char* name, const float* vertices, int count_of_each_vertex_,
 
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
-    AddMesh();
+    meshIndex = Mesh::meshCount++;
 }
 void Mesh::_ArrDraw() const{
     GLenum err;// TOLOG
@@ -97,19 +99,8 @@ void Mesh::Pointer(int size) {
     index++;
     place += size * sizeof(float);
 }
-
-void Mesh::AddMesh() {
-    meshes[meshCount] = this;
-    meshIndex = meshCount;
-    meshCount++;
-}
 void Mesh::Close() {
-    for (int i = 0; i < meshCount; ++i) {
-        if (meshes[i]) {
-            delete meshes[i];
-            meshes[i] = nullptr;
-        }
-    }
+    meshFreelist.~FreeList();// NOTE: I dont even need to call this
 }
 // Explicit template instantiations
 template Mesh::Mesh(const char* name, const float*, const float*, const uint16_t*, int, int, int, int);

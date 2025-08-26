@@ -60,7 +60,8 @@ void SceneNode::Close(){
     glDeleteTextures(1, &pickingTexture);
     glDeleteRenderbuffers(1, &depthRBO);
 
-    if (root) root->Delete();
+    // if (root) root->Delete();// no need to delete root because all nodes are in the freelist. see next line.
+    // nodeFreelist.~FreeList();// no need to call destructor explicitly because it will be called automatically at program termination
 }
 glm::mat4   SceneNode::GetTransform() const {
     return glm::translate(glm::mat4(1), localPos) * glm::mat4_cast(localOrientation);

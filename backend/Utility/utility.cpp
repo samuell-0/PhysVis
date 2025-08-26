@@ -14,7 +14,7 @@ glm::vec3 uQuaternionToEuler(const glm::quat& q) {
 
     return glm::vec3(roll, pitch, yaw);
 }
-FreeList::FreeList(int size_of_type, int num): head(new void*), next(new void*){// a pointer in the stack that points to a pointer in the heap(new void*)
+FreeList::FreeList(unsigned short int size_of_type, unsigned short int num): head(new void*), next(new void*), size(size_of_type){// a pointer in the stack that points to a pointer in the heap(new void*)
     base = (char*)malloc(num * size_of_type);// FIXME: size_of_type have to be at least size of a pointer(8 in here)
     for (int i = 0; i < num - 1; ++i)
         *(void**)(base + i * size_of_type) = (void*)(base + (i + 1) * size_of_type);
@@ -36,4 +36,7 @@ FreeList::~FreeList(){
     free(base);
     delete head;
     delete next;
+}
+void* FreeList::operator[](unsigned int index) {
+    return (void*)(base + index * size);
 }
