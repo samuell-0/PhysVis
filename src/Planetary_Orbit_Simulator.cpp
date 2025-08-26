@@ -74,7 +74,7 @@ int main() {
     cube->Pointer(3);
     cube->Pointer(2);
 
-    SceneNode* Cube = new SceneNode("cube", nullptr);
+    SceneNode* Cube = new(SceneNode::nodeFreelist.GetPlace()) SceneNode("cube", nullptr);
     Cube->Scale(0.2);
     SceneNode::root = Cube;
     Camera* camera = new Camera(window);

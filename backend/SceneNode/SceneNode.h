@@ -5,10 +5,11 @@
 #include <glm/gtc/quaternion.hpp>
 #include "Camera/Camera.h"
 #include "Shader/Shader.h"
-// #include "Window/Window.h"
+#include "Utility/utility.h"
 #define MAX_CHILDREN_COUNT 10
 #define MAX_RENDABLES_COUNT 20
-//should always be created by new
+#define MAX_NODES_COUNT 100
+//should always be created by new(place)
 class WindowSDL;
 struct RenderItem {
     Mesh* mesh;
@@ -18,7 +19,7 @@ struct RenderItem {
     // Add more if needed, e.g., for picking or custom props
 };
 class SceneNode{
-    public:        
+    public:
         glm::mat4 worldTransform; // The matrix we use to transform the node in the world
         int id;
         bool show;
@@ -38,9 +39,11 @@ class SceneNode{
         static SceneNode* selectedNode;
         static RenderItem (*frontBuffer)[MAX_RENDABLES_COUNT];
         static RenderItem (*backBuffer)[MAX_RENDABLES_COUNT];
+        static FreeList nodeFreelist;
 
         SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, SceneNode* parent_ = selectedNode, glm::vec3 color_ = glm::vec3(1, 1, 1));
         ~SceneNode();
+        void Delete();
         void Update();
         void Render() const;
         void pDraw(glm::vec3 c) const;

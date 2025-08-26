@@ -9,7 +9,7 @@ GLuint SceneNode::depthRBO = 0;
 SceneNode* SceneNode::root = nullptr;
 SceneNode* SceneNode::selectedNode = nullptr;
 WindowSDL* SceneNode::boundWindow = nullptr;
-
+FreeList SceneNode::nodeFreelist(sizeof(SceneNode), MAX_NODES_COUNT);
 RenderItem renderArr[MAX_RENDABLES_COUNT] = { nullptr };
 RenderItem (*SceneNode::frontBuffer)[MAX_RENDABLES_COUNT] = &renderArr;
 RenderItem updateArr[MAX_RENDABLES_COUNT] = { nullptr };
@@ -38,14 +38,20 @@ SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::v
         (*backBuffer)[id]  = { mesh, worldTransform, color, shaderIndex };
     }
     }
+void SceneNode::Delete(){
+    this->~SceneNode();
+    nodeFreelist.Free(this);
+}
 SceneNode::~SceneNode() {
-    // if (parentNode) parentNode->children[id] = nullptr;// can i?
-    for (int i = 0; i < childrenCount; ++i) {
-        if (children[i]) {
-            delete children[i];
-            children[i] = nullptr;
-        }
+    // FIXME: check again
+    if (parentNode){
+        parentNode->children[id] = nullptr;// can i?
+        uCompactArray(parentNode->children, parentNode->childrenCount);
+        parentNode->childrenCount--;
     }
+    for (int i = 0; i < childrenCount; ++i)
+        if (children[i])
+            children[i]->Delete();
 }
 
 void SceneNode::Close(){
@@ -54,7 +60,7 @@ void SceneNode::Close(){
     glDeleteTextures(1, &pickingTexture);
     glDeleteRenderbuffers(1, &depthRBO);
 
-    delete root;// delete the scene all together
+    if (root) root->Delete();
 }
 glm::mat4   SceneNode::GetTransform() const {
     return glm::translate(glm::mat4(1), localPos) * glm::mat4_cast(localOrientation);
@@ -98,7 +104,7 @@ glm::mat4   SceneNode::GetTransform() const {
 
 //     // pickin setup done
 
-//     root = new SceneNode("root", nullptr, nullptr);
+//     root = new(SceneNode::nodeFreelist.GetPlace()) SceneNode("root", nullptr, nullptr);
 //     selectedNode = root;
 //     return selectedNode;
 // }

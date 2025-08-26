@@ -5,19 +5,19 @@ CubeRobot::CubeRobot(const char* label_, Mesh* mesh_) : SceneNode(label_, mesh_)
     float s = 0.5f;
 
     // Body (Red)
-    body = new SceneNode("body", mesh_);
+    body = new(SceneNode::nodeFreelist.GetPlace()) SceneNode("body", mesh_);
     body->Scale(glm::vec3(0.7, 1.5, 0.7));
     body->Translate(glm::vec3(0, 0.3, 0)); // scaled
     AddChild(body);
 
     // Head (Green)
-    head = new SceneNode("head", mesh_);
+    head = new(SceneNode::nodeFreelist.GetPlace()) SceneNode("head", mesh_);
     head->Scale(glm::vec3(0.4, 0.7, 0.5));
     head->Translate(glm::vec3(0, 0.7, 0));
     body->AddChild(head);
 
     // // Left Arm (Blue)
-    leftArm = new SceneNode("left arm", mesh_); //FIXME: rotation from the origin of a node requier traslations as a function of the angle
+    leftArm = new(SceneNode::nodeFreelist.GetPlace()) SceneNode("left arm", mesh_); //FIXME: rotation from the origin of a node requier traslations as a function of the angle
     leftArm->Scale(glm::vec3(0.2, 1.5, 0.2));               //Either that or we have to modify the SceneNode class so we can put the node at any position in/out side of the mesh
     leftArm->Translate(glm::vec3(0, -0.7, 0));
     leftArm->Rotate(-90.0f, glm::vec3(1, 0, 0));
@@ -26,7 +26,7 @@ CubeRobot::CubeRobot(const char* label_, Mesh* mesh_) : SceneNode(label_, mesh_)
     body->AddChild(leftArm);
 
     // // Right Arm (Blue)
-    rightArm = new SceneNode("right arm", mesh_);
+    rightArm = new(SceneNode::nodeFreelist.GetPlace()) SceneNode("right arm", mesh_);
     rightArm->Scale(glm::vec3(0.2, 1.5, 0.2));        
     rightArm->Translate(glm::vec3(0, -0.7, 0));
     rightArm->Rotate(-90.0f, glm::vec3(1, 0, 0));
@@ -34,14 +34,14 @@ CubeRobot::CubeRobot(const char* label_, Mesh* mesh_) : SceneNode(label_, mesh_)
     body->AddChild(rightArm);
 
     // Left Limb (Blue)
-    leftLimb = new SceneNode("left limb", mesh_);
+    leftLimb = new(SceneNode::nodeFreelist.GetPlace()) SceneNode("left limb", mesh_);
     leftLimb->Scale(glm::vec3(0.2, 1.5, 0.2));
     // leftLimb->Rotate(180.0f, glm::vec3(1, 0, 0));
     leftLimb->Translate(glm::vec3(-0.2, -1.5, 0));
     body->AddChild(leftLimb);
 
     // Right Limb (Blue)
-    rightLimb = new SceneNode("right limb", mesh_);
+    rightLimb = new(SceneNode::nodeFreelist.GetPlace()) SceneNode("right limb", mesh_);
     rightLimb->Scale(glm::vec3(0.2, 1.5, 0.2));
     // rightLimb->Rotate(180.0f, glm::vec3(1, 0, 0));
     rightLimb->Translate(glm::vec3(0.2, -1.5, 0));

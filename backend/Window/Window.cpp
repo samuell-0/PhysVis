@@ -670,7 +670,7 @@ void WindowSDL::INodeOptions() {
         //     if (*childLabel == *SceneNode::selectedNode->label)
         //         break;
         //         // Something to the log, if we name it the same as any other sister node's label
-        SceneNode* child = new SceneNode(childLabel);
+        SceneNode* child = new(SceneNode::nodeFreelist.GetPlace()) SceneNode(childLabel);
     }
     ImGui::SameLine();
     if (ImGui::Button("Delete Node") && SceneNode::selectedNode != SceneNode::root) {
@@ -680,7 +680,8 @@ void WindowSDL::INodeOptions() {
         uCompactArray(SceneNode::selectedNode->parentNode->children, MAX_CHILDREN_COUNT);
         // std::cout << SceneNode::selectedNode->parentNode->childrenCount << std::endl;
         // for (int i = 0; i < SceneNode::selectedNode->parentNode->childrenCount; ++i) if(SceneNode::selectedNode->parentNode->children[i]->label) std::cout << SceneNode::selectedNode->parentNode->children[i] << std::endl;
-        delete SceneNode::selectedNode;
+        // delete SceneNode::selectedNode;
+        SceneNode::selectedNode->Delete();
         SceneNode::selectedNode = SceneNode::root;
     }
 
