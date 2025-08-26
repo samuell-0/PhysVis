@@ -30,3 +30,26 @@ void uCompactArray(arrType** arr, int size){
 //         childLabel[i - 1 - j] = temp;
 //     }
 // }
+
+// struct FreeList{
+
+// };
+
+class FreeList{
+    private:
+        void** head;
+        void** next;
+        
+    public:
+        char*  base;
+        // should be used so as to pass it in the new operator: new(freeList.GetPlace()) 'type name'();
+        // size_of_type: size of the type that will be stored in the freelist (usually sizeof(the type))
+        // num: the maximum number of of elements you evision
+        FreeList(int size_of_type, int num);
+        ~FreeList();
+        // returns a memory place int a preallocated block (list) with size given in the instantiation
+        void* GetPlace();
+        // mem: a pointer to a memory block that was previously given by GetPlace()(the same as the one returned by new(GetPlace()) 'type name'(); )
+        // frees the memory block and adds it back to the freelist(last freed block will be the first to reused)
+        void Free(void* mem);
+};
