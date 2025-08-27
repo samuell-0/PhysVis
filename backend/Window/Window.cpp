@@ -455,8 +455,7 @@ void WindowSDL::INodeOptions() {
             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Mesh")) {
                 Mesh* draggedMesh = *(Mesh**)payload->Data;
                 node->mesh = draggedMesh;
-                (*SceneNode::frontBuffer)[node->id] = { node->mesh, node->worldTransform, node->color, node->shaderIndex };
-                (*SceneNode::backBuffer )[node->id] = { node->mesh, node->worldTransform, node->color, node->shaderIndex };
+                node->Update();
             }
             ImGui::EndDragDropTarget();
         }
@@ -654,7 +653,7 @@ void WindowSDL::IOpenglOptions() const {
     // if (ImGui::IsItemHovered()) {
     //     ImGui::SetTooltip("Enables/disables alpha blending(blending with the background).");
     // }
-    ImGui::Separator();
+    // ImGui::Separator();
     // static bool vsync = true;
     // if (ImGui::Checkbox("VSync", &vsync)) {
     //     if (vsync) {
@@ -667,44 +666,45 @@ void WindowSDL::IOpenglOptions() const {
     // //     ImGui::SetTooltip("Enables/disables vertical synchronization (VSync).
     // //     VSync synchronizes the frame rate with the monitor's refresh rate to prevent tearing.");
     // // }
-    ImGui::Separator();
-    if (ImGui::CollapsingHeader("Shader Options")) {
-        static int lightIndex = 0;
-        glm::vec3 lightColor;
-        glm::vec3 lightPosition;
-        float lightConstant;
-        float lightLinear;
-        float lightQuadratic;
-        glGetUniformfv(((Shader*)Shader::shaderFreelist[Shader::inUse])->program, ((Shader*)Shader::shaderFreelist[Shader::inUse])->LightColorLocs[lightIndex], glm::value_ptr(lightColor));
-        glGetUniformfv(((Shader*)Shader::shaderFreelist[Shader::inUse])->program, ((Shader*)Shader::shaderFreelist[Shader::inUse])->LightPosLocs[lightIndex], glm::value_ptr(lightPosition));
-        glGetUniformfv(((Shader*)Shader::shaderFreelist[Shader::inUse])->program, ((Shader*)Shader::shaderFreelist[Shader::inUse])->LightConstantLocs[lightIndex], &lightConstant);
-        glGetUniformfv(((Shader*)Shader::shaderFreelist[Shader::inUse])->program, ((Shader*)Shader::shaderFreelist[Shader::inUse])->LightLinearLocs[lightIndex], &lightLinear);
-        glGetUniformfv(((Shader*)Shader::shaderFreelist[Shader::inUse])->program, ((Shader*)Shader::shaderFreelist[Shader::inUse])->LightQuadraticLocs[lightIndex], &lightQuadratic);
-        ImGui::Text("Light Settings");
-        ImGui::InputInt("Light Index", &lightIndex);
-        if (lightIndex < 0) lightIndex = 0;
-        if (lightIndex >= MAX_LIGHT_COUNT) lightIndex = MAX_LIGHT_COUNT - 1;
-        if (ImGui::ColorEdit3("Light Color", glm::value_ptr(lightColor))) {
-            // Update light color in the shader
-            glUniform3fv(((Shader*)Shader::shaderFreelist[Shader::inUse])->LightColorLocs[lightIndex], 1, glm::value_ptr(lightColor));
-        }
-        if (ImGui::DragFloat3("Light Position", glm::value_ptr(lightPosition), 0.01f, -FLT_MAX, FLT_MAX, "%.3f")) {
-            // Update light position in the shader
-            glUniform3fv(((Shader*)Shader::shaderFreelist[Shader::inUse])->LightPosLocs[lightIndex], 1, glm::value_ptr(lightPosition));
-        }
-        if (ImGui::DragFloat("Light Constant", &lightConstant, 0.01f, 0.0f, 10.0f, "%.2f")) {
-            // Update light constant in the shader
-            glUniform1f(((Shader*)Shader::shaderFreelist[Shader::inUse])->LightConstantLocs[lightIndex], lightConstant);
-        }
-        if (ImGui::DragFloat("Light Linear", &lightLinear, 0.01f, 0.0f, 10.0f, "%.2f")) {
-            // Update light linear attenuation in the shader
-            glUniform1f(((Shader*)Shader::shaderFreelist[Shader::inUse])->LightLinearLocs[lightIndex], lightLinear);
-        }
-        if (ImGui::DragFloat("Light Quadratic", &lightQuadratic, 0.01f, 0.0f, 10.0f, "%.2f")) {
-            // Update light quadratic attenuation in the shader
-            glUniform1f(((Shader*)Shader::shaderFreelist[Shader::inUse])->LightQuadraticLocs[lightIndex], lightQuadratic);
-        }
-    }
+
+    // ImGui::Separator();
+    // if (ImGui::CollapsingHeader("Light Options")) {
+        // static int lightIndex = 0;
+        // glm::vec3 lightColor;
+        // glm::vec3 lightPosition;
+        // float lightConstant;
+        // float lightLinear;
+        // float lightQuadratic;
+        // glGetUniformfv(((Shader*)Shader::shaderFreelist[Shader::inUse])->program, ((Shader*)Shader::shaderFreelist[Shader::inUse])->LightColorLocs[lightIndex], glm::value_ptr(lightColor));
+        // glGetUniformfv(((Shader*)Shader::shaderFreelist[Shader::inUse])->program, ((Shader*)Shader::shaderFreelist[Shader::inUse])->LightPosLocs[lightIndex], glm::value_ptr(lightPosition));
+        // glGetUniformfv(((Shader*)Shader::shaderFreelist[Shader::inUse])->program, ((Shader*)Shader::shaderFreelist[Shader::inUse])->LightConstantLocs[lightIndex], &lightConstant);
+        // glGetUniformfv(((Shader*)Shader::shaderFreelist[Shader::inUse])->program, ((Shader*)Shader::shaderFreelist[Shader::inUse])->LightLinearLocs[lightIndex], &lightLinear);
+        // glGetUniformfv(((Shader*)Shader::shaderFreelist[Shader::inUse])->program, ((Shader*)Shader::shaderFreelist[Shader::inUse])->LightQuadraticLocs[lightIndex], &lightQuadratic);
+        // ImGui::Text("Light Settings");
+        // ImGui::InputInt("Light Index", &lightIndex);
+        // if (lightIndex < 0) lightIndex = 0;
+        // if (lightIndex >= MAX_LIGHT_COUNT) lightIndex = MAX_LIGHT_COUNT - 1;
+        // if (ImGui::ColorEdit3("Light Color", glm::value_ptr(lightColor))) {
+        //     // Update light color in the shader
+        //     glUniform3fv(((Shader*)Shader::shaderFreelist[Shader::inUse])->LightColorLocs[lightIndex], 1, glm::value_ptr(lightColor));
+        // }
+        // if (ImGui::DragFloat3("Light Position", glm::value_ptr(lightPosition), 0.01f, -FLT_MAX, FLT_MAX, "%.3f")) {
+        //     // Update light position in the shader
+        //     glUniform3fv(((Shader*)Shader::shaderFreelist[Shader::inUse])->LightPosLocs[lightIndex], 1, glm::value_ptr(lightPosition));
+        // }
+        // if (ImGui::DragFloat("Light Constant", &lightConstant, 0.01f, 0.0f, 10.0f, "%.2f")) {
+        //     // Update light constant in the shader
+        //     glUniform1f(((Shader*)Shader::shaderFreelist[Shader::inUse])->LightConstantLocs[lightIndex], lightConstant);
+        // }
+        // if (ImGui::DragFloat("Light Linear", &lightLinear, 0.01f, 0.0f, 10.0f, "%.2f")) {
+        //     // Update light linear attenuation in the shader
+        //     glUniform1f(((Shader*)Shader::shaderFreelist[Shader::inUse])->LightLinearLocs[lightIndex], lightLinear);
+        // }
+        // if (ImGui::DragFloat("Light Quadratic", &lightQuadratic, 0.01f, 0.0f, 10.0f, "%.2f")) {
+        //     // Update light quadratic attenuation in the shader
+        //     glUniform1f(((Shader*)Shader::shaderFreelist[Shader::inUse])->LightQuadraticLocs[lightIndex], lightQuadratic);
+        // }
+    // }
 
     ImGui::Separator();
     // Shader Selection

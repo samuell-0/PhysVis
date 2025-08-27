@@ -6,32 +6,36 @@
 #include "Camera/Camera.h"
 #include "Shader/Shader.h"
 #include "Utility/utility.h"
+#include <cstdint>
 #define MAX_CHILDREN_COUNT 10
 #define MAX_RENDABLES_COUNT 20
 #define MAX_NODES_COUNT 100
 //should always be created by new(place)
 class WindowSDL;
 struct RenderItem {
-    Mesh* mesh;
-    glm::mat4 worldTransform;
-    glm::vec3 color;
-    int shaderIndex;
+    glm::mat4 worldTransform; // 64 bytes
+    Mesh*     mesh;           //  8 bytes (align 8)
+    glm::vec3 color;          // 12 bytes
+    uint8_t   shaderIndex;    //  1 byte
     // Add more if needed, e.g., for picking or custom props
 };
+
 class SceneNode{
     public:
         glm::mat4 worldTransform; // The matrix we use to transform the node in the world
-        int id;
-        bool show;
-        Mesh* mesh;
-        glm::vec3 localScale;
         glm::quat localOrientation;
+        char label[21];// FIXME: Wasted time and should be better
+        glm::vec3 localScale;
         glm::vec3 localPos;
         glm::vec3 color;
+        unsigned int id;
+        Mesh* mesh;
         SceneNode* parentNode;
         SceneNode* children[MAX_CHILDREN_COUNT];
-        int childrenCount;
-        char label[21];// FIXME: Wasted time and should be better
+        unsigned int childrenCount;
+        bool show;
+
+        static FreeList nodeFreelist;
         static unsigned int pickingFBO;
         static unsigned int pickingTexture;
         static unsigned int depthRBO;
@@ -39,7 +43,6 @@ class SceneNode{
         static SceneNode* selectedNode;
         static RenderItem (*frontBuffer)[MAX_RENDABLES_COUNT];
         static RenderItem (*backBuffer)[MAX_RENDABLES_COUNT];
-        static FreeList nodeFreelist;
 
         SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, SceneNode* parent_ = selectedNode, glm::vec3 color_ = glm::vec3(1, 1, 1));
         ~SceneNode();
@@ -57,10 +60,10 @@ class SceneNode{
         void Rotate(float angle, glm::vec3 axis);
         glm::mat4   GetTransform() const;
         glm::vec3   GetEncodedColor() const;
-        static int  DecodeColor(int r, int g, int b);
+        static unsigned int  DecodeColor(int r, int g, int b);
         static WindowSDL* boundWindow;
         void _ChangeSelectedState(bool _selected);
-        int shaderIndex;
+        u_int8_t shaderIndex;
         static void Close();
     protected:
         void draw() const;

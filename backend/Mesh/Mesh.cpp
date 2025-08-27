@@ -1,7 +1,7 @@
 #include "Mesh.h"
 
 FreeList Mesh::meshFreelist(sizeof(Mesh), MAX_MESH_COUNT);
-int Mesh::meshCount = 0;
+unsigned short int Mesh::meshCount = 0;
 
 Mesh::~Mesh() {
     glDeleteBuffers(1, &VBO);

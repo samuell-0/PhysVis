@@ -77,7 +77,7 @@ int main() {
     SceneNode* Cube = new(SceneNode::nodeFreelist.GetMem()) SceneNode("cube", nullptr);
     Cube->Scale(0.2);
     SceneNode::root = Cube;
-    Camera* camera = new Camera(window);
+    Camera* camera = new Camera(&window);
 
     Shader* defaultShader = new(Shader::shaderFreelist.GetMem()) Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     bool quit = false;

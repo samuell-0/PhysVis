@@ -15,13 +15,13 @@ int inotifyFileDescriptor = inotify_init();
 std::atomic<bool> shader_read_signal(false);
 // Shader* Shader::shaders[MAX_SHADER_COUNT] = {nullptr};
 FreeList Shader::shaderFreelist(sizeof(Shader), MAX_SHADER_COUNT);
-int Shader::inUse = 0;
-int Shader::shaderCount = 0;
+uint8_t Shader::inUse = 0;
+uint8_t Shader::shaderCount = 0;
 bool Shader::autoReload = false;
 
 Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentPath):shaderIndex(shaderCount), label(_label), vertexPath(vertexPath), fragmentPath(fragmentPath) {
-    vertexshader = glCreateShader(GL_VERTEX_SHADER);
-    fragmentshader = glCreateShader(GL_FRAGMENT_SHADER);
+    unsigned int vertexshader = glCreateShader(GL_VERTEX_SHADER);
+    unsigned int fragmentshader = glCreateShader(GL_FRAGMENT_SHADER);
     std::string vertexCode = LoadShader(vertexPath);
     const char* vShaderCode = vertexCode.c_str();
     glShaderSource(vertexshader, 1, &vShaderCode, NULL);
@@ -40,31 +40,29 @@ Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentP
     glDeleteShader(vertexshader);
     glDeleteShader(fragmentshader);
 
-    for (int i = 0; i < MAX_LIGHT_COUNT; ++i){
-        char posAdr[32];
-        char colorAdr[32];
-        char constantAdr[32];
-        char linearAdr[32];
-        char quadraticAdr[32];
-        snprintf(posAdr, sizeof(posAdr), "lights[%d].lightPos", i);
-        snprintf(colorAdr, sizeof(colorAdr), "lights[%d].lightColor", i);
-        snprintf(constantAdr, sizeof(constantAdr), "lights[%d].lightConstant", i);
-        snprintf(linearAdr, sizeof(linearAdr), "lights[%d].lightLinear", i);
-        snprintf(quadraticAdr, sizeof(quadraticAdr), "lights[%d].lightQuadratic", i);
-        LightPosLocs[i] = glGetUniformLocation(program, posAdr);
-        LightColorLocs[i] = glGetUniformLocation(program, colorAdr);
-        LightConstantLocs[i] = glGetUniformLocation(program, constantAdr);
-        LightLinearLocs[i] = glGetUniformLocation(program, linearAdr);
-        LightQuadraticLocs[i] = glGetUniformLocation(program, quadraticAdr);
-    }
+    // for (int i = 0; i < MAX_LIGHT_COUNT; ++i){
+    //     char posAdr[32];
+    //     char colorAdr[32];
+    //     char constantAdr[32];
+    //     char linearAdr[32];
+    //     char quadraticAdr[32];
+    //     snprintf(posAdr, sizeof(posAdr), "lights[%d].lightPos", i);
+    //     snprintf(colorAdr, sizeof(colorAdr), "lights[%d].lightColor", i);
+    //     snprintf(constantAdr, sizeof(constantAdr), "lights[%d].lightConstant", i);
+    //     snprintf(linearAdr, sizeof(linearAdr), "lights[%d].lightLinear", i);
+    //     snprintf(quadraticAdr, sizeof(quadraticAdr), "lights[%d].lightQuadratic", i);
+    //     LightPosLocs[i] = glGetUniformLocation(program, posAdr);
+    //     LightColorLocs[i] = glGetUniformLocation(program, colorAdr);
+    //     LightConstantLocs[i] = glGetUniformLocation(program, constantAdr);
+    //     LightLinearLocs[i] = glGetUniformLocation(program, linearAdr);
+    //     LightQuadraticLocs[i] = glGetUniformLocation(program, quadraticAdr);
+    // }
 
     Use(shaderCount++);
     // shaderCount ++;
 }
 Shader::~Shader() {
     glDeleteProgram(program);
-    glDeleteShader(vertexshader);
-    glDeleteShader(fragmentshader);
     shaderFreelist.Free(this);
 };
 bool compileShader(unsigned int shader, const char* shaderCode) {
@@ -99,8 +97,11 @@ bool linkProgram(unsigned int program, unsigned int vertexShader, unsigned int f
 //     read(inotifyFileDescriptor, *void, 100);
 //     shaders[inUse]->reload();
 // }
-void Shader::Reload() {
-    // Reload the shader code from the files
+
+// This function is not thread safe; should be called from the main thread only
+// NOTE: make me better/efficient
+void Shader::Reload() {// FIXME: minimize string usage
+    unsigned int vertexshader;
     std::string vertexCode = LoadShader(vertexPath);
     const char* vShaderCode = vertexCode.c_str();
     if (!compileShader(vertexshader, vShaderCode)) {
@@ -108,6 +109,7 @@ void Shader::Reload() {
         return;
     }
 
+    unsigned int fragmentshader;
     std::string fragmentCode = LoadShader(fragmentPath);
     const char* fShaderCode = fragmentCode.c_str();
     if (!compileShader(fragmentshader, fShaderCode)) {
@@ -126,6 +128,8 @@ void Shader::Reload() {
         glDeleteProgram(newProgram);
         std::cerr << "Failed to link shader program after reload." << std::endl;
     }
+    glDeleteShader(vertexshader);
+    glDeleteShader(fragmentshader);
     this->_use();
 }
 void Shader::Delete(){

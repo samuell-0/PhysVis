@@ -1,30 +1,32 @@
 #pragma once
 
 #include <glm/glm.hpp>
-// #include <SDL3/SDL.h>
-// #include <glm/gtc/matrix_transform.hpp>
+#include <cstdint>
 #include "Window/Window.h"
 #include <glm/gtc/quaternion.hpp>
 #define MAX_CAMERA_COUNT 5
 class WindowSDL;
 class Camera {
     private:
-        WindowSDL& window;
+        WindowSDL* window;
         glm::mat3 rotationMatrix;
     public:
+        glm::quat orientation;
+        glm::vec3 front;
+        glm::vec3 right;
+        glm::vec3 up;
+        glm::vec3 CamPos;
         float minFov;
         float maxFov;
-        bool clampFov;
         float aspect;
         float movSensitivity;
         float mouSensitivity;
         float fov;
-        glm::vec3 front, right, up;
-        glm::vec3 CamPos;
-        glm::quat orientation;
-        Camera(WindowSDL& _window);
-        Camera(glm::vec3 _CamPos, WindowSDL& _window);
-        Camera(glm::quat _orientation, glm::vec3 _CamPos, WindowSDL& _window);
+        bool clampFov;
+
+        Camera(WindowSDL* _window);
+        Camera(glm::vec3 _CamPos, WindowSDL* _window);
+        Camera(glm::quat _orientation, glm::vec3 _CamPos, WindowSDL* _window);
         // Camera(glm::vec3 _TarPos, glm::vec3 _Up, glm::vec3 _CamPos, WindowSDL& _window);
         ~Camera();
         void UpdateOrientationVectors();
@@ -32,7 +34,7 @@ class Camera {
         glm::mat4 GetTransform();
         
         static Camera* cameras[MAX_CAMERA_COUNT];
-        static int inUse;
-        static int camCount;
+        static uint8_t inUse;
+        static uint8_t camCount;
         static void Close();
 };

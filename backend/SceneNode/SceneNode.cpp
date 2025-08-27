@@ -10,10 +10,10 @@ SceneNode* SceneNode::root = nullptr;
 SceneNode* SceneNode::selectedNode = nullptr;
 WindowSDL* SceneNode::boundWindow = nullptr;
 FreeList SceneNode::nodeFreelist(sizeof(SceneNode), MAX_NODES_COUNT);
-RenderItem renderArr[MAX_RENDABLES_COUNT] = { nullptr };
-RenderItem (*SceneNode::frontBuffer)[MAX_RENDABLES_COUNT] = &renderArr;
-RenderItem updateArr[MAX_RENDABLES_COUNT] = { nullptr };
-RenderItem (*SceneNode::backBuffer)[MAX_RENDABLES_COUNT] = &updateArr;
+// RenderItem renderArr[MAX_RENDABLES_COUNT] = { glm::mat4(1), glm::vec3(1,1,1), NULL, 0 };
+RenderItem (*SceneNode::frontBuffer)[MAX_RENDABLES_COUNT];
+// RenderItem updateArr[MAX_RENDABLES_COUNT] = { glm::mat4(1), glm::vec3(1,1,1), NULL, 0 };
+RenderItem (*SceneNode::backBuffer)[MAX_RENDABLES_COUNT];
 
 SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::vec3 color_)
     : mesh(mesh_), parentNode(parent_), color(color_), childrenCount(0), localScale(glm::vec3(1, 1, 1)), 
@@ -34,8 +34,15 @@ SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::v
     }
     shaderIndex = 0;
     if (mesh){
-        (*frontBuffer)[id] = { mesh, worldTransform, color, shaderIndex };
-        (*backBuffer)[id]  = { mesh, worldTransform, color, shaderIndex };
+        (*backBuffer)[id].worldTransform = worldTransform;
+        (*backBuffer)[id].color = color;
+        (*backBuffer)[id].mesh = mesh;
+        (*backBuffer)[id].shaderIndex = shaderIndex;
+
+        (*frontBuffer)[id].worldTransform = worldTransform;
+        (*frontBuffer)[id].color = color;
+        (*frontBuffer)[id].mesh = mesh;
+        (*frontBuffer)[id].shaderIndex = shaderIndex;;
     }
     }
 void SceneNode::Delete(){
@@ -154,8 +161,12 @@ void SceneNode::Update(){// Updates the back/update buffer
         worldTransform = GetTransform();
     }
     // Update the render and update buffers
-    if (mesh)
-        (*backBuffer)[id] = { mesh, worldTransform, color, shaderIndex };
+    if (mesh) {
+        (*backBuffer)[id].worldTransform = worldTransform;
+        (*backBuffer)[id].color = color;
+        (*backBuffer)[id].mesh = mesh;
+        (*backBuffer)[id].shaderIndex = shaderIndex;
+    }
 
     for (int i = 0; i < childrenCount; ++i) {
         children[i]->Update();
@@ -202,7 +213,7 @@ glm::vec3 SceneNode::GetEncodedColor() const{
     }
     return glm::vec3(r, g, b);
 }
-int SceneNode::DecodeColor(int r, int g, int b){
+unsigned int SceneNode::DecodeColor(int r, int g, int b){
     int R = static_cast<int>(r);
     int G = static_cast<int>(g);
     int B = static_cast<int>(b);

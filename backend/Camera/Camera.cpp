@@ -1,9 +1,9 @@
 #include "Camera.h"
 Camera* Camera::cameras[MAX_CAMERA_COUNT] = { nullptr };
-int Camera::inUse(0);
-int Camera::camCount(0);
+uint8_t Camera::inUse(0);
+uint8_t Camera::camCount(0);
 
-Camera::Camera(glm::vec3 _CamPos, WindowSDL& _window)
+Camera::Camera(glm::vec3 _CamPos, WindowSDL* _window)
     :Camera(
         glm::quatLookAt(glm::vec3(0, 0, -1), glm::vec3(0, 1, 0)), 
         _CamPos, 
@@ -11,12 +11,12 @@ Camera::Camera(glm::vec3 _CamPos, WindowSDL& _window)
     )
 {}
 
-Camera::Camera(glm::quat _orientation, glm::vec3 _CamPos, WindowSDL& _window)
+Camera::Camera(glm::quat _orientation, glm::vec3 _CamPos, WindowSDL* _window)
 
     : orientation(glm::normalize(_orientation)), 
     CamPos(_CamPos), window(_window), 
     mouSensitivity(10.0f), movSensitivity(1.0f), fov(45.0f),
-    aspect(_window.GetWidth() / static_cast<float>(_window.GetHeight())), 
+    aspect(_window->GetWidth() / static_cast<float>(_window->GetHeight())), 
     clampFov(true), minFov(10.0f), maxFov(90.0f)
 
 {
@@ -24,10 +24,10 @@ Camera::Camera(glm::quat _orientation, glm::vec3 _CamPos, WindowSDL& _window)
     inUse = camCount;
     camCount++;
     UpdateOrientationVectors();
-    window.camera = this;
+    window->camera = this;
 }
 
-Camera::Camera(WindowSDL& _window)
+Camera::Camera(WindowSDL* _window)
     :Camera(
         glm::quatLookAt(glm::vec3(0, 0, -1), glm::vec3(0, 1, 0)), 
         glm::vec3(0, 0, 1), 
@@ -58,11 +58,11 @@ void Camera::UpdateOrientationVectors() {
 
 void Camera::ProcessEvent(const SDL_Event& event) {
     // Update aspect ratio in case window size changed
-    aspect = window.GetWidth() / static_cast<float>(window.GetHeight());
+    aspect = window->GetWidth() / static_cast<float>(window->GetHeight());
 
-    const bool* state = window.state;
-    float movSpeed = movSensitivity * window.deltaTime; // Factor out common calculation
-    float mouseSpeed = mouSensitivity * window.deltaTime;
+    const bool* state = window->state;
+    float movSpeed = movSensitivity * window->deltaTime; // Factor out common calculation
+    float mouseSpeed = mouSensitivity * window->deltaTime;
     bool orientationChanged = false;
 
     switch (event.type) {
@@ -73,7 +73,7 @@ void Camera::ProcessEvent(const SDL_Event& event) {
         }
         break;
     case SDL_EVENT_MOUSE_MOTION:
-        if (window.MouseCaptured || window.Dragging) {
+        if (window->MouseCaptured || window->Dragging) {
             float yaw_angle = event.motion.xrel * mouseSpeed;
             float pitch_angle = event.motion.yrel * mouseSpeed;
 

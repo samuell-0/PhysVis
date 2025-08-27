@@ -22,10 +22,11 @@ public:
     glm::vec3 localMeshPos;
     unsigned int positionsCount;
     unsigned int indicesCount;
-    int meshIndex;
-    static int meshCount;
-    static FreeList meshFreelist;
+    unsigned short int meshIndex;
     const char* meshName;
+
+    static unsigned short int meshCount;
+    static FreeList meshFreelist;
     Mesh(const char* name, const float* vertices, const int* indices, int count_of_each_vertex_, int posCount, int count_triangles);
     Mesh(const char* name, const float* vertices, int count_of_each_vertex_, int posCount);
     template<typename IndexType>
