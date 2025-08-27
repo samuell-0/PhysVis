@@ -455,7 +455,12 @@ void WindowSDL::INodeOptions() {
             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Mesh")) {
                 Mesh* draggedMesh = *(Mesh**)payload->Data;
                 node->mesh = draggedMesh;
-                node->Update();
+            // a new bucket brethren
+            (*SceneNode::backBuffer[node->id]).worldTransform = node->worldTransform;
+            (*SceneNode::backBuffer[node->id]).mesh = node->mesh;
+            (*SceneNode::backBuffer[node->id]).color = node->color;
+            (*SceneNode::backBuffer[node->id]).shaderIndex = node->shaderIndex;
+
             }
             ImGui::EndDragDropTarget();
         }

@@ -10,10 +10,10 @@ SceneNode* SceneNode::root = nullptr;
 SceneNode* SceneNode::selectedNode = nullptr;
 WindowSDL* SceneNode::boundWindow = nullptr;
 FreeList SceneNode::nodeFreelist(sizeof(SceneNode), MAX_NODES_COUNT);
-// RenderItem renderArr[MAX_RENDABLES_COUNT] = { glm::mat4(1), glm::vec3(1,1,1), NULL, 0 };
-RenderItem (*SceneNode::frontBuffer)[MAX_RENDABLES_COUNT];
-// RenderItem updateArr[MAX_RENDABLES_COUNT] = { glm::mat4(1), glm::vec3(1,1,1), NULL, 0 };
-RenderItem (*SceneNode::backBuffer)[MAX_RENDABLES_COUNT];
+RenderItem renderArr[MAX_RENDABLES_COUNT] = { glm::mat4(1), nullptr, glm::vec3(1,1,1), 0 };
+RenderItem (*SceneNode::frontBuffer)[MAX_RENDABLES_COUNT] = &renderArr;
+RenderItem updateArr[MAX_RENDABLES_COUNT] = { glm::mat4(1), nullptr, glm::vec3(1,1,1), 0 };
+RenderItem (*SceneNode::backBuffer)[MAX_RENDABLES_COUNT] = &updateArr;
 
 SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::vec3 color_)
     : mesh(mesh_), parentNode(parent_), color(color_), childrenCount(0), localScale(glm::vec3(1, 1, 1)), 
