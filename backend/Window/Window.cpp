@@ -714,20 +714,19 @@ void WindowSDL::IOpenglOptions() const {
     ImGui::Separator();
     // Shader Selection
     static int shaderIdx = Shader::inUse;
-    const char* shaderNames[MAX_SHADER_COUNT];
-    for (int i = 0; i < MAX_SHADER_COUNT; ++i) {
+    const char* shaderNames[Shader::shaderCount];
+    for (int i = 0; i < Shader::shaderCount; ++i) {
         if (((Shader*)Shader::shaderFreelist[i]))
         shaderNames[i] = ((Shader*)Shader::shaderFreelist[i])->label;
     }
     const char* comboPreview = shaderNames[shaderIdx];
     if (ImGui::BeginCombo("##xx", comboPreview)) {
-        for (int i = 0; i < MAX_SHADER_COUNT; ++i) {
+        for (int i = 0; i < Shader::shaderCount; ++i) {
             bool isSelected = (Shader::inUse == i);
-            if (((Shader*)Shader::shaderFreelist[i]) && ImGui::Selectable(shaderNames[i], isSelected, ImGuiSelectableFlags_None)) {
+            if (ImGui::Selectable(shaderNames[i], isSelected, ImGuiSelectableFlags_None)) {
                 shaderIdx = i;
                 Shader::Use(shaderIdx);
             }
-            if (isSelected) ImGui::SetItemDefaultFocus();
         }
         ImGui::EndCombo();
     }
