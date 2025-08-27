@@ -105,7 +105,7 @@ glm::mat4   SceneNode::GetTransform() const {
 
 //     // pickin setup done
 
-//     root = new(SceneNode::nodeFreelist.GetPlace()) SceneNode("root", nullptr, nullptr);
+//     root = new(SceneNode::nodeFreelist.GetMem()) SceneNode("root", nullptr, nullptr);
 //     selectedNode = root;
 //     return selectedNode;
 // }

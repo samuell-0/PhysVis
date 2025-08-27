@@ -48,7 +48,7 @@ class FreeList{
         FreeList(unsigned short int size_of_type, unsigned short int num);
         ~FreeList();
         // returns a memory place in a preallocated block (list) with size given in the instantiation
-        void* GetPlace();
+        void* GetMem();
         // mem: a pointer to a memory block that was previously given by GetPlace()(the same as the one returned by new(GetPlace()) 'type name'(); )
         // frees the memory block and adds it back to the freelist(last freed block will be the first to reused)
         void Free(void* mem);

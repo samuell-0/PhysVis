@@ -357,6 +357,7 @@ void WindowSDL::MeshOptions(){
     }
     ImGui::BeginChild("mesh info", ImVec2(0, 0), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
     ImGui::Text("Here goes mesh info: ");
+    // FIXME:
     static char meshFile[128] = "";
     ImGui::InputText("Path", meshFile, IM_ARRAYSIZE(meshFile));
     if (ImGui::Button("Import")) {
@@ -371,6 +372,7 @@ void WindowSDL::MeshOptions(){
         // FIXME: prototype
         SceneNode::selectedNode->mesh->Delete();
         SceneNode::selectedNode->mesh = nullptr;
+        
     }
     ImGui::EndChild();
     ImGui::End();
@@ -563,7 +565,7 @@ void WindowSDL::INodeOptions() {
         //     if (*childLabel == *SceneNode::selectedNode->label)
         //         break;
         //         // Something to the log, if we name it the same as any other sister node's label
-        SceneNode* child = new(SceneNode::nodeFreelist.GetPlace()) SceneNode(childLabel);
+        SceneNode* child = new(SceneNode::nodeFreelist.GetMem()) SceneNode(childLabel);
     }
     ImGui::SameLine();
     if (ImGui::Button("Delete Node") && SceneNode::selectedNode != SceneNode::root) {

@@ -22,7 +22,7 @@ FreeList::FreeList(unsigned short int size_of_type, unsigned short int num): hea
     *head = (void**)base;
     *next = *head;
 }
-void* FreeList::GetPlace(){
+void* FreeList::GetMem(){
     void* temp = *next;
     *next = *(void**)*next;
     return temp;

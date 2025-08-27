@@ -12,6 +12,7 @@ Mesh::~Mesh() {
 void Mesh::Delete() {
     this->~Mesh();
     Mesh::meshFreelist.Free(this);
+    Mesh::meshCount--;
 }
 template<typename IndexType>
 Mesh::Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, 

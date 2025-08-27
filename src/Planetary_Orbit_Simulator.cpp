@@ -69,17 +69,17 @@ int main() {
 
     WindowSDL window = WindowSDL(false);
     
-    Mesh* cube = new(Mesh::meshFreelist.GetPlace()) Mesh("cube", vertices, 8, 36);
+    Mesh* cube = new(Mesh::meshFreelist.GetMem()) Mesh("cube", vertices, 8, 36);
     cube->Pointer(3);
     cube->Pointer(3);
     cube->Pointer(2);
 
-    SceneNode* Cube = new(SceneNode::nodeFreelist.GetPlace()) SceneNode("cube", nullptr);
+    SceneNode* Cube = new(SceneNode::nodeFreelist.GetMem()) SceneNode("cube", nullptr);
     Cube->Scale(0.2);
     SceneNode::root = Cube;
     Camera* camera = new Camera(window);
 
-    Shader* defaultShader = new(Shader::shaderFreelist.GetPlace()) Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
+    Shader* defaultShader = new(Shader::shaderFreelist.GetMem()) Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     bool quit = false;
     auto update = [&](){// Does the work/updtae/physics regardless of wether the rendering thread is ready to swap, then swaps when it's ready
         uint64_t i;
