@@ -55,7 +55,7 @@ SceneNode::~SceneNode() {
 }
 
 void SceneNode::Close(){
-
+    // Move to shader and remove this method
     glDeleteFramebuffers(1, &pickingFBO);
     glDeleteTextures(1, &pickingTexture);
     glDeleteRenderbuffers(1, &depthRBO);
@@ -112,8 +112,8 @@ glm::mat4   SceneNode::GetTransform() const {
 void SceneNode::pDraw(glm::vec3 c) const{
     for (int i = 0; i < childrenCount; ++i){
         if (children[i]->mesh) {
-        Shader::shaders[0]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->localScale));
-        Shader::shaders[0]-> setfloatv3("ObjColor", c);
+        ((Shader*)Shader::shaderFreelist[0])-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->localScale));
+        ((Shader*)Shader::shaderFreelist[0])-> setfloatv3("ObjColor", c);
         children[i] -> mesh -> Draw();
         }
         children[i]->pDraw(c);
@@ -122,23 +122,23 @@ void SceneNode::pDraw(glm::vec3 c) const{
 void SceneNode::pDraw() const{
     for (int i = 0; i < childrenCount; ++i){
         if (children[i]->mesh) {
-        Shader::shaders[0]-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->localScale));
-        Shader::shaders[0]-> setfloatv3("ObjColor", children[i]->GetEncodedColor());
+        ((Shader*)Shader::shaderFreelist[0])-> setmat4("Model", glm::scale(children[i]->worldTransform, children[i]->localScale));
+        ((Shader*)Shader::shaderFreelist[0])-> setfloatv3("ObjColor", children[i]->GetEncodedColor());
         children[i] -> mesh -> Draw();
         }
         children[i]->pDraw(children[i]->GetEncodedColor());
     }
     if (mesh){
-        Shader::shaders[0]-> setmat4("Model", glm::scale(worldTransform, localScale));
-        Shader::shaders[0]-> setfloatv3("ObjColor",  glm::vec3(1, 1, 1));
+        ((Shader*)Shader::shaderFreelist[0])-> setmat4("Model", glm::scale(worldTransform, localScale));
+        ((Shader*)Shader::shaderFreelist[0])-> setfloatv3("ObjColor",  glm::vec3(1, 1, 1));
         mesh -> Draw();
     }
 }
 void SceneNode::draw() const{
     if (!mesh || !show) return;
-    Shader::shaders[shaderIndex]-> setmat4("model", glm::translate(glm::scale(((*frontBuffer)[id]).worldTransform, localScale), mesh->localMeshPos));
-    Shader::shaders[shaderIndex]-> setmat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
-    Shader::shaders[shaderIndex]-> setfloatv3("ObjColor", ((*frontBuffer)[id]).color);
+    ((Shader*)Shader::shaderFreelist[shaderIndex])-> setmat4("model", glm::translate(glm::scale(((*frontBuffer)[id]).worldTransform, localScale), mesh->localMeshPos));
+    ((Shader*)Shader::shaderFreelist[shaderIndex])-> setmat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(worldTransform))));
+    ((Shader*)Shader::shaderFreelist[shaderIndex])-> setfloatv3("ObjColor", ((*frontBuffer)[id]).color);
     mesh-> Draw(); // FIXME:Changing between ArrDraw and ElemDraw should be automated by the mesh class. UPDATE: I think this is done now.
 }
 void SceneNode::Render() const{

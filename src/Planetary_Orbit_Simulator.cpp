@@ -79,7 +79,7 @@ int main() {
     SceneNode::root = Cube;
     Camera* camera = new Camera(window);
 
-    Shader* defaultShader = new Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
+    Shader* defaultShader = new(Shader::shaderFreelist.GetPlace()) Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     bool quit = false;
     auto update = [&](){// Does the work/updtae/physics regardless of wether the rendering thread is ready to swap, then swaps when it's ready
         uint64_t i;
@@ -122,13 +122,13 @@ int main() {
     while (!quit){
         if (shader_read_signal){// Implict load
             shader_read_signal.store(false);
-            Shader::shaders[Shader::inUse]->Reload();
+            ((Shader*)Shader::shaderFreelist[Shader::inUse])->Reload();
         }
         
         read(signal_to_render, &i, sizeof(uint64_t));// A blocking read; waits for the update thread to finish its work and swap the pointers
         window.PollEvents(&quit);
-        Shader::shaders[Shader::inUse]->setmat4("transform", Camera::cameras[Camera::inUse]->GetTransform());
-        Shader::shaders[Shader::inUse]->setfloatv3("CamPos", Camera::cameras[Camera::inUse]->CamPos);
+        ((Shader*)Shader::shaderFreelist[Shader::inUse])->setmat4("transform", Camera::cameras[Camera::inUse]->GetTransform());
+        ((Shader*)Shader::shaderFreelist[Shader::inUse])->setfloatv3("CamPos", Camera::cameras[Camera::inUse]->CamPos);
         window.Render();
         i = 1;
         write(signal_to_update, &i, sizeof(uint64_t));

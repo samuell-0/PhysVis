@@ -12,9 +12,9 @@
 #include <sys/eventfd.h>
 
 int inotifyFileDescriptor = inotify_init();
-// int shader_read_signal = eventfd(0, EFD_NONBLOCK);// Atomically handeled
 std::atomic<bool> shader_read_signal(false);
-Shader* Shader::shaders[MAX_SHADER_COUNT] = {nullptr};
+// Shader* Shader::shaders[MAX_SHADER_COUNT] = {nullptr};
+FreeList Shader::shaderFreelist(sizeof(Shader), MAX_SHADER_COUNT);
 int Shader::inUse = 0;
 int Shader::shaderCount = 0;
 bool Shader::autoReload = false;
@@ -58,14 +58,14 @@ Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentP
         LightQuadraticLocs[i] = glGetUniformLocation(program, quadraticAdr);
     }
 
-    shaders[shaderCount] = this;
-    Use(shaderCount);
-    shaderCount ++;
+    Use(shaderCount++);
+    // shaderCount ++;
 }
 Shader::~Shader() {
     glDeleteProgram(program);
     glDeleteShader(vertexshader);
     glDeleteShader(fragmentshader);
+    shaderFreelist.Free(this);
 };
 bool compileShader(unsigned int shader, const char* shaderCode) {
     glShaderSource(shader, 1, &shaderCode, NULL);
@@ -126,10 +126,15 @@ void Shader::Reload() {
         glDeleteProgram(newProgram);
         std::cerr << "Failed to link shader program after reload." << std::endl;
     }
+    this->_use();
 }
-
+void Shader::Delete(){
+    glDeleteProgram(program);
+    shaderFreelist.Free(this);
+}
 void Shader::_use() const{
     if (program == 0) {
+        // TOLOG
         std::cerr << "Shader program is not initialized." << std::endl;
         // return;
     }
@@ -137,15 +142,15 @@ void Shader::_use() const{
 
 }
 void Shader::Use(int shaderIndex){
-    if (shaderIndex < 0 || shaderIndex >= MAX_SHADER_COUNT || shaders[shaderIndex] == nullptr) {
+    if (shaderIndex < 0 || shaderIndex >= MAX_SHADER_COUNT || ((Shader*)shaderFreelist[shaderIndex]) == nullptr) {
         std::cerr << "Shader shaderIndex out of bounds or shader not initialized." << std::endl;
         return;
     }
     // NOTE: Here I have to delete any previous watch and add this shader's paths to the watch
     // inotify_rm_watch(inotifyFileDescriptor, 0);// 0 assuming there is only going to be one watch added
-    // inotify_add_watch(inotifyFileDescriptor, shaders[shaderIndex]->vertexPath, IN_MODIFY);
-    inotify_add_watch(inotifyFileDescriptor, shaders[shaderIndex]->fragmentPath, IN_CLOSE_WRITE);
-    shaders[shaderIndex]->_use();
+    // inotify_add_watch(inotifyFileDescriptor, ((Shader*)shaderFreelist[shaderIndex])->vertexPath, IN_MODIFY);
+    inotify_add_watch(inotifyFileDescriptor, ((Shader*)shaderFreelist[shaderIndex])->fragmentPath, IN_CLOSE_WRITE);
+    ((Shader*)shaderFreelist[shaderIndex])->_use();
     inUse = shaderIndex;
 }
 
@@ -175,12 +180,4 @@ void Shader::setfloat(const char* name, float value) const {
 }
 void Shader::setint(const char* name, int value) const {
     glUniform1i(glGetUniformLocation(program, name), value);
-}
-
-void Shader::Close(){
-    for (int i = 0; i < MAX_SHADER_COUNT; ++i) 
-        if (shaders[i]) {
-            delete shaders[i];
-            shaders[i] = nullptr;
-        }
 }

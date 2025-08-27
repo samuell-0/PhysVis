@@ -99,9 +99,6 @@ void Mesh::Pointer(int size) {
     index++;
     place += size * sizeof(float);
 }
-void Mesh::Close() {
-    meshFreelist.~FreeList();// NOTE: I dont even need to call this
-}
 // Explicit template instantiations
 template Mesh::Mesh(const char* name, const float*, const float*, const uint16_t*, int, int, int, int);
 template Mesh::Mesh(const char* name, const float*, const float*, const uint32_t*, int, int, int, int);

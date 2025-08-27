@@ -37,6 +37,4 @@ public:
     void _ArrDraw() const;
     void Draw() const;
 
-    static void Close();
-
 };

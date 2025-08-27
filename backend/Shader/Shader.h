@@ -2,7 +2,7 @@
 #include <string>
 #include <glm/glm.hpp>
 #include <atomic>
-
+#include "Utility/utility.h"
 #define MAX_SHADER_COUNT 5
 #define MAX_LIGHT_COUNT 4
 extern int inotifyFileDescriptor;
@@ -29,7 +29,8 @@ class Shader
         unsigned int LightLinearLocs[MAX_LIGHT_COUNT];
         unsigned int LightQuadraticLocs[MAX_LIGHT_COUNT];
         unsigned int LightCountLoc;
-        static Shader* shaders[MAX_SHADER_COUNT];
+        // static Shader* shaders[MAX_SHADER_COUNT];
+        static FreeList shaderFreelist;
         static int shaderCount;
         static int inUse;
         static bool autoReload;
@@ -41,7 +42,6 @@ class Shader
         const char* vertexPath;
         const char* fragmentPath;
         static void Use(int shaderIndex = 0); // NOTE: I made this defult argument in thought we should always have a simple shader initialized at the start of the program
-        static void Close();
         void setfloatv3(const char* name, float v0, float v1, float v2) const;
         void setfloatv4(const char* name, float v0, float v1, float v2, float v3) const;
         void setfloatv3(const char* name, glm::vec3 vec3) const;
@@ -51,6 +51,7 @@ class Shader
         void setfloat(const char* name, float value) const;
         void setint(const char* name, int value) const;
         void Reload();
+        void Delete();
         // void setLightCount(int count) const {
         //     glUniform1i(LightCountLoc, count);
         // }
