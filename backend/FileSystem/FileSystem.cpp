@@ -1,206 +1,123 @@
-#include "FileSystem/FileSystem.h"
-#include "Mesh/Mesh.h"      // include here, where the full type is required
-#include <functional>       // ensure std::hash etc are visible
-void _Count(const char* path, int& _posCount, int& _normalCount, int& _faceCount){
+#include "Mesh/Mesh.h"
+#include "FileSystem.h"
+#include <sstream>
+#include <iostream>
+#include <fstream>
+#include <algorithm>
+#include <unordered_map>
 
-    _posCount = 0;
-    _normalCount = 0;
-    _faceCount = 0;
-
-    FILE* file = fopen(path, "r");
-    if (!file){
-        std::cerr << "failed to open mesh file" << std::endl;
+void count(std::ifstream& file, unsigned int& pos_count, unsigned int& normal_count, unsigned int& uv_count, unsigned int& face_count){
+    std::string line;
+    char prefix[2];
+    std::istringstream stream(line);
+    while (std::getline(file, line)){
+        stream.clear();
+        stream.str(line);
+        stream >> prefix;
+        if (prefix == "v") pos_count++;
+        if (prefix == "vn") normal_count++;
+        if (prefix == "vt") uv_count ++;
+        if (prefix == "f") face_count++;
+    }
+}
+void LoadMesh_obj(const char* name, const char* filePath) {
+    unsigned int pos_count, face_count, normal_count, uv_count;
+    std::ifstream file(filePath, std::ios::in);
+    if (!file.is_open()) {
+        // TOLOG        
+        std::cerr << "Failed to open file: " << filePath << "\n";
         return;
     }
-    char line[256]; //a guess of what one line should not exceed!
-    while(fgets(line, sizeof(line), file)){
-        if   (line[0] == 'v' && line[1] == ' ' )   _posCount++;
-        else if(line[0] == 'v' && line[1] == 'n' ) _normalCount++;
-        else if(line[0] == 'f' && line[1] == ' ' ) _faceCount ++;
-    }
-    fclose(file);
-}
-void _LoadOBJ(float* _pos, float* norm, VertexKey* _vertexKeys, const char* path){
-    int v = 0, n = 0, t = 0, i = 0;
-    std::ifstream file(path, std::ios::in);
-    if (!file.is_open()) {
-        std::cerr << "Failed to open file: " << path << "\n";
-    }
+    count(file, pos_count, face_count, normal_count, uv_count);
+
+    float positions[pos_count];
+    float normals[normal_count];
+    float textures[uv_count];
+
+    int count_per_vertex =6;
+    float vertices[(face_count * 3) * count_per_vertex];// worst case; (vertex count) * data per vertex(pos and nomal only for now)
+    unsigned int indices[face_count * 3];// known
+    std::unordered_map<std::string, unsigned int> vertex_map;
+
+    unsigned int pos_index = 0;
+    unsigned int normal_index = 0;
+    unsigned int tex_index = 0;
+
+    unsigned int indices_count = 0;
+    unsigned int vertex_index = 0;
+
     std::string line;
+    char prefix[2];
+    std::istringstream stream(line);
     while (std::getline(file, line)){
-        std::istringstream ss(line);
-        std::string prefix;
-        ss >> prefix;
-        if (prefix == "v") {
-            ss >> _pos[v++] >> _pos[v++] >> _pos[v++];
-        } else if (prefix == "vn") {
-            ss >> norm[n++] >> norm[n++] >> norm[n++];
-        }else if (prefix == "f") {
-            std::string vert;
-            VertexKey quadVerts[4];
-            for (int j = 0; j < 4; ++j) {
-                ss >> vert;
-                std::replace(vert.begin(), vert.end(), '/', ' ');
-                std::istringstream vss(vert);
-                float skip;
-                vss >> quadVerts[j].v >> skip >> quadVerts[j].vn;
+        stream.clear();
+        stream.str(line);
+        stream >> prefix;
+
+        if (prefix == "v"){
+            stream >> positions[pos_index++] >> positions[pos_index++] >> positions[pos_index++];
+            if (pos_index == pos_count) {
+                // TOLOG: counting error maybe
+                std::cerr << "Too many vertices in file: " << filePath << "\n";
+                return;
             }
+        }
+        else if (prefix == "vn"){
+            stream >> normals[normal_index++] >> normals[normal_index++] >> normals[normal_index++];
+            normal_index += 3;// make space for the next position coords
+            if (normal_index == normal_count) {
+                // TOLOG: counting error maybe
+                std::cerr << "Too many normals in file: " << filePath << "\n";
+                return;
+            }
+        }
+        else if (prefix == "vt"){}// ignored for now
+        else if (prefix == "f"){
+            std::string v1, v2, v3;
+            stream >> v1 >> v2 >> v3;
+            for (auto* v : {&v1, &v2, &v3}){
+                if (true){// it is in the map
+                    indices[indices_count++] = vertex_map[*v];
+                }
+                else{// it is not in the map
+                    //TODO: we analyze v, make a vertex, assign the index of that vertex to the map with key 'v';
+                    std::replace(v->begin(), v->end(), '/', ' ');
+                    stream.clear();
+                    stream.str(*v);
+                    {// making a vertex
+                    int i;
+                    // positions
+                    stream >> i;// index of the pos to use
+                    i *= 3;// to the real index
+                    vertices[vertex_index]     = positions[i++];// x
+                    vertices[vertex_index + 1] = positions[i++];// y
+                    vertices[vertex_index + 2] = positions[i];// z
+                    // normals
+                    stream >> i;// index of the normal to use
+                    i *= 3;// to the real index
+                    vertices[vertex_index + 3] = normals[i++];// x
+                    vertices[vertex_index + 4] = normals[i++];// y
+                    vertices[vertex_index + 5] = normals[i];// z
+                    // // textures
+                    // stream >> i;
+                    // i *= 3;
+                    // vertices[vertex_index + 6] = textures[i++];// x
+                    // vertices[vertex_index + 7] = textures[i++];// y
+                    // vertices[vertex_index + 8] = textures[i];// z
 
-            _vertexKeys[i++] = quadVerts[0];
-            _vertexKeys[i++] = quadVerts[1];
-            _vertexKeys[i++] = quadVerts[2];
-
-            _vertexKeys[i++] = quadVerts[0];
-            _vertexKeys[i++] = quadVerts[2];
-            _vertexKeys[i++] = quadVerts[3];
-
+                    }
+                    indices[indices_count++] = vertex_index / count_per_vertex;// two divisions better that 6/9 multiplications? better to access one one from indicies or the other way around?
+                    vertex_map[*v] = vertex_index / count_per_vertex;
+                    vertex_index += count_per_vertex;
+                }
+            }
         }
     }
-    file.close();
+
+    new(Mesh::meshFreelist.GetMem()) Mesh(name, vertices, indices, vertex_index, indices_count);
 }
-Mesh* LoadOBJ(const char* objPath){
-    int _posCount, _normalCount, faceCount;
-    _Count(objPath, _posCount, _normalCount, faceCount);
-    float* pos    = new float[_posCount * 3];
-    float* normal = new float[_normalCount * 3];
-
-    VertexKey* _Vertices = new VertexKey[faceCount * 6];
-    VertexKey* _Seen     = new VertexKey[faceCount * 4]; // We would've used_posCount if no two d/f vertices share the same Position
-    int*       indices   = new int[faceCount * 6];
-
-    int _seenCount = 0;
-    int _indexCount = 0;
-    
-    float* _pos    = new float[_posCount * 3];// Using _posCount Because it is the number of unique vertices since not two vertices share one position
-    float* _normal = new float[_posCount * 3];// And sence we don't multiple vertices with the same position, we can use _posCount
-
-    _LoadOBJ(pos, normal, _Vertices, objPath);
-    std::unordered_map<VertexKey, int> _seen;
-    _seen.reserve(faceCount * 4);
-    for (int i = 0; i < faceCount * 6; ++i) {
-        VertexKey key = _Vertices[i];
-        if (auto it = _seen.find(key); it != _seen.end()) {
-            indices[_indexCount++] = it->second;
-        } else {
-            // New unique vertex
-            int v_idx  = key.v - 1;
-            int vn_idx = key.vn - 1;
-
-            _pos[_seenCount * 3 + 0] = pos[v_idx * 3 + 0];
-            _pos[_seenCount * 3 + 1] = pos[v_idx * 3 + 1];
-            _pos[_seenCount * 3 + 2] = pos[v_idx * 3 + 2];
-
-            _normal[_seenCount * 3 + 0] = normal[vn_idx * 3 + 0];
-            _normal[_seenCount * 3 + 1] = normal[vn_idx * 3 + 1];
-            _normal[_seenCount * 3 + 2] = normal[vn_idx * 3 + 2];
-
-            _seen[key]             = _seenCount;
-            indices[_indexCount++] = _seenCount++;
-        }
-    }
-    const int* _indices = indices;
-    delete[] pos;
-    delete[] normal;
-
-    delete[] _Vertices;
-    delete[] _Seen;
-    Mesh* mesh = new(Mesh::meshFreelist.GetMem()) Mesh("sam", _pos, _normal, _indices, _posCount, _normalCount, _indexCount, GL_UNSIGNED_INT);
-    delete[] indices  ;
-    // delete[] _indices  ;
-    delete[] _pos;
-    delete[] _normal;
-
-    return mesh;
-
-}
-Mesh* LoadGLB(const char* path){
-    std::ifstream file(path, std::ios::in);
-    file.seekg(0, std::ios::end);
-    size_t size = file.tellg();
-    file.seekg(0);
-    char* data = new char[size];
-    file.read(data, size);
-    char magic[5];
-    for (int i = 0; i < 4; i++) magic[i] = data[i];
-    uint32_t version = *(uint32_t*)(data + 4);
-    uint32_t totalLength = *(uint32_t*)(data + 8);
-
-    uint32_t jsonLength = *(uint32_t*)(data + 12);
-    uint32_t jsonType = *(uint32_t*)(data + 16);
-    char* jsonStart = data + 20;
-
-    char* binHeader = data + 20 + jsonLength;
-    uint32_t binLength = *(uint32_t*)(binHeader);
-    uint32_t binType   = *(uint32_t*)(binHeader + 4);
-    char* binData      = binHeader + 8;
-
-    rapidjson::Document doc;
-    doc.Parse(jsonStart, jsonLength);
-    if (doc.HasParseError()) {
-        std::cerr << "JSON parse error\n";
-        delete[] data;
-        return nullptr;
-    }
-    const auto& mesh = doc["meshes"][0];  // Take the first mesh
-    const auto& primitive = mesh["primitives"][0];  // First primitive
-
-    int posAccessorIndex = primitive["attributes"]["POSITION"].GetInt();
-    int normalAccessorIndex = primitive["attributes"]["NORMAL"].GetInt();
-    int idxAccessorIndex = primitive["indices"].GetInt();
-
-
-    const auto& accessors = doc["accessors"];
-    const auto& bufferViews = doc["bufferViews"];
-
-    //NORMAL
-    const auto& normalAccessor = accessors[normalAccessorIndex];
-    int normalBufferViewIndex = normalAccessor["bufferView"].GetInt();
-    int normalCount = normalAccessor["count"].GetInt();
-    int normalByteOffset = normalAccessor.HasMember("byteOffset") ? normalAccessor["byteOffset"].GetInt() : 0;
-
-    const auto& normalView = bufferViews[normalBufferViewIndex];
-    int normalViewOffset = normalView.HasMember("byteOffset") ? normalView["byteOffset"].GetInt() : 0;
-    int normalStride = normalView.HasMember("byteStride") ? normalView["byteStride"].GetInt() : 12;  // assume vec3 float = 3*4
-
-    const float* normals = reinterpret_cast<const float*>(binData + normalViewOffset + normalByteOffset);
-
-    // POSITION
-    const auto& posAccessor = accessors[posAccessorIndex];
-    int posBufferViewIndex = posAccessor["bufferView"].GetInt();
-    int posCount = posAccessor["count"].GetInt();
-    int posByteOffset = posAccessor.HasMember("byteOffset") ? posAccessor["byteOffset"].GetInt() : 0;
-
-    const auto& posView = bufferViews[posBufferViewIndex];
-    int posViewOffset = posView.HasMember("byteOffset") ? posView["byteOffset"].GetInt() : 0;
-    int posStride = posView.HasMember("byteStride") ? posView["byteStride"].GetInt() : 12;  // assume vec3 float = 3*4
-
-    const float* positions = reinterpret_cast<const float*>(binData + posViewOffset + posByteOffset);
-
-    // INDICES
-    const auto& idxAccessor = accessors[idxAccessorIndex];
-    int idxBufferViewIndex = idxAccessor["bufferView"].GetInt();
-    int idxCount = idxAccessor["count"].GetInt();
-    int idxByteOffset = idxAccessor.HasMember("byteOffset") ? idxAccessor["byteOffset"].GetInt() : 0;
-
-    const auto& idxView = bufferViews[idxBufferViewIndex];
-    int idxViewOffset = idxView.HasMember("byteOffset") ? idxView["byteOffset"].GetInt() : 0;
-
-    // Most .glb indices are unsigned shorts (uint16_t), but check "componentType"
-    int idxComponentType = idxAccessor["componentType"].GetInt();
-    const void* indicesRaw = binData + idxViewOffset + idxByteOffset;
-    Mesh* result = nullptr;
-    if (idxComponentType == 5123) { // UNSIGNED_SHORT
-        const uint16_t* indices = reinterpret_cast<const uint16_t*>(indicesRaw);
-        result = new(Mesh::meshFreelist.GetMem()) Mesh("sam", positions, normals, indices, posCount, normalCount, idxCount, GL_UNSIGNED_SHORT);
-    } else if (idxComponentType == 5125) { // UNSIGNED_INT
-        const uint32_t* indices = reinterpret_cast<const uint32_t*>(indicesRaw);
-        result = new(Mesh::meshFreelist.GetMem()) Mesh("sam", positions, normals, indices, posCount, normalCount, idxCount, GL_UNSIGNED_INT);
-    }
-    delete[] data;
-    return result;
-}
-std::string LoadShader(const char* path){
-    std::ifstream file(path);
+std::string LoadShader(const char* shaderPath){
+    std::ifstream file(shaderPath);
     if (file.is_open()){
 
     }

@@ -186,8 +186,8 @@ void WindowSDL::ISceneInfo() const {
                     SceneNode::selectedNode->localScale.y, 
                     SceneNode::selectedNode->localScale.z);
         if (SceneNode::selectedNode->mesh) {
-            ImGui::Text("Mesh Vertices: %d", SceneNode::selectedNode->mesh->positionsCount);
-            ImGui::Text("Mesh Indices: %d", SceneNode::selectedNode->mesh->indicesCount);
+            ImGui::Text("Mesh Vertices in bytes: %d", SceneNode::selectedNode->mesh->vertices_size * sizeof(float));
+            ImGui::Text("Mesh Indices count: %d", SceneNode::selectedNode->mesh->indicesCount);
         }
     }
     ImGui::Separator();
@@ -345,7 +345,7 @@ void WindowSDL::MeshOptions(){
 
     for(int i = 0; i < Mesh::meshCount; ++i){
         if (((Mesh*)Mesh::meshFreelist[i])){
-            ImGui::Text("Mesh: %s (Verts: %d, Indices: %d)", ((Mesh*)Mesh::meshFreelist[i])->meshName, ((Mesh*)Mesh::meshFreelist[i])->positionsCount, ((Mesh*)Mesh::meshFreelist[i])->indicesCount);
+            ImGui::Text("Mesh in bytes: %s (Verts: %d, Indices: %d)", ((Mesh*)Mesh::meshFreelist[i])->meshName, ((Mesh*)Mesh::meshFreelist[i])->vertices_size, ((Mesh*)Mesh::meshFreelist[i])->indicesCount);
             ImGui::Selectable(((Mesh*)Mesh::meshFreelist[i])->meshName, SceneNode::selectedNode && SceneNode::selectedNode->mesh == ((Mesh*)Mesh::meshFreelist[i]));
             if (ImGui::BeginDragDropSource()) {
                 Mesh* mesh = (Mesh*)Mesh::meshFreelist[i];// FIXME: NOTE: I dont know why but directly using (Mesh*)Mesh::meshFreelist[i] causes a crash here and there

@@ -16,21 +16,21 @@ private:
     unsigned int VAO;
     unsigned int VBO;
     unsigned int EBO;
-    unsigned int normVBO; // Added for normals
-    int _indexEnum; // Removed -1 initialization
+    unsigned int normVBO;
+    int _indexEnum;
 public:
     glm::vec3 localMeshPos;
-    unsigned int positionsCount;
+    unsigned int vertices_size;
     unsigned int indicesCount;
     unsigned short int meshIndex;
     const char* meshName;
 
     static unsigned short int meshCount;
     static FreeList meshFreelist;
-    Mesh(const char* name, const float* vertices, const int* indices, int count_of_each_vertex_, int posCount, int count_triangles);
-    Mesh(const char* name, const float* vertices, int count_of_each_vertex_, int posCount);
+    Mesh(const char* name, const float* vertices, const unsigned int* indices, unsigned int _vertices_size, unsigned int count_triangles);
+    Mesh(const char* name, const float* vertices, unsigned int count_per_vertex, unsigned int vert_count);
     template<typename IndexType>
-    Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, int posCount, int normCount, int idxCount, int indexEnum = 0);
+    Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, unsigned int vert_count, unsigned int normCount, unsigned int idxCount, unsigned int indexEnum = 0);
     ~Mesh();
     void Delete();
     void Pointer(int size);
