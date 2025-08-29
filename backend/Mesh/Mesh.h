@@ -5,11 +5,12 @@
 #include <iostream>
 #include <sstream>
 #include "Utility/utility.h"
+#include <cstdint>
 #define MAX_MESH_COUNT 50
 //should always be created by new
 class Mesh {
 private:
-    unsigned int stride;
+    uint8_t stride;
     unsigned int place;
     unsigned int index;
 
@@ -28,7 +29,7 @@ public:
     static unsigned short int meshCount;
     static FreeList meshFreelist;
     Mesh(const char* name, const float* vertices, const unsigned int* indices, unsigned int _vertices_size, unsigned int count_triangles);
-    Mesh(const char* name, const float* vertices, unsigned int count_per_vertex, unsigned int vert_count);
+    Mesh(const char* name, const float* vertices, unsigned int vert_count, uint8_t stride);
     template<typename IndexType>
     Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, unsigned int vert_count, unsigned int normCount, unsigned int idxCount, unsigned int indexEnum = 0);
     ~Mesh();

@@ -69,7 +69,7 @@ int main() {
 
     WindowSDL window = WindowSDL(false);
     
-    Mesh* cube = new(Mesh::meshFreelist.GetMem()) Mesh("cube", vertices, 8, 36);
+    Mesh* cube = new(Mesh::meshFreelist.GetMem()) Mesh("cube", vertices, 288, 8);
     cube->Pointer(3);
     cube->Pointer(3);
     cube->Pointer(2);

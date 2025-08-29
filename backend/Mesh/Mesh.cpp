@@ -44,7 +44,7 @@ Mesh::Mesh(const char* name, const float* positions, const float* normals, const
 }
 Mesh::Mesh(const char* name, const float* vertices, const unsigned int* indices,
            unsigned int _vertices_size, unsigned int count_indices)
-    : meshName(name), index(0), place(0), vertices_size(_vertices_size), indicesCount(count_indices), _indexEnum(GL_UNSIGNED_INT), localMeshPos(glm::vec3(0.0f)) {
+    :meshName(name), index(0), place(0), vertices_size(_vertices_size), indicesCount(count_indices), _indexEnum(GL_UNSIGNED_INT), localMeshPos(glm::vec3(0.0f)) {
 
     glGenBuffers(1, &VBO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
@@ -58,14 +58,12 @@ Mesh::Mesh(const char* name, const float* vertices, const unsigned int* indices,
     glBindVertexArray(VAO);
     meshIndex = Mesh::meshCount++;
 }
-Mesh::Mesh(const char* name, const float* vertices, unsigned int count_per_vertex, 
-           unsigned int vert_count)
-    : meshName(name), index(0), place(0), vertices_size(vert_count), _indexEnum(0), indicesCount(0), localMeshPos(glm::vec3(0.0f)) {
-    stride = count_per_vertex * sizeof(float);
+Mesh::Mesh(const char* name, const float* vertices, unsigned int vert_count, uint8_t _stride)
+    : stride(_stride), meshName(name), index(0), place(0), vertices_size(vert_count), _indexEnum(0), indicesCount(0), localMeshPos(glm::vec3(0.0f)) {
 
     glGenBuffers(1, &VBO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, stride * vert_count, vertices, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, vert_count * sizeof(float), vertices, GL_STATIC_DRAW);
 
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
@@ -94,7 +92,7 @@ void Mesh::Draw() const{
 }
 
 void Mesh::Pointer(int size) {
-    glVertexAttribPointer(index, size, GL_FLOAT, GL_FALSE, stride, (void*)(uintptr_t)place);
+    glVertexAttribPointer(index, size, GL_FLOAT, GL_FALSE, stride * sizeof(float), (void*)(uintptr_t)place);
     glEnableVertexAttribArray(index);
     index++;
     place += size * sizeof(float);
