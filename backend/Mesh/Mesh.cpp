@@ -16,8 +16,8 @@ void Mesh::Delete() {
 }
 template<typename IndexType>
 Mesh::Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, 
-           unsigned int vert_count, unsigned int normCount, unsigned int idxCount, unsigned int indexEnum)
-    : meshName(name), index(0), place(0), vertices_size(vert_count), indicesCount(idxCount), _indexEnum(indexEnum), localMeshPos(glm::vec3(0.0f)) {
+           unsigned int _vertices_size, unsigned int normCount, unsigned int idxCount, IndicesType indexEnum)
+    : meshName(name), index(0), place(0), vertices_size(_vertices_size), indicesCount(idxCount), indicesType(indexEnum), localMeshPos(glm::vec3(0.0f)) {
     
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
@@ -25,7 +25,7 @@ Mesh::Mesh(const char* name, const float* positions, const float* normals, const
     // Position buffer
     glGenBuffers(1, &VBO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, vert_count * 3 * sizeof(float), positions, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, _vertices_size * 3 * sizeof(float), positions, GL_STATIC_DRAW);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, (void*)0);
     glEnableVertexAttribArray(0);
 
@@ -42,28 +42,36 @@ Mesh::Mesh(const char* name, const float* positions, const float* normals, const
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, idxCount * sizeof(IndexType), indices, GL_STATIC_DRAW);
     meshIndex = Mesh::meshCount++;
 }
-Mesh::Mesh(const char* name, const float* vertices, const unsigned int* indices,
-           unsigned int _vertices_size, unsigned int count_indices)
-    :meshName(name), index(0), place(0), vertices_size(_vertices_size), indicesCount(count_indices), _indexEnum(GL_UNSIGNED_INT), localMeshPos(glm::vec3(0.0f)) {
+Mesh::Mesh(const char* name, const float* vertices, const unsigned int* indices, unsigned int _vertices_size, unsigned int count_indices, uint8_t _stride)
+    : meshName(name), stride(_stride), index(0), place(0), vertices_size(_vertices_size), indicesCount(count_indices), localMeshPos(glm::vec3(0.0f)), indicesType(IndicesType::UInt) {
 
+    // Generate VAO, VBO, and EBO
+    glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
+    glGenBuffers(1, &EBO);
+
+    // Bind VAO first to capture all subsequent buffer bindings
+    glBindVertexArray(VAO);
+
+    // Setup VBO
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, vertices_size * sizeof(float), vertices, GL_STATIC_DRAW);
 
-    glGenBuffers(1, &EBO);
+    // Setup EBO *after* VAO is bound
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(int) * count_indices, indices, GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indicesCount * sizeof(unsigned int), indices, GL_STATIC_DRAW);
 
-    glGenVertexArrays(1, &VAO);
-    glBindVertexArray(VAO);
+    // Unbind VAO to avoid accidental modifications
+    glBindVertexArray(0);
+
     meshIndex = Mesh::meshCount++;
 }
-Mesh::Mesh(const char* name, const float* vertices, unsigned int vert_count, uint8_t _stride)
-    : stride(_stride), meshName(name), index(0), place(0), vertices_size(vert_count), _indexEnum(0), indicesCount(0), localMeshPos(glm::vec3(0.0f)) {
+Mesh::Mesh(const char* name, const float* vertices, unsigned int _vertices_size, uint8_t _stride)
+    :meshName(name), stride(_stride), index(0), place(0), vertices_size(_vertices_size), indicesCount(0), localMeshPos(glm::vec3(0.0f)) {
 
     glGenBuffers(1, &VBO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, vert_count * sizeof(float), vertices, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, _vertices_size * sizeof(float), vertices, GL_STATIC_DRAW);
 
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
@@ -77,26 +85,31 @@ void Mesh::_ArrDraw() const{
     glDrawArrays(GL_TRIANGLES, 0, vertices_size);
 }
 
-void Mesh::_ElemDraw() const{
+void Mesh::_ElemDraw() const {
     GLenum err;// TOLOG
     while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
     glBindVertexArray(VAO);
-    glDrawElements(GL_TRIANGLES, indicesCount, _indexEnum, nullptr);
+    // glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    // glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glDrawElements(GL_TRIANGLES, indicesCount, indicesType, nullptr);
+
 }
 
 void Mesh::Draw() const{
-    if (_indexEnum == GL_UNSIGNED_INT || _indexEnum == GL_UNSIGNED_SHORT) 
+    if (indicesType == GL_UNSIGNED_INT || indicesType == GL_UNSIGNED_SHORT) 
         _ElemDraw();
     else 
         _ArrDraw();
 }
 
 void Mesh::Pointer(int size) {
+    glBindVertexArray(VAO);
     glVertexAttribPointer(index, size, GL_FLOAT, GL_FALSE, stride * sizeof(float), (void*)(uintptr_t)place);
     glEnableVertexAttribArray(index);
     index++;
     place += size * sizeof(float);
+    glBindVertexArray(0);
 }
 // Explicit template instantiations
-template Mesh::Mesh(const char* name, const float*, const float*, const uint16_t*, unsigned int, unsigned int, unsigned int, unsigned int);
-template Mesh::Mesh(const char* name, const float*, const float*, const uint32_t*, unsigned int, unsigned int, unsigned int, unsigned int);
+template Mesh::Mesh(const char* name, const float*, const float*, const uint16_t*, unsigned int, unsigned int, unsigned int, IndicesType);
+template Mesh::Mesh(const char* name, const float*, const float*, const uint32_t*, unsigned int, unsigned int, unsigned int, IndicesType);

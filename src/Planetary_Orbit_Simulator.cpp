@@ -69,13 +69,15 @@ int main() {
 
     WindowSDL window = WindowSDL(false);
     
-    Mesh* cube = new(Mesh::meshFreelist.GetMem()) Mesh("cube", vertices, 288, 8);
-    cube->Pointer(3);
-    cube->Pointer(3);
-    cube->Pointer(2);
-
+    // Mesh* cube = new(Mesh::meshFreelist.GetMem()) Mesh("cube", vertices, 288, 8);
+    // cube->Pointer(3);
+    // cube->Pointer(3);
+    // cube->Pointer(2);
+    Mesh* mesh = LoadMesh_obj("monkey", "/home/saros/Cpp/Model/beetle.obj");
+    mesh->Pointer(3);
+    mesh->Pointer(3);
     SceneNode* Cube = new(SceneNode::nodeFreelist.GetMem()) SceneNode("cube", nullptr);
-    Cube->Scale(0.2);
+    Cube->Scale(0.02);
     SceneNode::root = Cube;
     Camera* camera = new Camera(&window);
 

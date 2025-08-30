@@ -6,3 +6,4 @@ resources/
 src/test.cpp
 External/
 imgui.ini
+Model/
