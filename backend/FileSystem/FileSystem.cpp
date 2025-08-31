@@ -122,12 +122,12 @@ Mesh* LoadMesh_obj(const char* name, const char* filePath) {
             }
         }
     }
+    Mesh* mesh = new(Mesh::meshFreelist.GetMem()) Mesh(name, vertices, indices, vertex_index, indices_count, count_per_vertex);
+    // delete[] textures;
     delete[] positions;
     delete[] normals;
     delete[] vertices;
     delete[] indices;
-    // delete[] textures;
-    Mesh* mesh = new(Mesh::meshFreelist.GetMem()) Mesh(name, vertices, indices, vertex_index, indices_count, count_per_vertex);
     return mesh;
 }
 std::string LoadShader(const char* shaderPath){

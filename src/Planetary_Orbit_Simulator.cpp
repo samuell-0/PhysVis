@@ -73,7 +73,7 @@ int main() {
     // cube->Pointer(3);
     // cube->Pointer(3);
     // cube->Pointer(2);
-    Mesh* mesh = LoadMesh_obj("monkey", "/home/saros/Cpp/Model/beetle.obj");
+    Mesh* mesh = LoadMesh_obj("monkey", "/home/saros/Cpp/example.obj");
     mesh->Pointer(3);
     mesh->Pointer(3);
     SceneNode* Cube = new(SceneNode::nodeFreelist.GetMem()) SceneNode("cube", nullptr);
