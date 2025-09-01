@@ -13,11 +13,13 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "ImGui/implot.h"
 #include "Utility/utility.h"
+#include <functional>
 
 #define RATIO 0.23
+#define LOG_MASSAGE_MAX_SIZE 121
 class Camera;
 class SceneNode;
-
+extern std::function<void(const char*, char*)> logCallBack;
 class WindowSDL {
 private:
     SDL_Window*   window{};
@@ -28,6 +30,7 @@ private:
     ImVec4 bg_color;
 
 public:
+    char LogMassage[LOG_MASSAGE_MAX_SIZE];
     float deltaTime;
     bool MouseCaptured;
     bool Dragging;
@@ -49,6 +52,7 @@ public:
     float GetHeight()const{ return height; }
 
     // void updateState();
+    static void logError(const char* massage, char* massages);
 
     void IInit() const;
     void IRender() const;

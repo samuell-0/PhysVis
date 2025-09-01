@@ -8,7 +8,6 @@ GLuint SceneNode::pickingTexture = 0;
 GLuint SceneNode::depthRBO = 0;
 SceneNode* SceneNode::root = nullptr;
 SceneNode* SceneNode::selectedNode = nullptr;
-WindowSDL* SceneNode::boundWindow = nullptr;
 FreeList SceneNode::nodeFreelist(sizeof(SceneNode), MAX_NODES_COUNT);
 RenderItem renderArr[MAX_RENDABLES_COUNT] = { glm::mat4(1), nullptr, glm::vec3(1,1,1), 0 };
 RenderItem (*SceneNode::frontBuffer)[MAX_RENDABLES_COUNT] = &renderArr;

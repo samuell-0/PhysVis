@@ -1,9 +1,12 @@
 
 #include "Window/Window.h"
 #include <sys/inotify.h>
+#include "FileSystem/FileSystem.h"
+std::function<void(const char*, char*)> logCallBack = nullptr;
 WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), Dragging(false), state(nullptr){
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
     {
+        // TOLOG
         printf("Error: SDL_Init(): %s\n", SDL_GetError());
         std::exit(-1);
     }
@@ -17,6 +20,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
 
     window = SDL_CreateWindow("SDL OpenGL", 1000, 700, flags);
     if (!window) {
+        // TOLOG
         SDL_Log("SDL_CreateWindow Error: %s", SDL_GetError());
         std::exit(-1);
     }
@@ -26,6 +30,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     SDL_GL_SetSwapInterval(1); // Enable VSync
 
     if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) {
+        // TOLOG
         std::cerr << "Failed to initialize GLAD" << std::endl;
         std::exit(-1);
     }
@@ -50,11 +55,21 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
 
     SDL_ShowWindow(window);
     bg_color = ImVec4(0, 0, 0, 1);
-    SceneNode::boundWindow = this;
+    logCallBack = WindowSDL::logError;
+}
+void WindowSDL::logError(const char* massage, char* massages){
+    static u_int8_t index = 0;
+    if (index + std::strlen(massage) >= LOG_MASSAGE_MAX_SIZE){
+        index = 0; // FIXME: might want to make it better
+
+    }
+    std::strcpy(massages + index, massage);
+    index += std::strlen(massage);
+    
 }
 void WindowSDL::PollEvents(bool* quit) {
     static Uint64 last = SDL_GetTicks(); // Static to persist between calls
-    Uint64 now = SDL_GetTicks();
+    Uint64 now = SDL_GetTicks();// FIXME: what if it goes out of range for Uint64?
     deltaTime = (now - last) / 1000.0f; // Convert to seconds for consistency
     last = now;
     
@@ -186,7 +201,7 @@ void WindowSDL::ISceneInfo() const {
                     SceneNode::selectedNode->localScale.y, 
                     SceneNode::selectedNode->localScale.z);
         if (SceneNode::selectedNode->mesh) {
-            ImGui::Text("Mesh Vertices in bytes: %d", SceneNode::selectedNode->mesh->vertices_size * sizeof(float));
+            ImGui::Text("Mesh Vertices: %d", SceneNode::selectedNode->mesh->vertices_size);
             ImGui::Text("Mesh Indices count: %d", SceneNode::selectedNode->mesh->indicesCount);
         }
     }
@@ -345,7 +360,7 @@ void WindowSDL::MeshOptions(){
 
     for(int i = 0; i < Mesh::meshCount; ++i){
         if (((Mesh*)Mesh::meshFreelist[i])){
-            ImGui::Text("Mesh in bytes: %s (Verts: %d, Indices: %d)", ((Mesh*)Mesh::meshFreelist[i])->meshName, ((Mesh*)Mesh::meshFreelist[i])->vertices_size, ((Mesh*)Mesh::meshFreelist[i])->indicesCount);
+            ImGui::Text("Mesh: %s (Verts: %d, Indices: %d)", ((Mesh*)Mesh::meshFreelist[i])->meshName, ((Mesh*)Mesh::meshFreelist[i])->vertices_size, ((Mesh*)Mesh::meshFreelist[i])->indicesCount);
             ImGui::Selectable(((Mesh*)Mesh::meshFreelist[i])->meshName, SceneNode::selectedNode && SceneNode::selectedNode->mesh == ((Mesh*)Mesh::meshFreelist[i]));
             if (ImGui::BeginDragDropSource()) {
                 Mesh* mesh = (Mesh*)Mesh::meshFreelist[i];// FIXME: NOTE: I dont know why but directly using (Mesh*)Mesh::meshFreelist[i] causes a crash here and there
@@ -358,10 +373,13 @@ void WindowSDL::MeshOptions(){
     ImGui::BeginChild("mesh info", ImVec2(0, 0), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
     ImGui::Text("Here goes mesh info: ");
     // FIXME:
-    static char meshFile[128] = "";
+    static char meshName[28] = "";
+    ImGui::InputText("Label", meshName, IM_ARRAYSIZE(meshName), ImGuiInputTextFlags_EscapeClearsAll | ImGuiInputTextFlags_AllowTabInput);
+    static char meshFile[28] = "";
     ImGui::InputText("Path", meshFile, IM_ARRAYSIZE(meshFile));
     if (ImGui::Button("Import")) {
-        ImGui::OpenPopup("Import Status");
+        Mesh* mesh = LoadMesh_obj(meshName, meshFile);
+        // ImGui::OpenPopup("Import Status");
         // Placeholder: Actual import requires file I/O and mesh parsing
     }
     if (ImGui::BeginPopup("Import Status")) {
@@ -381,16 +399,16 @@ void WindowSDL::ILog() const {
     ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
     // FIXME: Position should be made automatic
     ImGui::SetNextWindowPos(ImVec2(width - 250, 0), ImGuiCond_FirstUseEver);
-    ImGui::Begin("ILog", nullptr, 
-        ImGuiWindowFlags_NoTitleBar | 
-        ImGuiWindowFlags_AlwaysAutoResize | 
-        ImGuiWindowFlags_NoBackground |
-        ImGuiWindowFlags_NoScrollbar |
-        ImGuiWindowFlags_NoMove |
+    ImGui::Begin("ILog", nullptr,
+        ImGuiWindowFlags_NoTitleBar       |
+        ImGuiWindowFlags_AlwaysAutoResize |
+        ImGuiWindowFlags_NoBackground     |
+        ImGuiWindowFlags_NoScrollbar      |
+        ImGuiWindowFlags_NoMove           |
         ImGuiWindowFlags_NoSavedSettings
     );
     ImGui::BeginChild("log", ImVec2(250, 0), ImGuiChildFlags_AutoResizeY);
-    ImGui::TextWrapped("every time we upload trasform matrix (or any other uniform really) to the gpu we have to make sure the right shder is bound I think this is inefficent and would like to do this uploading in the draw method of objects. for this I have to make a gobal glm::mat4 transform varable and update this in each iteration Bézier Curves");
+    ImGui::TextWrapped(LogMassage);
     ImGui::EndChild();
     ImGui::End();
 }

@@ -26,7 +26,14 @@ Mesh* LoadMesh_obj(const char* name, const char* filePath) {
     unsigned int face_count   = 0;
     unsigned int normal_count = 0;
     unsigned int uv_count     = 0;
-
+    // {
+    //     std::string name_str = name;
+    //     u_int8_t pos = name_str.find_last_of('.');
+    //     std::string exe = name_str.substr(pos + 1);
+    //     if (exe != "obj")
+    //         // TOLOG
+    //         std::cerr << "wrong file type (.obj expected): " << filePath << "\n";
+    // }
     std::ifstream file(filePath, std::ios::in);
     if (!file.is_open()) {
         // TOLOG        

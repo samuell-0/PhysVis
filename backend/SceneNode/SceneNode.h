@@ -61,7 +61,6 @@ class SceneNode{
         glm::mat4   GetTransform() const;
         glm::vec3   GetEncodedColor() const;
         static unsigned int  DecodeColor(int r, int g, int b);
-        static WindowSDL* boundWindow;
         void _ChangeSelectedState(bool _selected);
         u_int8_t shaderIndex;
         static void Close();
