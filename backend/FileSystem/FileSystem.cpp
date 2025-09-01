@@ -4,6 +4,7 @@
 #include <fstream>
 #include <algorithm>
 #include <unordered_map>
+#include "Window/Window.h"
 
 void count(std::ifstream& file, unsigned int& pos_count, unsigned int& normal_count, unsigned int& uv_count, unsigned int& face_count){
     std::string line;
@@ -36,8 +37,7 @@ Mesh* LoadMesh_obj(const char* name, const char* filePath) {
     // }
     std::ifstream file(filePath, std::ios::in);
     if (!file.is_open()) {
-        // TOLOG        
-        std::cerr << "Failed to open file: " << filePath << "\n";
+        logCallBack("Failed to open file: ", logMassage);
         return nullptr;
     }
     count(file, pos_count, normal_count, uv_count, face_count);

@@ -20,6 +20,7 @@
 class Camera;
 class SceneNode;
 extern std::function<void(const char*, char*)> logCallBack;
+extern char* logMassage;
 class WindowSDL {
 private:
     SDL_Window*   window{};
@@ -30,7 +31,7 @@ private:
     ImVec4 bg_color;
 
 public:
-    char LogMassage[LOG_MASSAGE_MAX_SIZE];
+    char _logMassage[LOG_MASSAGE_MAX_SIZE];
     float deltaTime;
     bool MouseCaptured;
     bool Dragging;

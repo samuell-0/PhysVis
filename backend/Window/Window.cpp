@@ -3,6 +3,8 @@
 #include <sys/inotify.h>
 #include "FileSystem/FileSystem.h"
 std::function<void(const char*, char*)> logCallBack = nullptr;
+char* logMassage = nullptr;
+
 WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), Dragging(false), state(nullptr){
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
     {
@@ -56,6 +58,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     SDL_ShowWindow(window);
     bg_color = ImVec4(0, 0, 0, 1);
     logCallBack = WindowSDL::logError;
+    logMassage = _logMassage;
 }
 void WindowSDL::logError(const char* massage, char* massages){
     static u_int8_t index = 0;
@@ -408,7 +411,7 @@ void WindowSDL::ILog() const {
         ImGuiWindowFlags_NoSavedSettings
     );
     ImGui::BeginChild("log", ImVec2(250, 0), ImGuiChildFlags_AutoResizeY);
-    ImGui::TextWrapped(LogMassage);
+    ImGui::TextWrapped(_logMassage);
     ImGui::EndChild();
     ImGui::End();
 }
