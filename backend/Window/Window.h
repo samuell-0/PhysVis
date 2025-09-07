@@ -16,8 +16,7 @@
 #include <functional>
 
 #define RATIO 0.23
-extern std::function<void(const char*, std::string&)> logCallBack;
-extern std::string logMassage;
+extern std::function<void(const char*)> logCallBack;
 class Camera;
 class SceneNode;
 class WindowSDL {
@@ -30,7 +29,7 @@ private:
     ImVec4 bg_color;
 
 public:
-    std::string _logMassage;
+    static std::string logMessage;//FIXME: If I want multiple windows to use
     float deltaTime;
     bool MouseCaptured;
     bool Dragging;
@@ -52,7 +51,7 @@ public:
     float GetHeight()const{ return height; }
 
     // void updateState();
-    static void logError(const char* message, std::string& log);
+    static void logError(const char* message);
 
     void IInit() const;
     void IRender() const;

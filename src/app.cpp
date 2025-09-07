@@ -25,10 +25,8 @@ int signal_to_render = eventfd(1, 0);// Blocking
 int signal_to_update = eventfd(0, 0);// Blocking
 int main() {
 
-    WindowSDL window = WindowSDL(false);
-    logCallBack("funck me\n", logMassage);
-    logCallBack("I wanna die\n", logMassage);
-    logCallBack("am so tired\n", logMassage);
+    WindowSDL window = WindowSDL();
+    logCallBack("test log message here\n");
     Mesh* mesh = LoadMesh_obj("monkey", "/home/saros/Cpp/example.obj");
     mesh->Pointer(3);
     mesh->Pointer(3);

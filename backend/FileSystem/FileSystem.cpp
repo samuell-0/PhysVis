@@ -37,7 +37,7 @@ Mesh* LoadMesh_obj(const char* name, const char* filePath) {
     // }
     std::ifstream file(filePath, std::ios::in);
     if (!file.is_open()) {
-        logCallBack("Failed to open file: ", logMassage);
+        logCallBack("Failed to open file: ");
         return nullptr;
     }
     count(file, pos_count, normal_count, uv_count, face_count);

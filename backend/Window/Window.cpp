@@ -2,8 +2,7 @@
 #include "Window/Window.h"
 #include <sys/inotify.h>
 #include "FileSystem/FileSystem.h"
-std::function<void(const char*, std::string&)> logCallBack = nullptr;
-std::string logMassage;
+std::function<void(const char*)> logCallBack = nullptr;
 
 WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), Dragging(false), state(nullptr){
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
@@ -58,10 +57,11 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     SDL_ShowWindow(window);
     bg_color = ImVec4(0, 0, 0, 1);
     logCallBack = WindowSDL::logError;
-    logMassage = _logMassage;
 }
-void WindowSDL::logError(const char* message, std::string& log){
-    log += message;
+std::string WindowSDL::logMessage;
+
+void WindowSDL::logError(const char* message){
+    logMessage += message;
 }
 void WindowSDL::PollEvents(bool* quit) {
     static Uint64 last = SDL_GetTicks(); // Static to persist between calls
@@ -404,7 +404,7 @@ void WindowSDL::ILog() const {
         ImGuiWindowFlags_NoSavedSettings
     );
     ImGui::BeginChild("log", ImVec2(250, 0), ImGuiChildFlags_AutoResizeY);
-    ImGui::TextWrapped(_logMassage.c_str());
+    ImGui::TextWrapped(logMessage.c_str());
     ImGui::EndChild();
     ImGui::End();
 }
