@@ -21,8 +21,7 @@ SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::v
     for (int i = 0; i < MAX_CHILDREN_COUNT; ++i){
         children[i] = nullptr;
     }
-    strncpy(label, label_, 20);
-    label[20] = '\0';// FIXME
+    label = label_;
 
     if(parentNode)
         parentNode->AddChild(this);

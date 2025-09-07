@@ -1,4 +1,6 @@
 #include "Mesh.h"
+#include <cstdint>
+#include <string.h>
 
 FreeList Mesh::meshFreelist(sizeof(Mesh), MAX_MESH_COUNT);
 unsigned short int Mesh::meshCount = 0;
@@ -79,7 +81,9 @@ Mesh::Mesh(const char* name, const float* vertices, unsigned int _vertices_size,
 }
 void Mesh::_ArrDraw() const{
     GLenum err;// TOLOG
-    while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
+    while ((err = glGetError()) != GL_NO_ERROR){
+        std::string message = "GL error: " + std::to_string(err);
+    }
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, vertices_size);

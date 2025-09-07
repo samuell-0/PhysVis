@@ -2,8 +2,8 @@
 #include "Window/Window.h"
 #include <sys/inotify.h>
 #include "FileSystem/FileSystem.h"
-std::function<void(const char*, char*)> logCallBack = nullptr;
-char* logMassage = nullptr;
+std::function<void(const char*, std::string&)> logCallBack = nullptr;
+std::string logMassage;
 
 WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), Dragging(false), state(nullptr){
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
@@ -60,15 +60,8 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     logCallBack = WindowSDL::logError;
     logMassage = _logMassage;
 }
-void WindowSDL::logError(const char* massage, char* massages){
-    static u_int8_t index = 0;
-    if (index + std::strlen(massage) >= LOG_MASSAGE_MAX_SIZE){
-        index = 0; // FIXME: might want to make it better
-
-    }
-    std::strcpy(massages + index, massage);
-    index += std::strlen(massage);
-    
+void WindowSDL::logError(const char* message, std::string& log){
+    log += message;
 }
 void WindowSDL::PollEvents(bool* quit) {
     static Uint64 last = SDL_GetTicks(); // Static to persist between calls
@@ -411,7 +404,7 @@ void WindowSDL::ILog() const {
         ImGuiWindowFlags_NoSavedSettings
     );
     ImGui::BeginChild("log", ImVec2(250, 0), ImGuiChildFlags_AutoResizeY);
-    ImGui::TextWrapped(_logMassage);
+    ImGui::TextWrapped(_logMassage.c_str());
     ImGui::EndChild();
     ImGui::End();
 }
@@ -553,7 +546,7 @@ void WindowSDL::INodeOptions() {
     //             validMeshes.push_back(((Mesh*)Mesh::meshFreelist[i]));
     //         }
     //     }
-    //     const char* comboPreview = SceneNode::selectedNode->mesh ? ("Mesh " + std::to_string(std::distance(Mesh::meshFreelist, std::find(Mesh::meshFreelist, Mesh::meshFreelist + 20, SceneNode::selectedNode->mesh))) + " (" + std::to_string(SceneNode::selectedNode->mesh->positionsCount) + " verts)").c_str() : "None";
+    //     std::string comboPreview = SceneNode::selectedNode->mesh ? ("Mesh " + std::to_string(std::distance(Mesh::meshFreelist, std::find(Mesh::meshFreelist, Mesh::meshFreelist + 20, SceneNode::selectedNode->mesh))) + " (" + std::to_string(SceneNode::selectedNode->mesh->positionsCount) + " verts)").c_str() : "None";
     //     if (ImGui::BeginCombo("Assign Mesh", comboPreview)) {
     //         for (int i = 0; i < meshNames.size(); ++i) {
     //             bool isSelected = (selectedMeshIdx == i);

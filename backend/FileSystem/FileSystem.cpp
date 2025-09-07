@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <unordered_map>
 #include "Window/Window.h"
-
+#include <string>
 void count(std::ifstream& file, unsigned int& pos_count, unsigned int& normal_count, unsigned int& uv_count, unsigned int& face_count){
     std::string line;
     std::string prefix;

@@ -24,7 +24,7 @@ class SceneNode{
     public:
         glm::mat4 worldTransform; // The matrix we use to transform the node in the world
         glm::quat localOrientation;
-        char label[21];// FIXME: Wasted time and should be better
+        const char* label;
         glm::vec3 localScale;
         glm::vec3 localPos;
         glm::vec3 color;

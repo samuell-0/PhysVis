@@ -16,11 +16,10 @@
 #include <functional>
 
 #define RATIO 0.23
-#define LOG_MASSAGE_MAX_SIZE 121
+extern std::function<void(const char*, std::string&)> logCallBack;
+extern std::string logMassage;
 class Camera;
 class SceneNode;
-extern std::function<void(const char*, char*)> logCallBack;
-extern char* logMassage;
 class WindowSDL {
 private:
     SDL_Window*   window{};
@@ -31,7 +30,7 @@ private:
     ImVec4 bg_color;
 
 public:
-    char _logMassage[LOG_MASSAGE_MAX_SIZE];
+    std::string _logMassage;
     float deltaTime;
     bool MouseCaptured;
     bool Dragging;
@@ -53,7 +52,7 @@ public:
     float GetHeight()const{ return height; }
 
     // void updateState();
-    static void logError(const char* massage, char* massages);
+    static void logError(const char* message, std::string& log);
 
     void IInit() const;
     void IRender() const;
