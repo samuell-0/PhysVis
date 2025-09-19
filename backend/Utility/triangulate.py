@@ -1,33 +1,29 @@
-v = []
-vt = []
-vn = []
-f = []
-def triangulate(line: str):
-    vertices = line.split()
-    l = len(vertices)
-    if l == 4:# considering "f"
-        f.append(line)
-    elif l > 4:
-        pivot = vertices[1]
-        while(l >= 4):
-            f.append(("f " + pivot + " " + vertices[2] + " " + vertices[3] + "\n"))
-            vertices.remove(vertices[2])
-            l = len(vertices)
-    elif l < 3:#edge case
-        print('adhba')
-    
-file = open("/home/saros/Cpp/Model/16013_Fighter_Jet-USA_v1.obj")
-lines_as_lists = file.readlines()
-for line in lines_as_lists:
-    if line[0] == "v":
-        v.append(line)
-    elif line[0] == "vt":
-        vt.append(line)
-    elif line[0] == "vn":
-        vn.append(line)
-    elif line[0] == "f":
-        triangulate(line)
+v, vt, vn, f = [], [], [], []
 
+def triangulate(line: str):
+    vertices = line.strip().split()
+    count = len(vertices)
+
+    if count == 4: # Already a triangle
+        f.append(line)
+    elif count > 4:
+        pivot = vertices[1]
+        for i in range(2, count - 1):
+            f.append(f"f {pivot} {vertices[i]} {vertices[i+1]}\n")
+    elif count < 4:
+        # Edge case: fewer than 3 vertices
+        print("⚠️ Invalid face:", line.strip())
+
+with open("/home/saros/Cpp/Model/16013_Fighter_Jet-USA_v1.obj") as file:
+    for line in file:
+        if line.startswith("v "):
+            v.append(line)
+        elif line.startswith("vt "):
+            vt.append(line)
+        elif line.startswith("vn "):
+            vn.append(line)
+        elif line.startswith("f "):
+            triangulate(line)
 with open("example.obj", "w") as file:
     file.writelines(v)
     file.writelines(vt)

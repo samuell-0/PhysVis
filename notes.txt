@@ -18,7 +18,7 @@ tags:
 Bézier Curves
 Id that is unique to every node and can be decoded to index
 I think rapd scaling have a permamnrent effect
->finish Log
+>finish Log...done
 >Optimizations
 >grids
 >other loading methods
