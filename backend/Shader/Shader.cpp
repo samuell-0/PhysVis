@@ -138,9 +138,8 @@ void Shader::Delete(){
 }
 void Shader::_use() const{
     if (program == 0) {
-        // TOLOG
-        std::cerr << "Shader program is not initialized." << std::endl;
-        // return;
+        logCallBack("Shader program is not initialized.\n");
+        return;
     }
     glUseProgram(program);
 

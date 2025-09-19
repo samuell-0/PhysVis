@@ -57,7 +57,6 @@ int main() {
         };
         while (!quit){
             int pollNum = poll(fds, 2, -1);
-            // TOLOG
             if (fds[0].revents & POLLIN) {// There is a change in one of the watched files
                 read(inotifyFileDescriptor, buf, sizeof(inotify_event));// NOTE: We might also make this non blocking....idk study it man
                 // TOLOG

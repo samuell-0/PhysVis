@@ -2,13 +2,12 @@
 #include "Window/Window.h"
 #include <sys/inotify.h>
 #include "FileSystem/FileSystem.h"
-std::function<void(const char*)> logCallBack = nullptr;
-
+std::function<void(std::string)> logCallBack = nullptr;
+std::string* logMessage = nullptr;
 WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), Dragging(false), state(nullptr){
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
     {
-        // TOLOG
-        printf("Error: SDL_Init(): %s\n", SDL_GetError());
+        logCallBack("Failed to initialize SDL: " + std::string(SDL_GetError()) + "\n");
         std::exit(-1);
     }
     Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_BORDERLESS; //SDL_WINDOW_RESIZABLE;
@@ -21,8 +20,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
 
     window = SDL_CreateWindow("SDL OpenGL", 1000, 700, flags);
     if (!window) {
-        // TOLOG
-        SDL_Log("SDL_CreateWindow Error: %s", SDL_GetError());
+        logCallBack("Failed to create SDL Window: " + std::string(SDL_GetError()) + "\n");
         std::exit(-1);
     }
 
@@ -31,8 +29,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     SDL_GL_SetSwapInterval(1); // Enable VSync
 
     if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) {
-        // TOLOG
-        std::cerr << "Failed to initialize GLAD" << std::endl;
+        logCallBack("Failed to initialize GLAD\n");
         std::exit(-1);
     }
 
@@ -57,11 +54,12 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     SDL_ShowWindow(window);
     bg_color = ImVec4(0, 0, 0, 1);
     logCallBack = WindowSDL::logError;
+    logMessage = &_logMessage;
 }
-std::string WindowSDL::logMessage;
 
-void WindowSDL::logError(const char* message){
-    logMessage += message;
+void WindowSDL::logError(std::string message){
+    if (!logMessage) return;
+    *logMessage += message;
 }
 void WindowSDL::PollEvents(bool* quit) {
     static Uint64 last = SDL_GetTicks(); // Static to persist between calls
@@ -404,7 +402,7 @@ void WindowSDL::ILog() const {
         ImGuiWindowFlags_NoSavedSettings
     );
     ImGui::BeginChild("log", ImVec2(250, 0), ImGuiChildFlags_AutoResizeY);
-    ImGui::TextWrapped(logMessage.c_str());
+    ImGui::TextWrapped((*logMessage).c_str());
     ImGui::EndChild();
     ImGui::End();
 }

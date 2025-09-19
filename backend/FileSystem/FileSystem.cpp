@@ -72,16 +72,14 @@ Mesh* LoadMesh_obj(const char* name, const char* filePath) {
             //         std::cout << (pos_index - i) << " lol : " << positions[pos_index - i] << std::endl;
             //     }
             if (pos_index > pos_count * 3) {
-                // TOLOG: counting error maybe
-                std::cerr << "Too many vertices in file: " << filePath << "\n";
+                logCallBack("Too many vertices in file(counting error maybe): " + std::string(filePath) + "\n");
                 return nullptr;
             }
         }
         else if (prefix == "vn"){
             stream >> normals[normal_index++] >> normals[normal_index++] >> normals[normal_index++];
             if (normal_index > normal_count * 3) {// > because we increment even if we are don: .^.
-                // TOLOG: counting error maybe
-                std::cerr << "Too many normals in file: " << filePath << "\n";
+                logCallBack("Too many normals in file(counting error maybe): " + std::string(filePath) + "\n");
                 return nullptr;
             }
         }

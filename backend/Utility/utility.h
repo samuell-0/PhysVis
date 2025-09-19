@@ -2,6 +2,10 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <functional>
+#include <string>
+extern std::function<void(std::string)> logCallBack;
+extern std::string* logMessage;
 // DIRTY
 template<typename arrType>
 void uCompactArray(arrType** arr, int size){

@@ -80,9 +80,9 @@ Mesh::Mesh(const char* name, const float* vertices, unsigned int _vertices_size,
     meshIndex = Mesh::meshCount++;
 }
 void Mesh::_ArrDraw() const{
-    GLenum err;// TOLOG
-    while ((err = glGetError()) != GL_NO_ERROR){
-        std::string message = "GL error: " + std::to_string(err);
+    GLenum err;
+    while ((err = glGetError()) != GL_NO_ERROR){//FIXME: on loop
+        logCallBack("GL error: " + std::to_string(err) + "\n");
     }
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
@@ -90,8 +90,10 @@ void Mesh::_ArrDraw() const{
 }
 
 void Mesh::_ElemDraw() const {
-    GLenum err;// TOLOG
-    while ((err = glGetError()) != GL_NO_ERROR) std::cout << "GL error: " << err << std::endl;
+    GLenum err;
+    while ((err = glGetError()) != GL_NO_ERROR){
+        logCallBack("GL error: " + std::to_string(err) + "\n");
+    }
     glBindVertexArray(VAO);
     // glBindBuffer(GL_ARRAY_BUFFER, VBO);
     // glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
