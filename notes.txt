@@ -24,4 +24,7 @@ I think rapd scaling have a permamnrent effect
 >other loading methods
 >picking
 >Video Recording mode
->
+>IDs
+
+->Deferred Rendering
+

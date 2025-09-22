@@ -50,7 +50,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
 
     glEnable(GL_MULTISAMPLE);// Smoothing of edges in rendered geometry
     glEnable(GL_DEPTH_TEST);// Visibility of overlapping 3D objects
-
+    glDepthMask(GL_TRUE);
     SDL_ShowWindow(window);
     bg_color = ImVec4(0, 0, 0, 1);
     logCallBack = WindowSDL::logError;
@@ -390,9 +390,7 @@ void WindowSDL::MeshOptions(){
     ImGui::End();
 }
 void WindowSDL::ILog() const {
-    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_FirstUseEver);
-    // FIXME: Position should be made automatic
-    ImGui::SetNextWindowPos(ImVec2(width - 250, 0), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(ImVec2(width - 250, 0));
     ImGui::Begin("ILog", nullptr,
         ImGuiWindowFlags_NoTitleBar       |
         ImGuiWindowFlags_AlwaysAutoResize |
@@ -401,7 +399,7 @@ void WindowSDL::ILog() const {
         ImGuiWindowFlags_NoMove           |
         ImGuiWindowFlags_NoSavedSettings
     );
-    ImGui::BeginChild("log", ImVec2(250, 0), ImGuiChildFlags_AutoResizeY);
+    ImGui::BeginChild("log", ImVec2(240, 0), ImGuiChildFlags_AutoResizeY);
     ImGui::TextWrapped((*logMessage).c_str());
     ImGui::EndChild();
     ImGui::End();
@@ -1073,11 +1071,11 @@ void WindowSDL::INavigationPanal(){
         ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign, ImVec2(0.0f, 0.5f));
         if (ImGui::Selectable(sections[i], show[i] ))
             show[i] = (show[i]) ? false: true;
-        if (state[SDL_SCANCODE_N])
-            for(bool& b: show)
-                b = false;
         ImGui::PopStyleVar();
     }
+    if (state[SDL_SCANCODE_N])
+        for(bool& b: show)
+            b = false;
     if(show[0]) // Scene
         ISceneInfo();
     if(show[1]) // Node

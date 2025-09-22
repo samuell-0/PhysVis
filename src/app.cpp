@@ -20,7 +20,7 @@
 #include <poll.h>
 #include <atomic>
 
-int signal_to_exit = eventfd(0, EFD_NONBLOCK);// Atomically handeled
+int signal_to_exit = eventfd(0, EFD_NONBLOCK);// Atomically handeled-
 int signal_to_render = eventfd(1, 0);// Blocking
 int signal_to_update = eventfd(0, 0);// Blocking
 int main() {
