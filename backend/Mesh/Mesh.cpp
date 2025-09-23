@@ -17,10 +17,11 @@ void Mesh::Delete() {
     Mesh::meshCount--;
 }
 template<typename IndexType>
-Mesh::Mesh(const char* name, const float* positions, const float* normals, const IndexType* indices, 
+Mesh::Mesh(const char* label_, const float* positions, const float* normals, const IndexType* indices, 
            unsigned int _vertices_size, unsigned int normCount, unsigned int idxCount, IndicesType indexEnum)
-    : meshName(name), index(0), place(0), vertices_size(_vertices_size), indicesCount(idxCount), indicesType(indexEnum), localMeshPos(glm::vec3(0.0f)) {
-    
+    : index(0), place(0), vertices_size(_vertices_size), indicesCount(idxCount), indicesType(indexEnum), localMeshPos(glm::vec3(0.0f)) {
+    strncpy(label, label_, sizeof(label)-1);
+    label[sizeof(label)-1] = '\0';
     glGenVertexArrays(1, &VAO);
     glBindVertexArray(VAO);
 
@@ -44,9 +45,10 @@ Mesh::Mesh(const char* name, const float* positions, const float* normals, const
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, idxCount * sizeof(IndexType), indices, GL_STATIC_DRAW);
     meshIndex = Mesh::meshCount++;
 }
-Mesh::Mesh(const char* name, const float* vertices, const unsigned int* indices, unsigned int _vertices_size, unsigned int count_indices, uint8_t _stride)
-    : meshName(name), stride(_stride), index(0), place(0), vertices_size(_vertices_size), indicesCount(count_indices), localMeshPos(glm::vec3(0.0f)), indicesType(IndicesType::UInt) {
-
+Mesh::Mesh(const char* label_, const float* vertices, const unsigned int* indices, unsigned int _vertices_size, unsigned int count_indices, uint8_t _stride)
+    : stride(_stride), index(0), place(0), vertices_size(_vertices_size), indicesCount(count_indices), localMeshPos(glm::vec3(0.0f)), indicesType(IndicesType::UInt) {
+    strncpy(label, label_, sizeof(label)-1);
+    label[sizeof(label)-1] = '\0';
     // Generate VAO, VBO, and EBO
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
@@ -68,9 +70,10 @@ Mesh::Mesh(const char* name, const float* vertices, const unsigned int* indices,
 
     meshIndex = Mesh::meshCount++;
 }
-Mesh::Mesh(const char* name, const float* vertices, unsigned int _vertices_size, uint8_t _stride)
-    :meshName(name), stride(_stride), index(0), place(0), vertices_size(_vertices_size), indicesCount(0), localMeshPos(glm::vec3(0.0f)) {
-
+Mesh::Mesh(const char* label_, const float* vertices, unsigned int _vertices_size, uint8_t _stride)
+    :stride(_stride), index(0), place(0), vertices_size(_vertices_size), indicesCount(0), localMeshPos(glm::vec3(0.0f)) {
+    strncpy(label, label_, sizeof(label)-1);
+    label[sizeof(label)-1] = '\0';
     glGenBuffers(1, &VBO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, _vertices_size * sizeof(float), vertices, GL_STATIC_DRAW);
@@ -82,7 +85,7 @@ Mesh::Mesh(const char* name, const float* vertices, unsigned int _vertices_size,
 void Mesh::_ArrDraw() const{
     GLenum err;
     while ((err = glGetError()) != GL_NO_ERROR){//FIXME: on loop
-        logCallBack("GL error: " + std::to_string(err) + "\n");
+        logCallBack(">GL error: " + std::to_string(err) + "\n");
     }
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBindVertexArray(VAO);
@@ -92,7 +95,7 @@ void Mesh::_ArrDraw() const{
 void Mesh::_ElemDraw() const {
     GLenum err;
     while ((err = glGetError()) != GL_NO_ERROR){
-        logCallBack("GL error: " + std::to_string(err) + "\n");
+        logCallBack(">GL error: " + std::to_string(err) + "\n");
     }
     glBindVertexArray(VAO);
     // glBindBuffer(GL_ARRAY_BUFFER, VBO);
@@ -117,5 +120,5 @@ void Mesh::Pointer(int size) {
     glBindVertexArray(0);
 }
 // Explicit template instantiations
-template Mesh::Mesh(const char* name, const float*, const float*, const uint16_t*, unsigned int, unsigned int, unsigned int, IndicesType);
-template Mesh::Mesh(const char* name, const float*, const float*, const uint32_t*, unsigned int, unsigned int, unsigned int, IndicesType);
+template Mesh::Mesh(const char* label_, const float*, const float*, const uint16_t*, unsigned int, unsigned int, unsigned int, IndicesType);
+template Mesh::Mesh(const char* label_, const float*, const float*, const uint32_t*, unsigned int, unsigned int, unsigned int, IndicesType);

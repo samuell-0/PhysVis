@@ -22,13 +22,13 @@ void count(std::ifstream& file, unsigned int& pos_count, unsigned int& normal_co
     file.clear();
     file.seekg(0, std::ios::beg);
 }
-Mesh* LoadMesh_obj(const char* name, const char* filePath) {
+Mesh* LoadMesh_obj(const char* label_, const char* filePath) {
     unsigned int pos_count    = 0;
     unsigned int face_count   = 0;
     unsigned int normal_count = 0;
     unsigned int uv_count     = 0;
     // {
-    //     std::string name_str = name;
+    //     std::string name_str = label_;
     //     u_int8_t pos = name_str.find_last_of('.');
     //     std::string exe = name_str.substr(pos + 1);
     //     if (exe != "obj")
@@ -37,7 +37,7 @@ Mesh* LoadMesh_obj(const char* name, const char* filePath) {
     // }
     std::ifstream file(filePath, std::ios::in);
     if (!file.is_open()) {
-        logCallBack("Failed to open file: ");
+        logCallBack(">Failed to open file: ");
         return nullptr;
     }
     count(file, pos_count, normal_count, uv_count, face_count);
@@ -72,14 +72,14 @@ Mesh* LoadMesh_obj(const char* name, const char* filePath) {
             //         std::cout << (pos_index - i) << " lol : " << positions[pos_index - i] << std::endl;
             //     }
             if (pos_index > pos_count * 3) {
-                logCallBack("Too many vertices in file(counting error maybe): " + std::string(filePath) + "\n");
+                logCallBack(">Too many vertices in file(counting error maybe): " + std::string(filePath) + "\n");
                 return nullptr;
             }
         }
         else if (prefix == "vn"){
             stream >> normals[normal_index++] >> normals[normal_index++] >> normals[normal_index++];
             if (normal_index > normal_count * 3) {// > because we increment even if we are don: .^.
-                logCallBack("Too many normals in file(counting error maybe): " + std::string(filePath) + "\n");
+                logCallBack(">Too many normals in file(counting error maybe): " + std::string(filePath) + "\n");
                 return nullptr;
             }
         }
@@ -127,7 +127,7 @@ Mesh* LoadMesh_obj(const char* name, const char* filePath) {
             }
         }
     }
-    Mesh* mesh = new(Mesh::meshFreelist.GetMem()) Mesh(name, vertices, indices, vertex_index, indices_count, count_per_vertex);
+    Mesh* mesh = new(Mesh::meshFreelist.GetMem()) Mesh(label_, vertices, indices, vertex_index, indices_count, count_per_vertex);
     // delete[] textures;
     delete[] positions;
     delete[] normals;

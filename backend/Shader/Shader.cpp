@@ -19,7 +19,9 @@ uint8_t Shader::inUse = 0;
 uint8_t Shader::shaderCount = 0;
 bool Shader::autoReload = false;
 
-Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentPath):shaderIndex(shaderCount), label(_label), vertexPath(vertexPath), fragmentPath(fragmentPath) {
+Shader::Shader(const char* _label, const char* vertexPath, const char* fragmentPath):shaderIndex(shaderCount), vertexPath(vertexPath), fragmentPath(fragmentPath) {
+    strncpy(label, _label, sizeof(label)-1);
+    label[sizeof(label)-1] = '\0';
     unsigned int vertexshader = glCreateShader(GL_VERTEX_SHADER);
     unsigned int fragmentshader = glCreateShader(GL_FRAGMENT_SHADER);
     std::string vertexCode = LoadShader(vertexPath);
@@ -138,7 +140,7 @@ void Shader::Delete(){
 }
 void Shader::_use() const{
     if (program == 0) {
-        logCallBack("Shader program is not initialized.\n");
+        logCallBack(">Shader program is not initialized.\n");
         return;
     }
     glUseProgram(program);
@@ -158,29 +160,29 @@ void Shader::Use(int shaderIndex){
 }
 
 
-void Shader::setfloatv3(const char* name, float v0, float v1, float v2) const {
-        glUniform3f(glGetUniformLocation(program, name), v0, v1, v2);
+void Shader::setfloatv3(const char* label_, float v0, float v1, float v2) const {
+        glUniform3f(glGetUniformLocation(program, label_), v0, v1, v2);
 };
-void Shader::setfloatv4(const char* name, float v0, float v1, float v2, float v3) const {
-    glUniform4f(glGetUniformLocation(program, name), v0, v1, v2, v3);
+void Shader::setfloatv4(const char* label_, float v0, float v1, float v2, float v3) const {
+    glUniform4f(glGetUniformLocation(program, label_), v0, v1, v2, v3);
 };
-void Shader::setfloatv3(const char* name, glm::vec3 vec3) const {
-        glUniform3f(glGetUniformLocation(program, name), vec3.x, vec3.y, vec3.z);
+void Shader::setfloatv3(const char* label_, glm::vec3 vec3) const {
+        glUniform3f(glGetUniformLocation(program, label_), vec3.x, vec3.y, vec3.z);
 };
-void Shader::setfloatv4(const char* name, glm::vec4 vec4) const {
-    glUniform4f(glGetUniformLocation(program, name), vec4.x, vec4.y, vec4.z, vec4.w);
+void Shader::setfloatv4(const char* label_, glm::vec4 vec4) const {
+    glUniform4f(glGetUniformLocation(program, label_), vec4.x, vec4.y, vec4.z, vec4.w);
 };
-void Shader::setmat3(const char* name, glm::mat3 mat3) const {
-    glUniformMatrix3fv(glGetUniformLocation(program, name), 1, GL_FALSE, glm::value_ptr(mat3));
-};
-
-void Shader::setmat4(const char* name, glm::mat4 mat4) const {
-    glUniformMatrix4fv(glGetUniformLocation(program, name), 1, GL_FALSE, glm::value_ptr(mat4));
+void Shader::setmat3(const char* label_, glm::mat3 mat3) const {
+    glUniformMatrix3fv(glGetUniformLocation(program, label_), 1, GL_FALSE, glm::value_ptr(mat3));
 };
 
-void Shader::setfloat(const char* name, float value) const {
-    glUniform1f(glGetUniformLocation(program, name), value);
+void Shader::setmat4(const char* label_, glm::mat4 mat4) const {
+    glUniformMatrix4fv(glGetUniformLocation(program, label_), 1, GL_FALSE, glm::value_ptr(mat4));
+};
+
+void Shader::setfloat(const char* label_, float value) const {
+    glUniform1f(glGetUniformLocation(program, label_), value);
 }
-void Shader::setint(const char* name, int value) const {
-    glUniform1i(glGetUniformLocation(program, name), value);
+void Shader::setint(const char* label_, int value) const {
+    glUniform1i(glGetUniformLocation(program, label_), value);
 }

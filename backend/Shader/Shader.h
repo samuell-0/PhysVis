@@ -28,7 +28,7 @@ class Shader
         // unsigned int LightCountLoc;
         const char* vertexPath;
         const char* fragmentPath;
-        const char* label;
+        char label[64];
         unsigned int program;
         int watchDescriptor;
         uint8_t shaderIndex;
@@ -41,14 +41,14 @@ class Shader
         
         Shader(const char* _label, const char* vertexPath, const char* fragmentPath);
         ~Shader();
-        void setfloatv3(const char* name, float v0, float v1, float v2) const;
-        void setfloatv4(const char* name, float v0, float v1, float v2, float v3) const;
-        void setfloatv3(const char* name, glm::vec3 vec3) const;
-        void setfloatv4(const char* name, glm::vec4 vec4) const;
-        void setmat3(const char* name, glm::mat3 mat3) const;
-        void setmat4(const char* name, glm::mat4 mat4) const;
-        void setfloat(const char* name, float value) const;
-        void setint(const char* name, int value) const;
+        void setfloatv3(const char* label_, float v0, float v1, float v2) const;
+        void setfloatv4(const char* label_, float v0, float v1, float v2, float v3) const;
+        void setfloatv3(const char* label_, glm::vec3 vec3) const;
+        void setfloatv4(const char* label_, glm::vec4 vec4) const;
+        void setmat3(const char* label_, glm::mat3 mat3) const;
+        void setmat4(const char* label_, glm::mat4 mat4) const;
+        void setfloat(const char* label_, float value) const;
+        void setint(const char* label_, int value) const;
         void Reload();
         void Delete();
         // void setLightCount(int count) const {

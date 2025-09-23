@@ -7,7 +7,7 @@ std::string* logMessage = nullptr;
 WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), Dragging(false), state(nullptr){
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
     {
-        logCallBack("Failed to initialize SDL: " + std::string(SDL_GetError()) + "\n");
+        logCallBack(">Failed to initialize SDL: " + std::string(SDL_GetError()) + "\n");
         std::exit(-1);
     }
     Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_BORDERLESS; //SDL_WINDOW_RESIZABLE;
@@ -20,7 +20,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
 
     window = SDL_CreateWindow("SDL OpenGL", 1000, 700, flags);
     if (!window) {
-        logCallBack("Failed to create SDL Window: " + std::string(SDL_GetError()) + "\n");
+        logCallBack(">Failed to create SDL Window: " + std::string(SDL_GetError()) + "\n");
         std::exit(-1);
     }
 
@@ -29,7 +29,7 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     SDL_GL_SetSwapInterval(1); // Enable VSync
 
     if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) {
-        logCallBack("Failed to initialize GLAD\n");
+        logCallBack(">Failed to initialize GLAD\n");
         std::exit(-1);
     }
 
@@ -354,12 +354,12 @@ void WindowSDL::MeshOptions(){
 
     for(int i = 0; i < Mesh::meshCount; ++i){
         if (((Mesh*)Mesh::meshFreelist[i])){
-            ImGui::Text("Mesh: %s (Verts: %d, Indices: %d)", ((Mesh*)Mesh::meshFreelist[i])->meshName, ((Mesh*)Mesh::meshFreelist[i])->vertices_size, ((Mesh*)Mesh::meshFreelist[i])->indicesCount);
-            ImGui::Selectable(((Mesh*)Mesh::meshFreelist[i])->meshName, SceneNode::selectedNode && SceneNode::selectedNode->mesh == ((Mesh*)Mesh::meshFreelist[i]));
+            ImGui::Text("Mesh: %s (Verts: %d, Indices: %d)", ((Mesh*)Mesh::meshFreelist[i])->label, ((Mesh*)Mesh::meshFreelist[i])->vertices_size, ((Mesh*)Mesh::meshFreelist[i])->indicesCount);
+            ImGui::Selectable(((Mesh*)Mesh::meshFreelist[i])->label, SceneNode::selectedNode && SceneNode::selectedNode->mesh == ((Mesh*)Mesh::meshFreelist[i]));
             if (ImGui::BeginDragDropSource()) {
                 Mesh* mesh = (Mesh*)Mesh::meshFreelist[i];// FIXME: NOTE: I dont know why but directly using (Mesh*)Mesh::meshFreelist[i] causes a crash here and there
                 ImGui::SetDragDropPayload("Mesh", &mesh, sizeof(void*));
-                ImGui::Text("Assign to node: %s", mesh->meshName);
+                ImGui::Text("Assign to node: %s", mesh->label);
                 ImGui::EndDragDropSource();
             }
         }
@@ -367,12 +367,12 @@ void WindowSDL::MeshOptions(){
     ImGui::BeginChild("mesh info", ImVec2(0, 0), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
     ImGui::Text("Here goes mesh info: ");
     // FIXME:
-    static char meshName[28] = "";
-    ImGui::InputText("Label", meshName, IM_ARRAYSIZE(meshName), ImGuiInputTextFlags_EscapeClearsAll | ImGuiInputTextFlags_AllowTabInput);
+    static char label[28] = "";
+    ImGui::InputText("Label", label, IM_ARRAYSIZE(label), ImGuiInputTextFlags_EscapeClearsAll | ImGuiInputTextFlags_AllowTabInput);
     static char meshFile[28] = "";
     ImGui::InputText("Path", meshFile, IM_ARRAYSIZE(meshFile));
     if (ImGui::Button("Import")) {
-        Mesh* mesh = LoadMesh_obj(meshName, meshFile);
+        Mesh* mesh = LoadMesh_obj(label, meshFile);
         // ImGui::OpenPopup("Import Status");
         // Placeholder: Actual import requires file I/O and mesh parsing
     }
@@ -464,9 +464,9 @@ void WindowSDL::INodeOptions() {
         if (ImGui::BeginDragDropTarget()){
             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Mesh")) {
                 if(!node)
-                    logCallBack("Node is null.\n");
+                    logCallBack(">Node is null.\n");
                 else if (node == SceneNode::root) // cannot assign mesh to root node
-                    logCallBack("Cannot assign mesh to root node/scene.\n");
+                    logCallBack(">Cannot assign mesh to root node/scene.\n");
                 else {
                     Mesh* draggedMesh = *(Mesh**)payload->Data;
                     node->mesh = draggedMesh;
@@ -537,21 +537,21 @@ void WindowSDL::INodeOptions() {
     // // Appearance
     //     // Mesh Assignment
     //     static int selectedMeshIdx = 0;
-    //     std::vector<std::string> meshNames;
+    //     std::vector<std::string> labels;
     //     std::vector<Mesh*> validMeshes;
-    //     meshNames.push_back("None");
+    //     labels.push_back("None");
     //     validMeshes.push_back(nullptr);
     //     for (int i = 0; i < 20; ++i) { // Mesh::meshFreelist size is 20
     //         if (((Mesh*)Mesh::meshFreelist[i])) {
-    //             meshNames.push_back("Mesh " + std::to_string(i) + " (" + std::to_string(((Mesh*)Mesh::meshFreelist[i])->positionsCount) + " verts)");
+    //             labels.push_back("Mesh " + std::to_string(i) + " (" + std::to_string(((Mesh*)Mesh::meshFreelist[i])->positionsCount) + " verts)");
     //             validMeshes.push_back(((Mesh*)Mesh::meshFreelist[i]));
     //         }
     //     }
     //     std::string comboPreview = SceneNode::selectedNode->mesh ? ("Mesh " + std::to_string(std::distance(Mesh::meshFreelist, std::find(Mesh::meshFreelist, Mesh::meshFreelist + 20, SceneNode::selectedNode->mesh))) + " (" + std::to_string(SceneNode::selectedNode->mesh->positionsCount) + " verts)").c_str() : "None";
     //     if (ImGui::BeginCombo("Assign Mesh", comboPreview)) {
-    //         for (int i = 0; i < meshNames.size(); ++i) {
+    //         for (int i = 0; i < labels.size(); ++i) {
     //             bool isSelected = (selectedMeshIdx == i);
-    //             if (ImGui::Selectable(meshNames[i].c_str(), isSelected)) {
+    //             if (ImGui::Selectable(labels[i].c_str(), isSelected)) {
     //                 selectedMeshIdx = i;
     //                 SceneNode::selectedNode->mesh = validMeshes[i];
     //             }

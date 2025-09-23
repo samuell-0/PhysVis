@@ -1,6 +1,8 @@
 #include "CubeRobot.h"
 
 CubeRobot::CubeRobot(const char* label_, Mesh* mesh_) : SceneNode(label_, mesh_) {
+    strncpy(label, label_, sizeof(label)-1);
+    label[sizeof(label)-1] = '\0';
     // Uniform scale factor
     float s = 0.5f;
 

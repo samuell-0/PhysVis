@@ -46,7 +46,7 @@ class SceneNode{
         static std::unordered_map<unsigned int, RenderItem>* frontBuffer;
         static std::unordered_map<unsigned int, RenderItem>*  backBuffer;
 
-        SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, SceneNode* parent_ = selectedNode, glm::vec3 color_ = glm::vec3(1, 1, 1));
+        SceneNode(const char* label_ = "label_ me", Mesh* mesh_ = NULL, SceneNode* parent_ = selectedNode, glm::vec3 color_ = glm::vec3(1, 1, 1));
         ~SceneNode();
         void Delete();
         void Update();
