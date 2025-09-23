@@ -37,7 +37,7 @@ int main() {
 
     Shader* defaultShader = new(Shader::shaderFreelist.GetMem()) Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
     bool quit = false;
-    auto update = [&](){// Does the work/updtae/physics regardless of wether the rendering thread is ready to swap, then swaps when it's ready
+    auto update = [&](){// Does the work/update/physics regardless of wether the rendering thread is ready to swap, then swaps when it's ready
         uint64_t i;
         while(!quit){
             SceneNode::root->Update();

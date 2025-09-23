@@ -90,7 +90,7 @@ Mesh* LoadMesh_obj(const char* name, const char* filePath) {
             for (std::string* v : {&v1, &v2, &v3}){
                 if (vertex_map.find(*v) != vertex_map.end()){// it is in the map
                     indices[indices_count++] = vertex_map[*v];
-                    std::cout << "herej" << std::endl;
+                    std::cout << "herej" << std::endl;//TOLOG
                 }
                 else{// it is not in the map
                     //TODO: we analyze v, make a vertex, assign the index of that vertex to the map with key 'v';

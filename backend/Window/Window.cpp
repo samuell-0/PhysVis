@@ -183,7 +183,7 @@ void WindowSDL::ISceneInfo() const {
         ImGuiWindowFlags_NoMove
     );
     if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
-        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+        if (state[SDL_SCANCODE_LALT]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
     if (SceneNode::root){
     // Node Info
         ImGui::Text("Label: %s", SceneNode::selectedNode->label);
@@ -240,7 +240,7 @@ void WindowSDL::ICameraOptions() {
         ImGuiWindowFlags_NoMove
     );
     if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
-        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+        if (state[SDL_SCANCODE_LALT]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
 
     // Camera Selection
     static int item_current = 0;
@@ -350,7 +350,7 @@ void WindowSDL::MeshOptions(){
         ImGuiWindowFlags_NoMove
     );
     if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
-        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+        if (state[SDL_SCANCODE_LALT]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
 
     for(int i = 0; i < Mesh::meshCount; ++i){
         if (((Mesh*)Mesh::meshFreelist[i])){
@@ -417,7 +417,7 @@ void WindowSDL::INodeOptions() {
         ImGuiWindowFlags_NoMove
     );
     if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
-        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+        if (state[SDL_SCANCODE_LALT]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
 
     // Use dynamic sizing based on ImGui window width
     ImGui::BeginChild("object", ImVec2((width * RATIO), 0), ImGuiChildFlags_AutoResizeY);
@@ -463,14 +463,19 @@ void WindowSDL::INodeOptions() {
         }
         if (ImGui::BeginDragDropTarget()){
             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("Mesh")) {
-                Mesh* draggedMesh = *(Mesh**)payload->Data;
-                node->mesh = draggedMesh;
-            // a new bucket brethren
-            (*SceneNode::backBuffer[node->id]).worldTransform = node->worldTransform;
-            (*SceneNode::backBuffer[node->id]).mesh = node->mesh;
-            (*SceneNode::backBuffer[node->id]).color = node->color;
-            (*SceneNode::backBuffer[node->id]).shaderIndex = node->shaderIndex;
-
+                if(!node)
+                    logCallBack("Node is null.\n");
+                else if (node == SceneNode::root) // cannot assign mesh to root node
+                    logCallBack("Cannot assign mesh to root node/scene.\n");
+                else {
+                    Mesh* draggedMesh = *(Mesh**)payload->Data;
+                    node->mesh = draggedMesh;
+                    // a new bucket brethren; works even for nodes with no mesh previously assigned because it is an unordered map
+                    ((*SceneNode::backBuffer)[node->id]).worldTransform = node->worldTransform;
+                    ((*SceneNode::backBuffer)[node->id]).mesh = node->mesh;
+                    ((*SceneNode::backBuffer)[node->id]).color = node->color;
+                    ((*SceneNode::backBuffer)[node->id]).shaderIndex = node->shaderIndex;
+                }
             }
             ImGui::EndDragDropTarget();
         }
@@ -557,29 +562,30 @@ void WindowSDL::INodeOptions() {
 
     // Node Management
     ImGui::Separator();
-    static char childLabel[20];
-    {
-        unsigned int id = SceneNode::selectedNode->childrenCount;
-        int i = 0;
-
-        do{
-            if( i > 18) break;
-            childLabel[i++] = (id % 10) + '0';
-            id /= 10;
-        } while(id > 0);
-        for (int j = 0; j < i / 2; ++j ){
-            char temp = childLabel[j];
-            childLabel[j] = childLabel[i - 1 - j];
-            childLabel[i - 1 - j] = temp;
-        }
-    }
+    static char childLabel[20] = "* - fill with ID";
+    // {
+    //     unsigned int id = SceneNode::selectedNode->childrenCount;
+    //     int i = 0;
+    //     do{
+    //         if( i > 18) break;
+    //         childLabel[i++] = (id % 10) + '0';
+    //         id /= 10;
+    //     } while(id > 0);
+    //     for (int j = 0; j < i / 2; ++j ){
+    //         char temp = childLabel[j];
+    //         childLabel[j] = childLabel[i - 1 - j];
+    //         childLabel[i - 1 - j] = temp;
+    //     }
+    // }
+    // std::snprintf(childLabel, sizeof(childLabel), "%d", SceneNode::selectedNode->childrenCount);
     ImGui::InputText("Child Name", childLabel, IM_ARRAYSIZE(childLabel));
-    if (ImGui::Button("Add Child") && (SceneNode::selectedNode->childrenCount < MAX_CHILDREN_COUNT)) {
-        // for (int i = 0; i < SceneNode::selectedNode->childrenCount; ++i)
-        //     if (*childLabel == *SceneNode::selectedNode->label)
-        //         break;
-        //         // Something to the log, if we name it the same as any other sister node's label
+    if (ImGui::Button("Add Child")) {//FIXME: Should avoid same naming
+        if(childLabel[0] == '\0' || childLabel[0] == '*') std::snprintf(childLabel, sizeof(childLabel), "Node %d", SceneNode::selectedNode->childrenCount);
+        
         SceneNode* child = new(SceneNode::nodeFreelist.GetMem()) SceneNode(childLabel);
+        // SceneNode::selectedNode->AddChild(child);// done in the constructor
+        
+        std::snprintf(childLabel, sizeof(childLabel), "* - fill with ID");
     }
     ImGui::SameLine();
     if (ImGui::Button("Delete Node") && SceneNode::selectedNode != SceneNode::root) {
@@ -622,7 +628,7 @@ void WindowSDL::IOpenglOptions() const {
         ImGuiWindowFlags_NoMove
     );
     if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
-        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+        if (state[SDL_SCANCODE_LALT]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
     ImGui::Separator();
     // Rendering Options
     static bool depthTest = true;
@@ -806,7 +812,7 @@ void WindowSDL::ISimulationOptions(){
         ImGuiWindowFlags_NoMove
     );
     if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
-        if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+        if (state[SDL_SCANCODE_LALT]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
 
     ImGui::BeginChild("simulation", ImVec2(0, 0), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
     static bool on = false;
@@ -838,7 +844,7 @@ void WindowSDL::IGraph(){
     );
     //Fixed graph
     // if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
-    //     if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+    //     if (state[SDL_SCANCODE_LALT]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
 
     ImGui::BeginChild("Graphs", ImVec2(0, 0), ImGuiChildFlags_Border | ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
     ImGui::BeginChild("Performance Graphs", ImVec2(0, 0), ImGuiChildFlags_Border | ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY);
@@ -1061,7 +1067,7 @@ void WindowSDL::INavigationPanal(){
     );
     // NOTE: meh...
     // if (ImGui::IsMouseHoveringRect(ImGui::GetWindowPos(), ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y)))
-    //     if (state[SDL_SCANCODE_LCTRL]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
+    //     if (state[SDL_SCANCODE_LALT]) ImGui::SetWindowPos(ImVec2(ImGui::GetMousePos().x - ImGui::GetWindowWidth() / 2, ImGui::GetMousePos().y - ImGui::GetWindowHeight() / 2));
     ImGui::BeginGroup();
     ImGui::BeginChild("Navigation", ImVec2(0, 0), ImGuiChildFlags_Border | ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX|ImGuiChildFlags_AutoResizeY);
     const char* sections[] = {"Scene", "Node", "Camera", "Mesh", "Simulation", "OpenGL"};

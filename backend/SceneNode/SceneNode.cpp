@@ -9,10 +9,15 @@ GLuint SceneNode::depthRBO = 0;
 SceneNode* SceneNode::root = nullptr;
 SceneNode* SceneNode::selectedNode = nullptr;
 FreeList SceneNode::nodeFreelist(sizeof(SceneNode), MAX_NODES_COUNT);
-RenderItem renderArr[MAX_RENDABLES_COUNT] = { glm::mat4(1), nullptr, glm::vec3(1,1,1), 0 };
-RenderItem (*SceneNode::frontBuffer)[MAX_RENDABLES_COUNT] = &renderArr;
-RenderItem updateArr[MAX_RENDABLES_COUNT] = { glm::mat4(1), nullptr, glm::vec3(1,1,1), 0 };
-RenderItem (*SceneNode::backBuffer)[MAX_RENDABLES_COUNT] = &updateArr;
+// RenderItem renderArr[MAX_RENDABLES_COUNT] = { glm::mat4(1), nullptr, glm::vec3(1,1,1), 0 };// Make me a map
+// RenderItem updateArr[MAX_RENDABLES_COUNT] = { glm::mat4(1), nullptr, glm::vec3(1,1,1), 0 };
+std::unordered_map<unsigned int, RenderItem> Array1;
+std::unordered_map<unsigned int, RenderItem> Array2;
+std::unordered_map<unsigned int, RenderItem>* SceneNode::frontBuffer = &Array1;
+std::unordered_map<unsigned int, RenderItem>* SceneNode::backBuffer  = &Array2;
+// RenderItem (*SceneNode::frontBuffer)[MAX_RENDABLES_COUNT] = &renderArr;
+// RenderItem (*SceneNode::backBuffer)[MAX_RENDABLES_COUNT] = &updateArr;
+
 
 SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::vec3 color_)
     : mesh(mesh_), parentNode(parent_), color(color_), childrenCount(0), localScale(glm::vec3(1, 1, 1)), 
@@ -21,7 +26,9 @@ SceneNode::SceneNode(const char* label_, Mesh* mesh_, SceneNode* parent_, glm::v
     for (int i = 0; i < MAX_CHILDREN_COUNT; ++i){
         children[i] = nullptr;
     }
-    label = label_;
+    // strcpy(label, label_);
+    strncpy(label, label_, sizeof(label)-1);// In case label_ is longer than label
+    label[sizeof(label)-1] = '\0';
 
     if(parentNode)
         parentNode->AddChild(this);

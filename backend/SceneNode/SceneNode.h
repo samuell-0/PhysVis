@@ -24,7 +24,7 @@ class SceneNode{
     public:
         glm::mat4 worldTransform; // The matrix we use to transform the node in the world
         glm::quat localOrientation;
-        const char* label;
+        char label[64];
         glm::vec3 localScale;
         glm::vec3 localPos;
         glm::vec3 color;
@@ -41,8 +41,10 @@ class SceneNode{
         static unsigned int depthRBO;
         static SceneNode* root;
         static SceneNode* selectedNode;
-        static RenderItem (*frontBuffer)[MAX_RENDABLES_COUNT];
-        static RenderItem (*backBuffer)[MAX_RENDABLES_COUNT];
+        // static RenderItem (*frontBuffer)[MAX_RENDABLES_COUNT];
+        // static RenderItem (*backBuffer)[MAX_RENDABLES_COUNT];
+        static std::unordered_map<unsigned int, RenderItem>* frontBuffer;
+        static std::unordered_map<unsigned int, RenderItem>*  backBuffer;
 
         SceneNode(const char* label_ = "name me", Mesh* mesh_ = NULL, SceneNode* parent_ = selectedNode, glm::vec3 color_ = glm::vec3(1, 1, 1));
         ~SceneNode();
