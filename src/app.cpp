@@ -25,9 +25,9 @@ int signal_to_render = eventfd(1, 0);// Blocking
 int signal_to_update = eventfd(0, 0);// Blocking
 int main() {
 
-    WindowSDL window = WindowSDL();
+    WindowSDL window = WindowSDL(false);
     logCallBack(">test log message here\n");
-    Mesh* mesh = LoadMesh_obj("monkey", "/home/saros/Cpp/example.obj");
+    Mesh* mesh = LoadMesh_obj("test", "/home/Aero/Documents/projects/physvis/Archive/cottage_obj.obj");
     mesh->Pointer(3);
     mesh->Pointer(3);
     SceneNode* Cube = new(SceneNode::nodeFreelist.GetMem()) SceneNode("cube", nullptr);
@@ -35,7 +35,7 @@ int main() {
     SceneNode::root = Cube;
     Camera* camera = new Camera(&window);
 
-    Shader* defaultShader = new(Shader::shaderFreelist.GetMem()) Shader("Default Shader", "/home/saros/Cpp/GLSL/Lighting/Lvert.glsl", "/home/saros/Cpp/GLSL/Lighting/Lfrag.glsl");
+    Shader* defaultShader = new(Shader::shaderFreelist.GetMem()) Shader("Default Shader", "/home/Aero/Documents/projects/physvis/GLSL/testing/test_shader.vert", "/home/Aero/Documents/projects/physvis/GLSL/testing/test_shader.frag");
     bool quit = false;
     auto update = [&](){// Does the work/update/physics regardless of wether the rendering thread is ready to swap, then swaps when it's ready
         uint64_t i;

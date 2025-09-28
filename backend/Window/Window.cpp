@@ -7,7 +7,9 @@ std::string* logMessage = nullptr;
 WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), Dragging(false), state(nullptr){
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
     {
-        logCallBack(">Failed to initialize SDL: " + std::string(SDL_GetError()) + "\n");
+        std::cout << "faild here" << std::endl;
+        
+        // logCallBack(">Failed to initialize SDL: " + std::string(SDL_GetError()) + "\n");
         std::exit(-1);
     }
     Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_BORDERLESS; //SDL_WINDOW_RESIZABLE;
@@ -37,9 +39,9 @@ WindowSDL::WindowSDL(bool full_screen): deltaTime(0.0f), MouseCaptured(false), D
     SDL_GetWindowSize(window, &width, &height);
     glViewport(0, 0, width, height);
 
-    IMGUI_CHECKVERSION();
+    IMGUI_CHECKVERSION();//ATTENTION: We made a vcpkg port ourselves to install v1.92.2 incase this fires error
+
     ImGui::CreateContext();
-    ImPlot::CreateContext();
     auto& io = ImGui::GetIO(); (void)io;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
@@ -152,7 +154,6 @@ void WindowSDL::Render(){
 WindowSDL::~WindowSDL() {
     Camera::Close();
     if (SceneNode::root) SceneNode::Close();
-    ImPlot::DestroyContext();
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();

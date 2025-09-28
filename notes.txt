@@ -29,3 +29,4 @@ I think rapd scaling have a permamnrent effect
 ->Deferred Rendering
 
 FIXME: when using map for id-buffer matching this might b a problem: If the key does not exist, a pair with that key is created using default values, which is then returned.
+NOTE: Investigate about detaltime and staff

@@ -12,9 +12,9 @@ def triangulate(line: str):
             f.append(f"f {pivot} {vertices[i]} {vertices[i+1]}\n")
     elif count < 4:
         # Edge case: fewer than 3 vertices
-        print("⚠️ Invalid face:", line.strip())
+        print("Invalid face:", line.strip())
 
-with open("/home/saros/Cpp/Model/16013_Fighter_Jet-USA_v1.obj") as file:
+with open("/home/Aero/Documents/projects/physvis/Archive/cottage_obj.obj") as file:
     for line in file:
         if line.startswith("v "):
             v.append(line)
@@ -24,7 +24,7 @@ with open("/home/saros/Cpp/Model/16013_Fighter_Jet-USA_v1.obj") as file:
             vn.append(line)
         elif line.startswith("f "):
             triangulate(line)
-with open("example.obj", "w") as file:
+with open("/home/Aero/Documents/projects/physvis/Archive/cottage_obj.obj", "w") as file:
     file.writelines(v)
     file.writelines(vt)
     file.writelines(vn)

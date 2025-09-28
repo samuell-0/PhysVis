@@ -1,19 +1,21 @@
 #pragma once
+#include <iostream>
 
 #include <glad/glad.h>
 #include <SDL3/SDL.h>
+
 #include "Camera/Camera.h"
 #include "Mesh/Mesh.h"
 #include "Shader/Shader.h"
-#include "imgui.h"
-#include "imgui_impl_sdl3.h"
-#include "imgui_impl_opengl3.h"
-#include <iostream>
 #include "SceneNode/SceneNode.h"
+
 #include <glm/gtc/type_ptr.hpp>
-#include "ImGui/implot.h"
 #include "Utility/utility.h"
 #include <functional>
+
+#include "imgui.h"
+#include "ImGui/imgui_impl_sdl3.h"
+#include "ImGui/imgui_impl_opengl3.h"
 
 #define RATIO 0.23
 
