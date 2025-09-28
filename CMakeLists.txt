@@ -4,7 +4,7 @@ project(PhysVis)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(BACKEND_ROOT_ABS "/home/Aero/Documents/projects/physvis/backend/")
+set(BACKEND_ROOT_ABS "${CMAKE_SOURCE_DIR}/backend/")
 file(GLOB_RECURSE BACKEND_SOURCES
     "${BACKEND_ROOT_ABS}/*.cpp"
     "${BACKEND_ROOT_ABS}/*.h"
@@ -12,7 +12,7 @@ file(GLOB_RECURSE BACKEND_SOURCES
 )
 add_library(backend_lib STATIC ${BACKEND_SOURCES})
 
-set(EXTERNALS_DIR_ABS "/home/Aero/Documents/projects/physvis/Externals")
+set(EXTERNALS_DIR_ABS "${CMAKE_SOURCE_DIR}/Externals")
 file(GLOB_RECURSE EXTERNALS_SOURCES
     "${EXTERNALS_DIR_ABS}/*.cpp"
     "${EXTERNALS_DIR_ABS}/*.h"
@@ -77,7 +77,7 @@ target_link_libraries(externals_lib PUBLIC
     glm::glm
     ${EXTRA_LIBS}
 )
-set(EXE_OUT_PATH /home/Aero/Documents/projects/physvis/exe)
+set(EXE_OUT_PATH ${CMAKE_SOURCE_DIR}/exe)
 # Find all .cpp files in src
 file(GLOB SRC_FILES "${CMAKE_SOURCE_DIR}/src/*.cpp")
 
